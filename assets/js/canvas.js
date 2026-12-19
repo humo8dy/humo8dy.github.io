@@ -159,7 +159,7 @@
       const edges = this.draw();
       if (now - this.lastPulse > 1700 && edges.length && Math.random() > 0.25) {
         const edge = edges[Math.floor(Math.random() * edges.length)];
-        this.pulses.push({ a: edge.a, b: edge.b, progress: 0, speed: 0.00038 + Math.random() * 0.0002 });
+        this.pulses.push({ a: edge.a, b: edge.b, progress: 0, speed: 0.006 + Math.random() * 0.003 });
         this.lastPulse = now;
       }
       this.raf = requestAnimationFrame(this.frame);
