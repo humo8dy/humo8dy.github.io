@@ -190,7 +190,18 @@
         scheduleCursor();
       }, { passive: true });
       document.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
-      document.addEventListener("pointerover", (event) => {\n        const target = event.target.closest("[data-cursor]");\n        if (!target || (event.relatedTarget && target.contains(event.relatedTarget))) return;\n        label.textContent = target.dataset.cursor || "VIEW";\n        cursor.classList.add("is-active");\n      });\n      document.addEventListener("pointerout", (event) => {\n        const target = event.target.closest("[data-cursor]");\n        if (!target || (event.relatedTarget && target.contains(event.relatedTarget))) return;\n        cursor.classList.remove("is-active");\n      });\n      document.querySelectorAll("[data-cursor]").forEach((target) => {
+      document.addEventListener("pointerover", (event) => {
+        const target = event.target.closest("[data-cursor]");
+        if (!target || (event.relatedTarget && target.contains(event.relatedTarget))) return;
+        label.textContent = target.dataset.cursor || "VIEW";
+        cursor.classList.add("is-active");
+      });
+      document.addEventListener("pointerout", (event) => {
+        const target = event.target.closest("[data-cursor]");
+        if (!target || (event.relatedTarget && target.contains(event.relatedTarget))) return;
+        cursor.classList.remove("is-active");
+      });
+      document.querySelectorAll("[data-cursor]").forEach((target) => {
         target.addEventListener("pointerenter", () => {
           label.textContent = target.dataset.cursor || "VIEW";
           cursor.classList.add("is-active");
