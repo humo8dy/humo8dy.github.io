@@ -25,3 +25,5 @@
 
 .hero-links{display:flex;flex-wrap:wrap;gap:17px;margin-top:19px}.hero-links a{color:#73827b;font:8px var(--mono);letter-spacing:.12em;transition:color .2s}.hero-links a:hover{color:var(--emerald)}.hero-links a span{color:var(--amber);margin-left:5px}.project-card{isolation:isolate}.track-card{isolation:isolate}
 @media(max-width:720px){.hero-links{gap:12px;margin-top:16px}.hero-links a{font-size:7px}}
+
+.legacy-anchor{position:absolute;top:-108px;left:0;width:1px;height:1px;pointer-events:none}.avatar-orbit::after{content:"HM";position:absolute;z-index:1;width:66px;height:66px;display:grid;place-items:center;border-radius:50%;background:rgba(16,185,129,.09);color:var(--emerald);font:600 22px var(--display);letter-spacing:-.06em}.avatar-orbit.is-missing .avatar-image{opacity:0}
