@@ -94,6 +94,7 @@
       tab.setAttribute("aria-selected", String(active));
       tab.tabIndex = active ? 0 : -1;
     });
+    modeOutput.setAttribute("aria-labelledby", `mode-tab-${key}`);
     modeOutput.innerHTML = `
       <div class="mode-copy">
         <span class="mode-code">DOMAIN / ${escapeHTML(mode.number)}</span>
@@ -205,7 +206,7 @@
   drawerBackdrop?.addEventListener("click", closeDrawer);
   drawer?.addEventListener("keydown", (event) => {
     if (event.key !== "Tab") return;
-    const focusables = $$("a[href],button:not([disabled]),[tabindex]:not([tabindex='-1'])", drawer).filter((node) => node.offsetParent !== null);
+    const focusables = $$("a[href],button:not([disabled]),[tabindex]:not([tabindex='-1'])", drawer).filter((node) => node.getClientRects().length > 0);
     if (!focusables.length) return;
     const first = focusables[0], last = focusables[focusables.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
