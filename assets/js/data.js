@@ -1,123 +1,17 @@
-/* Portfolio content is intentionally separate from layout and interaction code. */
 window.PORTFOLIO_DATA = {
-  focus: {
-    core: {
-      label: "[01] PRIMARY DOMAIN",
-      title: "CS & IMS Voice Core",
-      body: "Multi-vendor mobile core delivery and operations: voice service troubleshooting, node-level work, signaling, call-flow analysis and performance monitoring.",
-      tags: ["CS / IMS", "MAP / TCAP", "SIP / CAMEL", "Diameter", "ISUP / BICC"]
-    },
-    security: {
-      label: "[02] HANDS-ON PRACTICE",
-      title: "CTF & Security Research",
-      body: "Structured challenge work across web exploitation, binary exploitation, malware reverse engineering and digital forensics — documented as reproducible write-ups.",
-      tags: ["Web Security", "Binary Exploitation", "Malware RE", "Forensics", "Threat Hunting"]
-    },
-    systems: {
-      label: "[03] BUILD & AUTOMATE",
-      title: "Systems / Tooling",
-      body: "Practical work with C++, Python and Linux command-line environments, including small helpers that make investigation and analysis more repeatable.",
-      tags: ["C++", "Python 3", "Linux CLI", "Wireshark", "VMware / NFVi"]
-    }
+  modes: {
+    core: {number:"01",title:"CS & IMS Voice Core",body:"Service reliability across circuit-switched and IP multimedia core domains — from signaling and media traces to node operations and performance indicators.",specs:[["PROTOCOLS","MAP · TCAP · SIP · CAMEL · DIAMETER · ISUP · BICC"],["TELEMETRY","ENIQ · EPM · WIRESHARK · NETWORK PROBES"]],accent:"core"},
+    security: {number:"02",title:"Reverse Engineering & CTF",body:"A hands-on security track focused on understanding application behavior, binary validation logic and forensic evidence inside controlled challenge environments.",specs:[["PRACTICE","WEB · BINARY · MALWARE RE · DIGITAL FORENSICS"],["TOOLSET","RADARE2 · GDB · WIRESHARK · LINUX"]],accent:"security"},
+    systems: {number:"03",title:"Systems / Local-first Tooling",body:"Small utilities and structured workflows built around C++, Python and Linux — with an interest in local-first software and transparent, inspectable data.",specs:[["LANGUAGES","C++ · PYTHON 3 · SHELL"],["ENVIRONMENT","LINUX CLI · VMWARE · NFVi"]],accent:"systems"}
   },
   projects: [
-    {
-      id: "core-voice",
-      title: "CS / IMS Voice Core",
-      eyebrow: "PROFESSIONAL FOCUS",
-      type: "CORE",
-      category: "core",
-      summary: "A systems-level focus on circuit-switched and IMS voice services, from node operations and integration to signaling analysis and service troubleshooting.",
-      tags: ["CS", "IMS", "MAP / TCAP", "SIP", "CAMEL", "Diameter", "ISUP / BICC"],
-      detail: "Professional domain, not a customer-specific project. Work described in the CV includes multi-vendor voice core environments, node operations, Tier-2/Tier-3 troubleshooting, end-to-end call-flow analysis, KPI monitoring, parameter optimization and capacity planning.",
-      architecture: "Service behavior → signaling / media traces → core node analysis → KPI and incident follow-up. Protocol coverage includes MAP, TCAP, SIP, CAMEL, Diameter, ISUP and BICC.",
-      link: "#experience",
-      linkLabel: "Explore experience",
-      symbol: "⌁"
-    },
-    {
-      id: "book-lover",
-      title: "Book Lover",
-      eyebrow: "CYBERTALENTS / WEB SECURITY",
-      type: "WEB",
-      category: "ctf-re",
-      summary: "Investigated an XML upload workflow, validated how the application handled XML documents and followed the source-review path documented in the challenge write-up.",
-      tags: ["Web Security", "XML", "HTTP", "Source Analysis"],
-      detail: "The write-up records reconnaissance, multipart upload behavior, valid and malformed XML testing, response comparison and follow-up source analysis. A challenge helper is included separately.",
-      architecture: "HTTP reconnaissance → multipart XML upload → parser behavior checks → application/source investigation.",
-      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/Web/Book%20Lover",
-      linkLabel: "Read write-up",
-      symbol: "</>"
-    },
-    {
-      id: "one-shot",
-      title: "One Shot",
-      eyebrow: "CYBERTALENTS / EXPLOITATION",
-      type: "PWN",
-      category: "ctf-re",
-      summary: "32-bit Linux ELF challenge built around an uncontrolled format string and carefully planned 16-bit writes using %hn.",
-      tags: ["i386", "Format String", "%hn", "Pwntools"],
-      detail: "The documented analysis traces the vulnerable printf call, maps the shellcode region, identifies the positional argument offset and validates the write strategy against the local challenge binary before remote interaction.",
-      architecture: "Binary inspection → disassembly / GDB → format-string offset → %hn write planning → local validation → authorized CTF target.",
-      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/Exploitation/One%20shot",
-      linkLabel: "Read write-up",
-      symbol: "01"
-    },
-    {
-      id: "d00r",
-      title: "D00r",
-      eyebrow: "CYBERTALENTS / MALWARE RE",
-      type: "RE",
-      category: "ctf-re",
-      summary: "Reverse-engineered a stripped 64-bit ELF sample, locating its validation routine through string references and disassembly.",
-      tags: ["ELF64", "radare2", "Static Analysis", "Validation Logic"],
-      detail: "The write-up follows archive extraction, file identification, strings analysis, cross-reference navigation and inspection of the input-validation function.",
-      architecture: "Sample extraction → file identification → strings → cross-references → disassembly → validation routine analysis.",
-      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/Malware%20Reverse%20Engineering/D00r",
-      linkLabel: "Read write-up",
-      symbol: "RE"
-    },
-    {
-      id: "ghosted",
-      title: "Ghosted",
-      eyebrow: "CYBERTALENTS / THREAT HUNTING",
-      type: "DFIR",
-      category: "ctf-re",
-      summary: "Investigated Windows artifacts, event logs, persistence clues, PowerShell activity and potential data-exfiltration evidence.",
-      tags: ["Threat Hunting", "Windows Logs", "PowerShell", "MITRE ATT&CK"],
-      detail: "The repository write-up emphasizes evidence correlation, artifact review, MITRE ATT&CK mapping and defensive detection takeaways. Sensitive challenge values are redacted.",
-      architecture: "Artifact triage → event-log review → persistence and PowerShell analysis → evidence correlation → ATT&CK mapping.",
-      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/%20Threat%20Hunting%20/Ghosted",
-      linkLabel: "Read write-up",
-      symbol: "DF"
-    },
-    {
-      id: "drop",
-      title: "Drop",
-      eyebrow: "CYBERTALENTS / MACHINES",
-      type: "RCE",
-      category: "ctf-re",
-      summary: "A Drupal 7 machine challenge focused on identifying and validating CVE-2018-7600 in an authorized lab environment.",
-      tags: ["Drupal 7", "CVE-2018-7600", "Web", "Python"],
-      detail: "The write-up records version fingerprinting, confirmation of Drupal 7.57, analysis of the affected Form API behavior and controlled validation of the challenge exploit path.",
-      architecture: "Web fingerprinting → Drupal version confirmation → CVE applicability review → controlled lab validation → evidence notes.",
-      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/Machines/Drop",
-      linkLabel: "Read write-up",
-      symbol: "RCE"
-    },
-    {
-      id: "source-decoder",
-      title: "XML Source Decoder",
-      eyebrow: "TOOLING / C++",
-      type: "C++",
-      category: "tooling",
-      summary: "A C++ helper maintained alongside the Book Lover challenge material to decode the extracted source representation.",
-      tags: ["C++", "Utility", "Source Analysis", "CTF Tooling"],
-      detail: "The CTF repository includes decode_source.cpp and a Python counterpart. This portfolio card links directly to the C++ implementation rather than presenting it as a standalone product.",
-      architecture: "Challenge output / encoded source → local C++ decoding helper → readable source for subsequent analysis.",
-      link: "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/Book%20Lover/decode_source.cpp",
-      linkLabel: "View C++ source",
-      symbol: "C++"
-    }
+    {id:"d00r",title:"D00r",code:"RE / 001",category:"ctf",kind:"MALWARE REVERSE ENGINEERING",status:"WRITE-UP / PUBLISHED",summary:"Reverse-engineering a stripped 64-bit ELF sample by following string references into its validation routine.",tags:["ELF64","radare2","Static Analysis","Control Flow"],detail:"The D00r challenge write-up follows archive extraction, executable identification, strings analysis and cross-reference navigation in radare2. The investigation reaches the input-validation routine and explains how the program compares the supplied input against an internal sequence.",architecture:"Archive extraction → file identification → strings → cross-references → disassembly → validation routine analysis.",link:"https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/D00r/D00r.md",linkLabel:"OPEN D00R WRITE-UP",accent:"ember"},
+    {id:"one-shot",title:"One Shot",code:"PWN / 002",category:"ctf",kind:"BINARY EXPLOITATION",status:"WRITE-UP / PUBLISHED",summary:"A 32-bit Linux ELF challenge built around an uncontrolled format string and planned 16-bit writes using %hn.",tags:["i386","Format String","%hn","Pwntools"],detail:"The write-up traces the vulnerable printf call, maps the shellcode region, identifies the positional argument offset and validates the write strategy against the local challenge binary before remote interaction. It is documented as an authorized CyberTalents CTF exercise.",architecture:"Binary inspection → disassembly / GDB → format-string offset → %hn write planning → local validation → authorized CTF target.",link:"https://github.com/humo8dy/CTF/tree/main/Cybertalents/Exploitation/One%20shot",linkLabel:"OPEN ONE SHOT WRITE-UP",accent:"ember"},
+    {id:"book-lover",title:"Book Lover",code:"WEB / 003",category:"ctf",kind:"WEB SECURITY",status:"WRITE-UP / PUBLISHED",summary:"Investigating an XML upload workflow, testing parser behavior and tracing the application-side source review path.",tags:["XML","HTTP","Web Security","C++ Helper"],detail:"The challenge notes record initial reconnaissance, multipart upload behavior, valid and malformed XML tests, response comparison and follow-up source analysis. A C++ helper is maintained alongside the write-up to decode the retrieved source representation.",architecture:"HTTP reconnaissance → multipart XML upload → parser behavior checks → source investigation → local decoding helper.",link:"https://github.com/humo8dy/CTF/tree/main/Cybertalents/Web/Book%20Lover",linkLabel:"OPEN BOOK LOVER WRITE-UP",accent:"ember"},
+    {id:"ghosted",title:"Ghosted",code:"DFIR / 004",category:"ctf",kind:"THREAT HUNTING",status:"WRITE-UP / PUBLISHED",summary:"Windows artifact investigation covering event logs, persistence clues, PowerShell activity and evidence correlation.",tags:["Threat Hunting","Windows Logs","PowerShell","MITRE ATT&CK"],detail:"The repository documents a threat-hunting challenge focused on forensic artifacts, Windows event logs, persistence mechanisms, PowerShell activity and potential data-exfiltration evidence. The notes include evidence correlation, ATT&CK mapping and defensive detection takeaways.",architecture:"Artifact triage → event-log review → persistence and PowerShell analysis → evidence correlation → ATT&CK mapping.",link:"https://github.com/humo8dy/CTF/tree/main/Cybertalents/%20Threat%20Hunting%20/Ghosted",linkLabel:"OPEN GHOSTED NOTES",accent:"ember"},
+    {id:"drop",title:"Drop",code:"MACHINE / 005",category:"ctf",kind:"WEB EXPLOITATION / MACHINE",status:"WRITE-UP / PUBLISHED",summary:"A Drupal 7 machine challenge documenting version fingerprinting and controlled validation of CVE-2018-7600.",tags:["Drupal 7","CVE-2018-7600","Web","Python"],detail:"The write-up documents fingerprinting the Drupal version, confirming Drupal 7.57 and investigating the affected Form API behavior inside the assigned challenge environment. It records the exploitation workflow and observed command-execution evidence.",architecture:"Web fingerprinting → Drupal version confirmation → CVE applicability review → authorized lab validation → evidence notes.",link:"https://github.com/humo8dy/CTF/tree/main/Cybertalents/Machines/Drop",linkLabel:"OPEN DROP WRITE-UP",accent:"ember"},
+    {id:"core-signaling",title:"CS / IMS Signaling Notes",code:"CORE / 006",category:"core",kind:"CORE NETWORK / TECHNICAL NOTES",status:"DOMAIN NOTES",summary:"A sanitized technical map of voice service behavior across CS and IMS domains, focused on protocols, interworking and KPI context.",tags:["MAP","TCAP","SIP","CAMEL","Diameter","ISUP / BICC"],detail:"This entry represents a professional domain focus rather than a customer-specific deployment or a published trace. It frames the technical areas I work with: CS and IMS service architecture, MAP / TCAP and SS7 signaling, SIP and Diameter interfaces, CAMEL service logic, ISUP / BICC interworking, call-flow analysis and KPI investigation.",architecture:"Service request → signaling exchange → core node processing → interworking / media path → KPI and service-quality review. No customer identifiers, live network addresses or proprietary configurations are included.",link:"#about",linkLabel:"REVISIT SIGNAL PROFILE",accent:"lime"},
+    {id:"xml-decoder",title:"XML Source Decoder",code:"TOOL / 007",category:"tooling",kind:"C++ / LOCAL UTILITY",status:"SOURCE / PUBLISHED",summary:"A small C++ helper stored with the Book Lover challenge material for decoding the extracted source representation.",tags:["C++","Utility","Source Analysis","CTF Tooling"],detail:"The public CTF repository contains decode_source.cpp and a Python counterpart. This card points to the C++ implementation and describes it as a challenge-support utility, not a standalone commercial product.",architecture:"Challenge output / encoded source → local C++ decoding helper → readable source for subsequent analysis.",link:"https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/Book%20Lover/decode_source.cpp",linkLabel:"VIEW C++ SOURCE",accent:"lime"},
+    {id:"bardiz",title:"Bardiz",code:"CONCEPT / 008",category:"tooling",kind:"C++ / LOCAL-FIRST NOTES",status:"CONCEPT / EXPLORATION",summary:"A local-first notes concept: fast capture, structured technical knowledge and user-owned data with a lightweight C++-oriented architecture.",tags:["C++","Local-first","Knowledge Notes","Concept"],detail:"Bardiz is presented here as a concept and design exploration, not as a released application or a verified public repository. The direction is a fast, offline-friendly technical notebook with local ownership, searchable notes, tagged knowledge and a simple portable data format.",architecture:"Local workspace → structured note records → tags and references → indexed search → portable export / backup. Implementation details remain exploratory until a public codebase exists.",link:"",linkLabel:"",accent:"lime"}
   ]
 };
