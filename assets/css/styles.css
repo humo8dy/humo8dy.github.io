@@ -73,3 +73,28 @@ a{color:inherit;text-decoration:none}button,input{font:inherit}button{color:inhe
 }
 @media(hover:none),(pointer:coarse){.cursor-follower{display:none}.bento-card:hover{background:rgba(18,18,22,.97)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.title-line>span{transform:none;animation:none}.js .reveal{opacity:1;transform:none;filter:none}.marquee-track{animation:none}#topology-canvas{display:none}.grain-svg{opacity:.04}.cursor-follower{display:none}}
+
+/* State and interaction layers */
+html[data-mode="security"]{--lime:#ff6b35;--ember:#c6ff3d}
+html[data-mode="systems"]{--lime:#d1d9a4;--ember:#ff6b35}
+html[data-mode="core"]{--lime:#c6ff3d;--ember:#ff6b35}
+html{transition:color .35s}
+.mode-module,.mode-tab,.mode-tab.is-active,.mode-copy h3,.mode-specs span b,.mode-code,.section-aside>span:first-child,.section-overline span:last-child,.mode-module::before,.marquee-track i,.mode-live i{transition:color .35s,border-color .35s,background-color .35s,box-shadow .35s}
+.work-card{border:0;text-align:left;color:inherit;font:inherit;cursor:pointer;width:100%;appearance:none}
+.work-card.work-wide{grid-column:span 2}
+.work-card.work-standard{grid-column:span 1}
+.work-card:focus-visible{outline:2px solid var(--lime);outline-offset:-3px;z-index:2}
+.work-card.is-entering{animation:work-card-in .38s var(--ease) both;animation-delay:var(--entry-delay,0ms)}
+.work-card-bottom>span>span{color:var(--lime)}
+.work-card[data-accent="ember"] .work-card-bottom>span>span{color:var(--ember)}
+.work-empty{grid-column:1/-1;padding:35px;color:#8c8d86;font:9px var(--mono)}
+.drawer-no-link{margin-top:26px;padding:11px 12px;border:1px dashed var(--hair-strong);color:#85867f;font:7px/1.8 var(--mono);letter-spacing:.1em}
+body.drawer-open{overflow:hidden}
+.cursor-follower.is-active{transition:width .18s,height .18s,background .18s,border-radius .18s}
+.js .reveal{opacity:0;transform:translateY(17px);filter:blur(4px);transition:opacity .72s var(--ease),transform .72s var(--ease),filter .72s var(--ease)}
+.js .reveal.is-revealed{opacity:1;transform:none;filter:blur(0)}
+.js .bento-card:nth-child(2),.js .trajectory-item:nth-child(2){transition-delay:.06s}
+.js .bento-card:nth-child(3),.js .trajectory-item:nth-child(3){transition-delay:.12s}
+@keyframes work-card-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.work-card.work-wide,.work-card.work-standard{grid-column:span 1}}
+@media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;filter:none}.work-card.is-entering{animation:none}}
