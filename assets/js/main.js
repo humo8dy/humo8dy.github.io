@@ -11,6 +11,9 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
 
+  const avatar = $(".avatar-image");
+  avatar?.addEventListener("error", () => avatar.closest(".avatar-orbit")?.classList.add("is-missing"), { once: true });
+
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
 
