@@ -4,6 +4,7 @@
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   document.documentElement.classList.add("js");
+  if (!reduce) document.querySelectorAll(".grain-svg animate").forEach((animation) => animation.beginElement?.());
 
   const canvas = document.getElementById("topology-canvas");
   if (canvas && canvas.getContext && !reduce) {
@@ -176,13 +177,17 @@
         y += (ty - y) * .25;
         cursor.style.left = `${x}px`;
         cursor.style.top = `${y}px`;
-        cursorRaf = requestAnimationFrame(render);
+        if (Math.hypot(tx - x, ty - y) > .35) cursorRaf = requestAnimationFrame(render);
+        else cursorRaf = 0;
       };
-      cursorRaf = requestAnimationFrame(render);
+      const scheduleCursor = () => {
+        if (!cursorRaf) cursorRaf = requestAnimationFrame(render);
+      };
       document.addEventListener("pointermove", (event) => {
         tx = event.clientX;
         ty = event.clientY;
         cursor.classList.add("is-visible");
+        scheduleCursor();
       }, { passive: true });
       document.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
       document.addEventListener("pointerover", (event) => {\n        const target = event.target.closest("[data-cursor]");\n        if (!target || (event.relatedTarget && target.contains(event.relatedTarget))) return;\n        label.textContent = target.dataset.cursor || "VIEW";\n        cursor.classList.add("is-active");\n      });\n      document.addEventListener("pointerout", (event) => {\n        const target = event.target.closest("[data-cursor]");\n        if (!target || (event.relatedTarget && target.contains(event.relatedTarget))) return;\n        cursor.classList.remove("is-active");\n      });\n      document.querySelectorAll("[data-cursor]").forEach((target) => {
