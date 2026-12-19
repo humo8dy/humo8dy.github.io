@@ -199,6 +199,11 @@
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
 
+  drawerBody?.addEventListener("click", (event) => {
+    const link = event.target.closest("a[href^='#']");
+    if (link) closeDrawer();
+  });
+
   // Copy controls are shared by the command palette and the contact block.
   document.addEventListener("click", (event) => {
     const copyButton = event.target.closest("[data-copy]");
