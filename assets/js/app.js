@@ -68,13 +68,17 @@
   const closeMenu = () => {
     nav?.classList.remove("is-open");
     menuButton?.setAttribute("aria-expanded", "false");
-    if (menuButton) menuButton.innerHTML = 'MENU <span>+</span>';
+    if (menuButton) {
+      menuButton.innerHTML = 'MENU <span>+</span>';
+      menuButton.setAttribute("aria-label", "Open navigation");
+    }
   };
   menuButton?.addEventListener("click", () => {
     const open = menuButton.getAttribute("aria-expanded") !== "true";
     menuButton.setAttribute("aria-expanded", String(open));
     nav?.classList.toggle("is-open", open);
     menuButton.innerHTML = open ? 'CLOSE <span>×</span>' : 'MENU <span>+</span>';
+    menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
   });
   $$("a", nav || document.createDocumentFragment()).forEach((link) => link.addEventListener("click", closeMenu));
   document.addEventListener("click", (event) => {
