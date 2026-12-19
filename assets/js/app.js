@@ -116,7 +116,7 @@
     workGrid.innerHTML = visible.length ? visible.map((project, index) => {
       const originalIndex = projects.indexOf(project);
       return `
-        <button class="work-card ${cardWidths[originalIndex] || "work-standard"}" type="button" data-project-id="${escapeHTML(project.id)}" data-accent="${escapeHTML(project.accent)}" data-cursor="OPEN" aria-label="Open project details for ${escapeHTML(project.title)}">
+        <button class="work-card is-entering ${cardWidths[originalIndex] || "work-standard"}" type="button" data-project-id="${escapeHTML(project.id)}" data-accent="${escapeHTML(project.accent)}" data-cursor="OPEN" aria-label="Open project details for ${escapeHTML(project.title)}">
           <span class="work-card-top"><span>${escapeHTML(project.code)} / ${escapeHTML(project.kind)}</span><b>${escapeHTML(project.status)}</b></span>
           <h3>${escapeHTML(project.title)}</h3>
           <p>${escapeHTML(project.summary)}</p>
