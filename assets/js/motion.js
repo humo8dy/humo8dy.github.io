@@ -144,7 +144,7 @@
     const elapsed = Math.max(1, time - previousTime);
     scrollVelocity = delta / elapsed;
     if (progress) progress.style.width = `${Math.min(100, (y / maxScroll) * 100)}%`;
-    if (grid) grid.style.setProperty("--grid-shift", `${-(y * .14).toFixed(1)}px`);
+    if (grid) grid.style.setProperty("--grid-shift", reduce ? "0px" : `${-(y * .14).toFixed(1)}px`);
     watermarks.forEach((watermark) => {
       const rect = watermark.parentElement.getBoundingClientRect();
       const shift = Math.max(-75, Math.min(75, (rect.top - window.innerHeight * .5) * -.08));
