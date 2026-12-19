@@ -92,6 +92,7 @@
       const active = tab.dataset.mode === key;
       tab.classList.toggle("is-active", active);
       tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
     });
     modeOutput.innerHTML = `
       <div class="mode-copy">
@@ -103,7 +104,17 @@
         ${mode.specs.map(([label, value], index) => `<span><b>0${index + 1}</b> ${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong>`).join("")}
       </div>`;
   };
-  modeTabs.forEach((tab) => tab.addEventListener("click", () => renderMode(tab.dataset.mode)));
+  modeTabs.forEach((tab, index) => {
+    tab.tabIndex = index === 0 ? 0 : -1;
+    tab.addEventListener("click", () => renderMode(tab.dataset.mode));
+    tab.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const next = (index + (event.key === "ArrowRight" ? 1 : -1) + modeTabs.length) % modeTabs.length;
+      modeTabs[next].focus();
+      renderMode(modeTabs[next].dataset.mode);
+    });
+  });
 
   // Filterable work index.
   const workGrid = $("#work-grid");
@@ -167,6 +178,7 @@
       ${anchor}`;
     drawer.classList.add("is-open");
     drawerBackdrop?.classList.add("is-open");
+    drawer.inert = false;
     drawer.setAttribute("aria-hidden", "false");
     drawer.setAttribute("role", "dialog");
     drawer.setAttribute("aria-modal", "true");
@@ -179,6 +191,7 @@
     drawer?.classList.remove("is-open");
     drawerBackdrop?.classList.remove("is-open");
     drawer?.setAttribute("aria-hidden", "true");
+    if (drawer) drawer.inert = true;
     drawer?.removeAttribute("aria-modal");
     document.body.classList.remove("drawer-open");
     drawerIsOpen = false;
