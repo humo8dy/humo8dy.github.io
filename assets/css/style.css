@@ -149,8 +149,8 @@ body{
   .hero-intro{font-size:15px;line-height:1.7}
   .hero-status{align-items:center;gap:8px}
   .arch-badge{font-size:10px;min-height:29px;padding:5px 9px}
-  .console-output p,.focus-card-copy p,.project-card p,.timeline-content>p,.track-card p,.dialog-content p{font-size:13px}
-  .console-tags span,.tag-row span,.focus-card .tag-row span,.project-card .tag-row span,.track-card .tag-row span{font-size:9px}
+  .console-output p,.focus-card-copy p,.project-card p,.timeline-content>p,.track-card p,.dialog-content p{font-size:14px}
+  .console-tags span,.tag-row span,.focus-card .tag-row span,.project-card .tag-row span,.track-card .tag-row span{font-size:10px}
   .filter-btn{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){
