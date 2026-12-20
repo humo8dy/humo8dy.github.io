@@ -150,8 +150,8 @@ window.PORTFOLIO_DATA = {
       tags: ["Web Security", "XML", "HTTP", "Source Analysis"],
       detail: "The write-up records reconnaissance, multipart upload behavior, valid and malformed XML testing, response comparison and follow-up source analysis. A challenge helper is included separately.",
       architecture: "HTTP reconnaissance → multipart XML upload → parser behavior checks → application/source investigation.",
-      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/Web/Book%20Lover",
-      linkLabel: "Read write-up",
+      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/",
+      linkLabel: "Explore CyberTalents",
       symbol: "</>"
     },
     {
@@ -164,8 +164,8 @@ window.PORTFOLIO_DATA = {
       tags: ["i386", "Format String", "%hn", "Pwntools"],
       detail: "The documented analysis traces the vulnerable printf call, maps the shellcode region, identifies the positional argument offset and validates the write strategy against the local challenge binary before remote interaction.",
       architecture: "Binary inspection → disassembly / GDB → format-string offset → %hn write planning → local validation → authorized CTF target.",
-      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/Exploitation/One%20shot",
-      linkLabel: "Read write-up",
+      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/",
+      linkLabel: "Explore CyberTalents",
       symbol: "01"
     },
     {
@@ -178,8 +178,8 @@ window.PORTFOLIO_DATA = {
       tags: ["ELF64", "radare2", "Static Analysis", "Validation Logic"],
       detail: "The write-up follows archive extraction, file identification, strings analysis, cross-reference navigation and inspection of the input-validation function.",
       architecture: "Sample extraction → file identification → strings → cross-references → disassembly → validation routine analysis.",
-      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/Malware%20Reverse%20Engineering/D00r",
-      linkLabel: "Read write-up",
+      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/",
+      linkLabel: "Explore CyberTalents",
       symbol: "RE"
     },
     {
@@ -192,8 +192,8 @@ window.PORTFOLIO_DATA = {
       tags: ["Threat Hunting", "Windows Logs", "PowerShell", "MITRE ATT&CK"],
       detail: "The repository write-up emphasizes evidence correlation, artifact review, MITRE ATT&CK mapping and defensive detection takeaways. Sensitive challenge values are redacted.",
       architecture: "Artifact triage → event-log review → persistence and PowerShell analysis → evidence correlation → ATT&CK mapping.",
-      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/%20Threat%20Hunting%20/Ghosted",
-      linkLabel: "Read write-up",
+      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/",
+      linkLabel: "Explore CyberTalents",
       symbol: "DF"
     },
     {
@@ -206,8 +206,8 @@ window.PORTFOLIO_DATA = {
       tags: ["Drupal 7", "CVE-2018-7600", "Web", "Python"],
       detail: "The write-up records version fingerprinting, confirmation of Drupal 7.57, analysis of the affected Form API behavior and controlled validation of the challenge exploit path.",
       architecture: "Web fingerprinting → Drupal version confirmation → CVE applicability review → controlled lab validation → evidence notes.",
-      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/Machines/Drop",
-      linkLabel: "Read write-up",
+      link: "https://github.com/humo8dy/CTF/tree/main/Cybertalents/",
+      linkLabel: "Explore CyberTalents",
       symbol: "RCE"
     },
     {
