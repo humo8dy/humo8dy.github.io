@@ -222,7 +222,7 @@
     if(entry.date)chips.push(["DATE",entry.date]);
     (entry.tags||[]).forEach(tag=>chips.push(["TAG",tag]));
     $("#kb-meta-bar").innerHTML=chips.map(x=>'<span class="kb-meta-item"><strong>'+escapeHTML(x[0])+'</strong>'+escapeHTML(x[1])+'</span>').join("");
-    $("#kb-raw-link").href=entry.rawMarkdownUrl||entry.rawUrl;
+    $("#kb-raw-link").href=entry.rawUrl;
     const ordered=[...(manifest.writeups||[])].sort((a,b)=>(a.category||"").localeCompare(b.category||"")||(a.title||"").localeCompare(b.title||""));
     const position=ordered.findIndex(x=>x.id===entry.id),previous=ordered[position-1],next=ordered[position+1];
     $("#kb-previous").innerHTML=previous?'<a href="'+escapeHTML(previous.route)+'">← '+escapeHTML(previous.title)+'</a>':"";
