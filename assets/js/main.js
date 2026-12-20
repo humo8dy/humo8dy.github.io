@@ -247,22 +247,83 @@
   updateScrollUI();
   backToTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" }));
 
-  const railLinks = $$(".rail-link");
-  const sections = railLinks.map((link) => $(link.getAttribute("href"))).filter(Boolean);
-  if ("IntersectionObserver" in window) {
-    const sectionObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        railLinks.forEach((link) => {
-          const active = link.getAttribute("href") === `#${entry.target.id}`;
-          link.classList.toggle("is-active", active);
-          if (active) link.setAttribute("aria-current", "location");
-          else link.removeAttribute("aria-current");
-        });
+  // Scroll-spy: keep the desktop rail, top navigation and section headers in sync.
+  const railLinks = $('.rail-link[href^="#"]');
+  const navSectionLinks = $('#primary-nav a[href^="#"]');
+  const homeWordmark = $('.wordmark[href="#home"]');
+  const sectionLinks = [...railLinks, ...navSectionLinks, ...(homeWordmark ? [homeWordmark] : [])];
+  const sections = railLinks
+    .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
+    .filter((section) => section instanceof HTMLElement);
+  let activeSectionId = "";
+  let sectionSyncScheduled = false;
+
+  const setActiveSection = (sectionId) => {
+    if (!sectionId || sectionId === activeSectionId) return;
+    activeSectionId = sectionId;
+
+    sectionLinks.forEach((link) => {
+      const active = link.getAttribute("href") === `#${sectionId}`;
+      link.classList.toggle("is-active", active);
+      if (active) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+
+    sections.forEach((section) => {
+      if (section.id === sectionId) section.setAttribute("data-active-section", "true");
+      else section.removeAttribute("data-active-section");
+    });
+  };
+
+  const syncActiveSection = () => {
+    sectionSyncScheduled = false;
+    if (!sections.length) return;
+
+    const documentElement = document.documentElement;
+    const atPageBottom = window.scrollY + window.innerHeight >= documentElement.scrollHeight - 3;
+    let currentSection = sections[0];
+
+    if (atPageBottom) {
+      // Short final sections can leave the observer band before the page ends.
+      currentSection = sections[sections.length - 1];
+    } else {
+      const activationLine = Math.min(window.innerHeight * 0.42, window.innerHeight - 96);
+      const sectionAtLine = sections.find((section) => {
+        const rect = section.getBoundingClientRect();
+        return rect.top <= activationLine && rect.bottom > activationLine;
       });
-    }, { rootMargin: "-35% 0px -55% 0px", threshold: 0 });
+
+      if (sectionAtLine) {
+        currentSection = sectionAtLine;
+      } else {
+        // Boundary fallback handles short sections and gaps between observed regions.
+        const sectionsPassed = sections.filter((section) => section.getBoundingClientRect().top <= activationLine);
+        currentSection = sectionsPassed[sectionsPassed.length - 1] || sections[0];
+      }
+    }
+
+    setActiveSection(currentSection.id);
+  };
+
+  const scheduleSectionSync = () => {
+    if (sectionSyncScheduled) return;
+    sectionSyncScheduled = true;
+    window.requestAnimationFrame(syncActiveSection);
+  };
+
+  if ("IntersectionObserver" in window) {
+    const sectionObserver = new IntersectionObserver(
+      () => scheduleSectionSync(),
+      { rootMargin: "-35% 0px -50% 0px", threshold: 0 }
+    );
     sections.forEach((section) => sectionObserver.observe(section));
   }
+
+  window.addEventListener("scroll", scheduleSectionSync, { passive: true });
+  window.addEventListener("resize", scheduleSectionSync, { passive: true });
+  window.addEventListener("hashchange", scheduleSectionSync);
+  window.addEventListener("load", scheduleSectionSync, { once: true });
+  scheduleSectionSync();
 
   // Command palette (Ctrl+K / Cmd+K)
   const commandDialog = $("#command-dialog");
