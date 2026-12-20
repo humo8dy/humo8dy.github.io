@@ -31,9 +31,74 @@ window.PORTFOLIO_DATA = {
       tags: ["CS", "IMS", "MAP / TCAP", "SIP", "CAMEL", "Diameter", "ISUP / BICC"],
       detail: "Professional domain, not a customer-specific project. Work described in the CV includes multi-vendor voice core environments, node operations, Tier-2/Tier-3 troubleshooting, end-to-end call-flow analysis, KPI monitoring, parameter optimization and capacity planning.",
       architecture: "Service behavior → signaling / media traces → core node analysis → KPI and incident follow-up. Protocol coverage includes MAP, TCAP, SIP, CAMEL, Diameter, ISUP and BICC.",
+      takeaways: [
+        "Connect service symptoms to signaling evidence and the responsible core-network nodes.",
+        "Use operational KPIs alongside traces to understand service health.",
+        "Follow disciplined troubleshooting, change and validation practices."
+      ],
       link: "#experience",
       linkLabel: "Explore experience",
       symbol: "⌁"
+    },
+    {
+      id: "orange-egypt-core",
+      title: "Orange Egypt — Core Network Operations & Integration",
+      eyebrow: "PROFESSIONAL FOCUS",
+      badge: "Carrier Delivery",
+      type: "ORANGE EGYPT / CORE OPERATIONS",
+      category: "core",
+      summary: "Multi-node CS/IMS exposure in a high-traffic Tier-1 operator environment.",
+      tags: ["CS / IMS", "MAP", "TCAP", "SIP", "CAMEL", "Diameter", "BICC", "ISUP", "KPI Health"],
+      detail: "Carrier delivery and integration exposure in an Orange Egypt Tier-1 operator environment. The work focus spans voice core stability across multiple CS/IMS nodes, signaling analysis, KPI health and disciplined change execution.",
+      architecture: "Operational path: service and node health checks → signaling / call-flow analysis across MAP, TCAP, SIP, CAMEL, Diameter, BICC and ISUP → KPI review → controlled change preparation, execution and post-change validation.",
+      takeaways: [
+        "Understand how signaling behavior, node health and service KPIs connect in a high-traffic operator environment.",
+        "Use protocol traces and call-flow evidence to support fault isolation across CS and IMS domains.",
+        "Treat change safety and post-change verification as part of service stability."
+      ],
+      link: "#experience",
+      linkLabel: "Explore experience",
+      symbol: "OE"
+    },
+    {
+      id: "tunisie-telecom-core",
+      title: "Tunisie Telecom (TT) — Cross-Border Core Integration & Operations",
+      eyebrow: "PROFESSIONAL FOCUS",
+      badge: "Regional Scope",
+      type: "TUNISIE TELECOM / REGIONAL OPERATIONS",
+      category: "core",
+      summary: "International core network integration and operations across approximately 12 integrated core nodes, supporting networks averaging around 30M subscribers.",
+      tags: ["Multi-vendor", "CS / IMS", "Call-flow Verification", "Node Integration", "Incident Handling"],
+      detail: "Cross-border core integration and operations supporting Tunisie Telecom environments. The scope involved approximately 12 integrated core nodes across networks averaging around 30M subscribers, requiring adaptability to different vendor and operator standards, end-to-end call-flow verification and multi-market incident handling.",
+      architecture: "Integration and operations path: align vendor / operator standards → verify node connectivity and interworking → execute end-to-end call-flow checks → investigate incidents across market and service boundaries → confirm service behavior after corrective actions.",
+      takeaways: [
+        "Adapt integration and troubleshooting methods to different vendor and operator practices.",
+        "Verify service behavior end to end rather than treating node configuration as an isolated task.",
+        "Coordinate incident analysis across multiple markets and core-network domains."
+      ],
+      link: "#experience",
+      linkLabel: "Explore experience",
+      symbol: "TT"
+    },
+    {
+      id: "huawei-etac-telecom-egypt",
+      title: "Huawei ETAC & Telecom Egypt Account — Foundational Escalation & Core Exposure",
+      eyebrow: "PROFESSIONAL FOCUS",
+      badge: "Foundation · ETAC",
+      type: "HUAWEI ETAC / TELECOM EGYPT ACCOUNT",
+      category: "core",
+      summary: "Formative escalation and core network exposure within Huawei ETAC, supporting the Telecom Egypt account.",
+      tags: ["ETAC", "Log Triage", "Trace Analysis", "Vendor Escalation", "Core Network"],
+      detail: "A high-intensity learning and technical foundation period within Huawei ETAC, supporting the Telecom Egypt account. The experience built disciplined log and trace triage, familiarity with vendor escalation workflows and practical awareness of the operational constraints of a national operator environment. This is presented as foundational exposure, not ownership of production rollouts or architecture leadership.",
+      architecture: "Escalation workflow: collect logs and traces → classify symptoms and evidence → perform initial core-network triage → prepare a reproducible technical summary → coordinate escalation through vendor support processes → track findings and operational impact.",
+      takeaways: [
+        "Build disciplined habits for log collection, trace triage and evidence-based fault descriptions.",
+        "Learn how vendor escalation processes work and what information makes an escalation actionable.",
+        "Develop real-world familiarity with national-operator constraints while treating this period as a technical foundation."
+      ],
+      link: "#experience",
+      linkLabel: "Explore experience",
+      symbol: "ET"
     },
     {
       id: "book-lover",
