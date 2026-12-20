@@ -80,12 +80,25 @@
   const dialogContent = $("#dialog-content");
   const projects = Array.isArray(data.projects) ? data.projects : [];
 
+  const updateFilterCounts = () => {
+    filterButtons.forEach((button) => {
+      const filter = button.dataset.filter || "all";
+      const count = filter === "all"
+        ? projects.length
+        : projects.filter((project) => project.category === filter).length;
+      const counter = button.querySelector(`[data-count-for="${filter}"]`);
+      if (counter) counter.textContent = String(count).padStart(2, "0");
+    });
+  };
+  updateFilterCounts();
+
   const projectCard = (project, index) => `
     <article class="project-card spotlight reveal" data-spotlight>
       <div class="project-meta"><span>${escapeHTML(project.eyebrow)}</span><span class="project-accent">${String(index + 1).padStart(2, "0")}</span></div>
       <div class="project-actions">
         <span class="project-type" aria-hidden="true">${escapeHTML(project.symbol)}</span>
         <span class="project-domain">${escapeHTML(project.type)}</span>
+        ${project.badge ? `<span class="project-badge">${escapeHTML(project.badge)}</span>` : ""}
       </div>
       <h3>${escapeHTML(project.title)}</h3>
       <p>${escapeHTML(project.summary)}</p>
@@ -141,9 +154,11 @@
     const linkAttrs = project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : "";
     dialogContent.innerHTML = `
       <span class="dialog-kicker">${escapeHTML(project.eyebrow)} / ${escapeHTML(project.type)}</span>
+      ${project.badge ? `<span class="dialog-badge">${escapeHTML(project.badge)}</span>` : ""}
       <h2 id="dialog-title">${escapeHTML(project.title)}</h2>
       <p>${escapeHTML(project.detail)}</p>
-      <div class="dialog-detail"><b>ANALYSIS PATH / ARCHITECTURE NOTES</b><span>${escapeHTML(project.architecture)}</span></div>
+      <div class="dialog-detail"><b>ARCHITECTURE / OPERATING CONTEXT</b><span>${escapeHTML(project.architecture)}</span></div>
+      ${Array.isArray(project.takeaways) && project.takeaways.length ? `<div class="dialog-detail dialog-takeaways"><b>KEY TAKEAWAYS</b><ul>${project.takeaways.map((item) => `<li>${escapeHTML(item)}</li>`).join("")}</ul></div>` : ""}
       <div class="tag-row">${project.tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>
       <a class="dialog-link" href="${escapeHTML(project.link)}" ${linkAttrs}>${escapeHTML(project.linkLabel)} <span>↗</span></a>
     `;
@@ -161,9 +176,21 @@
 
   if (projectDialog) {
     projectDialog.addEventListener("click", (event) => {
-      if (event.target === projectDialog) projectDialog.close();
+      if (event.target === projectDialog) {
+        projectDialog.close();
+        return;
+      }
+      const experienceLink = event.target.closest('a[href="#experience"]');
+      if (experienceLink) {
+        projectDialog.dataset.skipReturnFocus = "true";
+        projectDialog.close();
+      }
     });
     projectDialog.addEventListener("close", () => {
+      if (projectDialog.dataset.skipReturnFocus === "true") {
+        delete projectDialog.dataset.skipReturnFocus;
+        return;
+      }
       const id = projectDialog.dataset.returnFocus;
       if (!id) return;
       const trigger = projectGrid?.querySelector(`[data-project-id="${CSS.escape(id)}"]`);

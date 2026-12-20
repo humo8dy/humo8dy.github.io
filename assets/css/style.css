@@ -27,3 +27,12 @@
 @media(max-width:720px){.hero-links{gap:12px;margin-top:16px}.hero-links a{font-size:7px}}
 
 .legacy-anchor{position:absolute;top:-108px;left:0;width:1px;height:1px;pointer-events:none}.avatar-orbit::after{content:"HM";position:absolute;z-index:1;width:66px;height:66px;display:grid;place-items:center;border-radius:50%;background:rgba(16,185,129,.09);color:var(--emerald);font:600 22px var(--display);letter-spacing:-.06em}.avatar-orbit.is-missing .avatar-image{opacity:0}
+
+/* Carrier experience badges and modal takeaways */
+.project-domain{min-width:0;color:#8c9b94;font:8px var(--mono);letter-spacing:.06em}
+.project-badge{margin-left:auto;display:inline-flex;align-items:center;white-space:nowrap;padding:4px 7px;border:1px solid rgba(16,185,129,.24);border-radius:5px;background:rgba(16,185,129,.07);color:#83dfb7;font:8px var(--mono);letter-spacing:.02em}
+.dialog-badge{display:inline-flex;align-items:center;margin:10px 0 0;padding:5px 8px;border:1px solid rgba(16,185,129,.28);border-radius:5px;background:rgba(16,185,129,.07);color:#83dfb7;font:8px var(--mono);letter-spacing:.04em}
+.dialog-takeaways ul{margin:0;padding-left:17px;color:#a6b4ac;font-size:11px;line-height:1.85}
+.dialog-takeaways li{padding-left:4px;margin:0 0 7px}
+.dialog-takeaways li::marker{color:var(--emerald)}
+@media(max-width:560px){.project-badge{font-size:7px;padding:3px 5px}.project-domain{font-size:7px}.project-actions{gap:9px}}
