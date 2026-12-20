@@ -181,7 +181,10 @@
         return;
       }
       const experienceLink = event.target.closest('a[href="#experience"]');
-      if (experienceLink) projectDialog.dataset.skipReturnFocus = "true";
+      if (experienceLink) {
+        projectDialog.dataset.skipReturnFocus = "true";
+        projectDialog.close();
+      }
     });
     projectDialog.addEventListener("close", () => {
       if (projectDialog.dataset.skipReturnFocus === "true") {
