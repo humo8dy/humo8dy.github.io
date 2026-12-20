@@ -47,3 +47,37 @@ GitHub Pages can serve the repository root directly from the `main` branch. The 
 - Reduced-motion handling for users who request it.
 - Canvas motion is throttled and pauses when the document is hidden.
 - Project cards and profile content remain available without a framework.
+
+
+## CTF Knowledge Base
+
+The site includes a native, static CTF write-up library at **[/ctfs/](https://humo8dy.github.io/ctfs/)**. Its hierarchy is:
+
+```text
+CTFs
+└── CyberTalents
+    └── Category
+        └── Individual write-up
+```
+
+Each write-up has a clean standalone GitHub Pages route, breadcrumbs, platform/category metadata, difficulty and points when known, a table of contents, rendered Markdown, code blocks with copy buttons, inline images, redacted flags, and previous/next navigation. The explorer searches write-up titles and categories and filters by platform/category.
+
+### Content files and updates
+
+- `assets/data/ctf-manifest.json` is the structured index: title, platform, category, route, metadata, local Markdown path and original GitHub source links.
+- `ctfs/content/cybertalents/<category>/<slug>.md` stores the locally mirrored Markdown. Published pages do not call the GitHub API.
+- `scripts/build_ctf_kb.py` generates one static `index.html` route per manifest entry.
+- `scripts/sync_ctf_sources.py` downloads the current public Markdown sources and referenced relative images from `humo8dy/CTF`, redacting flag-shaped values before writing.
+- `.github/workflows/sync-ctf-kb.yml` provides a manual **Sync CTF Knowledge Base** action.
+
+To add a future challenge from CyberTalents or another platform:
+
+1. Add its Markdown source under `ctfs/content/<platform>/<category>/<slug>.md`.
+2. Add an entry in `assets/data/ctf-manifest.json` with a unique `id`, `title`, `platform`, `platformLabel`, `category`, `categorySlug`, `slug`, `contentPath`, `route`, and source URL. Add `difficulty`, `points`, `date`, and `tags` only when known.
+3. Run `python3 scripts/build_ctf_kb.py` and commit the generated route at `ctfs/<platform>/<category>/<slug>/index.html`.
+
+For existing CyberTalents entries, run `python3 scripts/sync_ctf_sources.py` before the route generator to refresh the local Markdown and relative images from the source repository. The optional Actions workflow does this on demand.
+
+The workflow requires repository Actions permissions that allow **Read and write** access to repository contents. It uses the built-in `GITHUB_TOKEN`; no personal access token or secret is required. Relative image references are mirrored beside their Markdown file; external GitHub user-attachment images remain external links.
+
+**Flag hygiene:** source Markdown is sanitized during sync, and the browser renderer applies a second redaction pass before display. The repository source links remain available for provenance.
