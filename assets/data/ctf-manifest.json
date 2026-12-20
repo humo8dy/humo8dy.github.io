@@ -1,0 +1,670 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/build_ctf_kb.py",
+  "sourceRepository": "https://github.com/humo8dy/CTF",
+  "platforms": [
+    {
+      "id": "cybertalents",
+      "label": "CyberTalents",
+      "sourcePath": "Cybertalents/"
+    }
+  ],
+  "categories": [
+    {
+      "name": "Threat Hunting",
+      "slug": "threat-hunting",
+      "count": 4
+    },
+    {
+      "name": "Digital Forensics",
+      "slug": "digital-forensics",
+      "count": 3
+    },
+    {
+      "name": "Exploitation",
+      "slug": "exploitation",
+      "count": 1
+    },
+    {
+      "name": "Machines",
+      "slug": "machines",
+      "count": 3
+    },
+    {
+      "name": "Malware Reverse Engineering",
+      "slug": "malware-reverse-engineering",
+      "count": 11
+    },
+    {
+      "name": "Web",
+      "slug": "web",
+      "count": 6
+    }
+  ],
+  "writeups": [
+    {
+      "id": "cybertalents-captcha-engineering",
+      "title": "CAPTCHA Engineering",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Threat Hunting",
+      "categorySlug": "threat-hunting",
+      "slug": "captcha-engineering",
+      "difficulty": "Medium",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Threat Hunting"
+      ],
+      "summary": "Threat-hunting challenge notes and investigation.",
+      "sourcePath": "Cybertalents/ Threat Hunting /CAPTCHA Engineering/captcha_engineering_writeup.md",
+      "contentPath": "ctfs/content/cybertalents/threat-hunting/captcha-engineering.md",
+      "route": "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/captcha_engineering_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/captcha_engineering_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-powershell-event-log-hunter",
+      "title": "PowerShell Event Log Hunter",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Threat Hunting",
+      "categorySlug": "threat-hunting",
+      "slug": "powershell-event-log-hunter",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Threat Hunting"
+      ],
+      "summary": "A focused note on spotting suspicious PowerShell activity in Windows event logs.",
+      "sourcePath": "Cybertalents/ Threat Hunting /CAPTCHA Engineering/powershell_event_log_hunter.md",
+      "contentPath": "ctfs/content/cybertalents/threat-hunting/powershell-event-log-hunter.md",
+      "route": "/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/powershell_event_log_hunter.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/powershell_event_log_hunter.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-safe-stage-2-retrieval-script",
+      "title": "Safe Stage 2 Retrieval Script",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Threat Hunting",
+      "categorySlug": "threat-hunting",
+      "slug": "safe-stage-2-retrieval-script",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Threat Hunting"
+      ],
+      "summary": "A safe retrieval helper that decodes and inspects a second-stage script without executing it.",
+      "sourcePath": "Cybertalents/ Threat Hunting /CAPTCHA Engineering/safe_stage_2_retrieval_script.md",
+      "contentPath": "ctfs/content/cybertalents/threat-hunting/safe-stage-2-retrieval-script.md",
+      "route": "/ctfs/cybertalents/threat-hunting/safe-stage-2-retrieval-script/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/safe_stage_2_retrieval_script.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/safe_stage_2_retrieval_script.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-ghosted",
+      "title": "Ghosted",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Threat Hunting",
+      "categorySlug": "threat-hunting",
+      "slug": "ghosted",
+      "difficulty": "Easy",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Threat Hunting"
+      ],
+      "summary": "Windows artifact investigation covering persistence clues, PowerShell activity and evidence correlation.",
+      "sourcePath": "Cybertalents/ Threat Hunting /Ghosted/cybertalents_ghosted_writeup.md",
+      "contentPath": "ctfs/content/cybertalents/threat-hunting/ghosted.md",
+      "route": "/ctfs/cybertalents/threat-hunting/ghosted/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/Ghosted/cybertalents_ghosted_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/Ghosted/cybertalents_ghosted_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-imaginizer-pins",
+      "title": "Imaginizer Pins",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Digital Forensics",
+      "categorySlug": "digital-forensics",
+      "slug": "imaginizer-pins",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Digital Forensics"
+      ],
+      "sourcePath": "Cybertalents/Digital Forensics/Imaginizer Pins/Imaginizer Pins.md",
+      "contentPath": "ctfs/content/cybertalents/digital-forensics/imaginizer-pins.md",
+      "route": "/ctfs/cybertalents/digital-forensics/imaginizer-pins/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Digital%20Forensics/Imaginizer%20Pins/Imaginizer%20Pins.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/Imaginizer%20Pins/Imaginizer%20Pins.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-invisible",
+      "title": "Invisible",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Digital Forensics",
+      "categorySlug": "digital-forensics",
+      "slug": "invisible",
+      "difficulty": "Medium",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Digital Forensics"
+      ],
+      "sourcePath": "Cybertalents/Digital Forensics/Invisible/invisible_ctf_writeup.md",
+      "contentPath": "ctfs/content/cybertalents/digital-forensics/invisible.md",
+      "route": "/ctfs/cybertalents/digital-forensics/invisible/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Digital%20Forensics/Invisible/invisible_ctf_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/Invisible/invisible_ctf_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-fisherman",
+      "title": "fisherman",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Digital Forensics",
+      "categorySlug": "digital-forensics",
+      "slug": "fisherman",
+      "difficulty": "Medium",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Digital Forensics"
+      ],
+      "sourcePath": "Cybertalents/Digital Forensics/fisherman/fisherman_ctf_writeup.md",
+      "contentPath": "ctfs/content/cybertalents/digital-forensics/fisherman.md",
+      "route": "/ctfs/cybertalents/digital-forensics/fisherman/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Digital%20Forensics/fisherman/fisherman_ctf_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/fisherman/fisherman_ctf_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-one-shot",
+      "title": "One Shot",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Exploitation",
+      "categorySlug": "exploitation",
+      "slug": "one-shot",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Exploitation"
+      ],
+      "summary": "A 32-bit Linux format-string challenge documented with a controlled %hn write strategy.",
+      "sourcePath": "Cybertalents/Exploitation/One shot/OneShot-README.md",
+      "contentPath": "ctfs/content/cybertalents/exploitation/one-shot.md",
+      "route": "/ctfs/cybertalents/exploitation/one-shot/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Exploitation/One%20shot/OneShot-README.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Exploitation/One%20shot/OneShot-README.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-drop",
+      "title": "Drop",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Machines",
+      "categorySlug": "machines",
+      "slug": "drop",
+      "difficulty": "Medium",
+      "points": 100,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Machines"
+      ],
+      "summary": "A Drupal 7 challenge focused on the affected Form API behavior and controlled lab validation.",
+      "sourcePath": "Cybertalents/Machines/Drop/Drop.md",
+      "contentPath": "ctfs/content/cybertalents/machines/drop.md",
+      "route": "/ctfs/cybertalents/machines/drop/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Machines/Drop/Drop.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Machines/Drop/Drop.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-remote",
+      "title": "Remote",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Machines",
+      "categorySlug": "machines",
+      "slug": "remote",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Machines"
+      ],
+      "sourcePath": "Cybertalents/Machines/Remote/Remote.md",
+      "contentPath": "ctfs/content/cybertalents/machines/remote.md",
+      "route": "/ctfs/cybertalents/machines/remote/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Machines/Remote/Remote.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Machines/Remote/Remote.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-thonk",
+      "title": "Thonk",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Machines",
+      "categorySlug": "machines",
+      "slug": "thonk",
+      "difficulty": "Easy",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Machines"
+      ],
+      "sourcePath": "Cybertalents/Machines/Thonk/README.md",
+      "contentPath": "ctfs/content/cybertalents/machines/thonk.md",
+      "route": "/ctfs/cybertalents/machines/thonk/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Machines/Thonk/README.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Machines/Thonk/README.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-d00r",
+      "title": "D00r",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "d00r",
+      "difficulty": "Easy",
+      "points": 50,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "summary": "Static analysis of a challenge ELF binary and its input-validation path.",
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/D00r/D00r.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/d00r.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/d00r/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/D00r/D00r.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/D00r/D00r.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-dumper",
+      "title": "Dumper",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "dumper",
+      "difficulty": null,
+      "points": 50,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/Dumper/Dumper .md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/dumper.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/dumper/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/Dumper/Dumper%20.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/Dumper/Dumper%20.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-ezez-keygen",
+      "title": "Ezez Keygen",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "ezez-keygen",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/Ezez Keygen/ezez keygen.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/ezez-keygen.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/ezez-keygen/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/Ezez%20Keygen/ezez%20keygen.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/Ezez%20Keygen/ezez%20keygen.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-powershell",
+      "title": "PowerShell",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "powershell",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/PowerShell/PowerShell.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/powershell.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/powershell/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/PowerShell/PowerShell.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/PowerShell/PowerShell.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-round-and-round",
+      "title": "Round and Round",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "round-and-round",
+      "difficulty": "Medium",
+      "points": 100,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/Round and Round/round_and_round.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/round-and-round.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/round-and-round/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/Round%20and%20Round/round_and_round.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/Round%20and%20Round/round_and_round.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-silver-asm",
+      "title": "Silver ASM",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "silver-asm",
+      "difficulty": "Easy",
+      "points": 50,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/Silver ASM/Silver ASM.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/silver-asm.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/silver-asm/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/Silver%20ASM/Silver%20ASM.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/Silver%20ASM/Silver%20ASM.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-sky-fall",
+      "title": "Sky Fall",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "sky-fall",
+      "difficulty": "Medium",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/Sky Fall/Sky Fall.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/sky-fall.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/sky-fall/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/Sky%20Fall/Sky%20Fall.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/Sky%20Fall/Sky%20Fall.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-w1tch3r5",
+      "title": "W1tch3r5",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "w1tch3r5",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/W1tch3r5/W1tch3r5.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/w1tch3r5.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/w1tch3r5/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/W1tch3r5/W1tch3r5.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/W1tch3r5/W1tch3r5.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-exclus1ve",
+      "title": "exclus1ve",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "exclus1ve",
+      "difficulty": null,
+      "points": 100,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/exclus1ve/exclus1ve.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/exclus1ve.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/exclus1ve/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/exclus1ve/exclus1ve.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/exclus1ve/exclus1ve.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-l0st-k3y",
+      "title": "l0st k3y",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "l0st-k3y",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/l0st k3y/l0st k3y.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/l0st-k3y.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/l0st-k3y/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/l0st%20k3y/l0st%20k3y.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/l0st%20k3y/l0st%20k3y.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-r0t4t0r",
+      "title": "r0t4t0r",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "r0t4t0r",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/r0t4t0r/r0t4t0r.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/r0t4t0r.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/r0t4t0r/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/r0t4t0r/r0t4t0r.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/r0t4t0r/r0t4t0r.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-black-inc",
+      "title": "Black Inc.",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Web",
+      "categorySlug": "web",
+      "slug": "black-inc",
+      "difficulty": "Medium",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Web"
+      ],
+      "sourcePath": "Cybertalents/Web/Black Inc./Black Inc.md",
+      "contentPath": "ctfs/content/cybertalents/web/black-inc.md",
+      "route": "/ctfs/cybertalents/web/black-inc/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/Black%20Inc./Black%20Inc.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Web/Black%20Inc./Black%20Inc.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-book-lover",
+      "title": "Book Lover",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Web",
+      "categorySlug": "web",
+      "slug": "book-lover",
+      "difficulty": "Hard",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Web"
+      ],
+      "summary": "XML upload testing and source review in a web security challenge.",
+      "sourcePath": "Cybertalents/Web/Book Lover/Book Lover.md",
+      "contentPath": "ctfs/content/cybertalents/web/book-lover.md",
+      "route": "/ctfs/cybertalents/web/book-lover/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/Book%20Lover/Book%20Lover.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Web/Book%20Lover/Book%20Lover.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-dapdap",
+      "title": "Dapdap",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Web",
+      "categorySlug": "web",
+      "slug": "dapdap",
+      "difficulty": "Medium",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Web"
+      ],
+      "sourcePath": "Cybertalents/Web/Dapdap/Dapdap.md",
+      "contentPath": "ctfs/content/cybertalents/web/dapdap.md",
+      "route": "/ctfs/cybertalents/web/dapdap/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/Dapdap/Dapdap.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Web/Dapdap/Dapdap.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-f2up",
+      "title": "F2Up",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Web",
+      "categorySlug": "web",
+      "slug": "f2up",
+      "difficulty": "Medium",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Web"
+      ],
+      "sourcePath": "Cybertalents/Web/F2Up/F2Up.md",
+      "contentPath": "ctfs/content/cybertalents/web/f2up.md",
+      "route": "/ctfs/cybertalents/web/f2up/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/F2Up/F2Up.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Web/F2Up/F2Up.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-game-zone",
+      "title": "Game Zone",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Web",
+      "categorySlug": "web",
+      "slug": "game-zone",
+      "difficulty": "Medium",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Web"
+      ],
+      "sourcePath": "Cybertalents/Web/Game Zone/Game Zone.md",
+      "contentPath": "ctfs/content/cybertalents/web/game-zone.md",
+      "route": "/ctfs/cybertalents/web/game-zone/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/Game%20Zone/Game%20Zone.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Web/Game%20Zone/Game%20Zone.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-haixrf",
+      "title": "haixrf",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Web",
+      "categorySlug": "web",
+      "slug": "haixrf",
+      "difficulty": "Easy",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Web"
+      ],
+      "sourcePath": "Cybertalents/Web/haixrf/haixrf_writeup.md",
+      "contentPath": "ctfs/content/cybertalents/web/haixrf.md",
+      "route": "/ctfs/cybertalents/web/haixrf/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/haixrf/haixrf_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Web/haixrf/haixrf_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    }
+  ]
+}

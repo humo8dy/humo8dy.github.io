@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Mirror Markdown sources (and referenced relative images) from humo8dy/CTF.
+
+This runs at sync/build time only. Published pages load local files and never call
+the GitHub API. Any challenge flags are redacted before files are written.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "assets" / "data" / "ctf-manifest.json"
+USER_AGENT = "humo8dy-ctf-kb-sync/1.0"
+FLAG_BRACES = re.compile(r"\b(?:flag|ctf|cybertalents|htb|thm)\s*\{[^}\r\n]{0,240}\}", re.I)
+FLAG_ASSIGNMENT = re.compile(
+    r"(\b(?:flag|secret)\s*(?:is|:|=)\s*)(?:`([^`\r\n]*)`|\"([^\"\r\n]*)\"|'([^'\r\n]*)')",
+    re.I,
+)
+MD_IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+[\"']([^\"']*)[\"'])?\)")
+HTML_IMAGE = re.compile(r"<img\b([^>]*)/?>", re.I)
+
+
+def request_bytes(url: str) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read()
+
+
+def redact_flags(markdown: str) -> str:
+    markdown = FLAG_BRACES.sub("flag{REDACTED}", markdown)
+
+    def replace_assignment(match: re.Match[str]) -> str:
+        prefix = match.group(1)
+        value = next((item for item in match.groups()[1:] if item is not None), "")
+        if re.search(r"redacted|hidden|withheld|not included|not shown|placeholder|^\*{3,}$|^x{3,}$", value, re.I):
+            return prefix + "`[REDACTED]`"
+        return prefix + "`[REDACTED]`"
+
+    markdown = FLAG_ASSIGNMENT.sub(replace_assignment, markdown)
+    markdown = re.sub(r"(\bflag\s*:\s*)(?!intentionally hidden|not included|redacted)([A-Za-z0-9_{}-]{8,})", r"\1[REDACTED]", markdown, flags=re.I)
+    return markdown
+
+
+def mirror_relative_images(markdown: str, source_url: str, destination: Path, dry_run: bool) -> str:
+    destination.mkdir(parents=True, exist_ok=True)
+
+    def local_image(source: str) -> str:
+        source = source.strip()
+        if not source or source.startswith("#") or source.startswith(("data:", "http://", "https://")):
+            return source
+        absolute = urllib.parse.urljoin(source_url, source)
+        parsed = urllib.parse.urlparse(absolute)
+        name = Path(urllib.parse.unquote(parsed.path)).name
+        if not name:
+            return source
+        target = destination / name
+        if not dry_run and not target.exists():
+            target.write_bytes(request_bytes(absolute))
+        return name
+
+    def md_replace(match: re.Match[str]) -> str:
+        alt, source = match.group(1), match.group(2)
+        title = match.group(3)
+        replacement = local_image(source)
+        suffix = f' "{title}"' if title else ""
+        return f"![{alt}]({replacement}{suffix})"
+
+    markdown = MD_IMAGE.sub(md_replace, markdown)
+
+    def html_replace(match: re.Match[str]) -> str:
+        attrs = match.group(1)
+        source_match = re.search(r"\bsrc\s*=\s*([\"'])(.*?)\1", attrs, re.I)
+        if not source_match:
+            return match.group(0)
+        replacement = local_image(source_match.group(2))
+        return match.group(0).replace(source_match.group(2), replacement, 1)
+
+    return HTML_IMAGE.sub(html_replace, markdown)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true", help="Report source URLs without writing files.")
+    args = parser.parse_args()
+
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    total = 0
+    for entry in manifest.get("writeups", []):
+        source_url = entry["rawMarkdownUrl"]
+        target = ROOT / entry["contentPath"]
+        if args.dry_run:
+            print(f"Would sync {source_url}")
+            total += 1
+            continue
+        raw = request_bytes(source_url).decode("utf-8-sig")
+        safe = redact_flags(raw)
+        safe = mirror_relative_images(safe, source_url, target.parent, args.dry_run)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(safe, encoding="utf-8")
+        total += 1
+
+    print(f"{'Would sync' if args.dry_run else 'Synced'} {total} Markdown sources.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
