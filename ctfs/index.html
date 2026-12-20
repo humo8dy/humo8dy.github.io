@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07090d">
+  <meta name="description" content="Browse Hussain Mohamed's CyberTalents CTF write-ups, grouped by platform and category.">
+  <meta property="og:title" content="CTF Knowledge Base — humo8dy">
+  <meta property="og:description" content="A structured library of CyberTalents challenge write-ups and security notes.">
+  <meta property="og:url" content="https://humo8dy.github.io/ctfs/">
+  <title>CTF Knowledge Base — humo8dy</title>
+  <base href="/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261220-readable-arch">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261220-ctf-kb">
+  <script src="/assets/js/ctf-kb.js?v=20261220-ctf-kb-github-source" defer></script>
+</head>
+<body class="kb-body" data-kb-page="explorer">
+  <a class="skip-link" href="#kb-main">Skip to content</a>
+  <header class="kb-topbar">
+    <div class="kb-topbar-inner">
+      <a class="kb-brand" href="/" aria-label="Hussain Mohamed home">HM<span>/</span>HUMO8DY</a>
+      <nav class="kb-top-nav" aria-label="Knowledge base navigation">
+        <a class="kb-nav-active" href="/ctfs/" aria-current="page">CTFs</a>
+        <a href="/#projects">Portfolio</a>
+        <a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">Source repository ↗</a>
+        <a class="kb-home-link" href="/">Back to site</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="kb-shell" id="kb-main">
+    <section class="kb-hero" aria-labelledby="kb-page-title">
+      <div class="kb-kicker">HUMO8DY / KNOWLEDGE SYSTEM / 001</div>
+      <div class="kb-hero-row">
+        <h1 id="kb-page-title">CTF Knowledge<br><em>Base.</em></h1>
+        <p class="kb-hero-copy">A structured library of challenge investigations, technical notes and reproducible learning. Browse the tree by platform and category, or search directly by <strong>write-up title</strong>.</p>
+      </div>
+      <div class="kb-count-stats" aria-live="polite">
+        <div class="kb-stat"><strong id="kb-stat-writeups">28</strong><span>Write-ups</span></div>
+        <div class="kb-stat"><strong id="kb-stat-categories">6</strong><span>Categories</span></div>
+        <div class="kb-stat"><strong id="kb-stat-platforms">1</strong><span>Platform</span></div>
+      </div>
+    </section>
+
+    <section class="kb-explorer" aria-label="CTF write-up explorer">
+      <aside class="kb-sidebar">
+        <div class="kb-panel-head"><span>REPOSITORY TREE</span><b>CTFs</b></div>
+        <div class="kb-tree" id="kb-tree">
+          <details class="kb-tree-root" open><summary>CTFs</summary><div class="kb-tree-writeups"><a href="/ctfs/">Loading collection…</a></div></details>
+        </div>
+      </aside>
+
+      <div class="kb-main-panel">
+        <div class="kb-explorer-head">
+          <div class="kb-explorer-title">
+            <div>
+              <h2>All write-ups</h2>
+              <p id="kb-visible-count">Loading index…</p>
+            </div>
+            <a class="kb-source-link" href="https://github.com/humo8dy/CTF/tree/main/Cybertalents/" target="_blank" rel="noopener noreferrer">OPEN SOURCE TREE ↗</a>
+          </div>
+          <div class="kb-search-row">
+            <label class="kb-search-wrap">
+              <span class="skip-link">Search write-up titles and categories</span>
+              <input class="kb-search" id="kb-search" type="search" placeholder="Search titles, categories, tags…" autocomplete="off">
+            </label>
+            <select class="kb-select" id="kb-platform" aria-label="Filter by platform"><option value="">All platforms</option></select>
+          </div>
+          <div class="kb-search-row kb-category-select">
+            <select class="kb-select" id="kb-category" aria-label="Filter by category"><option value="">All categories</option></select>
+          </div>
+          <div class="kb-filter-row" id="kb-filters" aria-label="Category filters">
+            <span class="kb-filter-label">FILTER /</span>
+          </div>
+        </div>
+        <div class="kb-results" id="kb-results" aria-live="polite">
+          <div class="kb-empty">Loading the local CTF index…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="kb-footer">
+    <div class="kb-shell kb-footer-inner">
+      <span>HUMO8DY / CTF KNOWLEDGE BASE</span>
+      <span>DOCUMENT THE PROCESS · UNDERSTAND THE WEAKNESS · LEARN THE DEFENSE</span>
+      <a href="/">RETURN TO PORTFOLIO ↑</a>
+    </div>
+  </footer>
+  <div class="kb-toast" id="kb-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
