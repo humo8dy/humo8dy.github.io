@@ -36,3 +36,124 @@
 .dialog-takeaways li{padding-left:4px;margin:0 0 7px}
 .dialog-takeaways li::marker{color:var(--emerald)}
 @media(max-width:560px){.project-badge{font-size:7px;padding:3px 5px}.project-domain{font-size:7px}.project-actions{gap:9px}}
+
+
+/* Readability pass — retain the emerald glass visual system while lifting copy contrast. */
+:root{
+  --muted:#cbd5e1;
+  --muted-2:#94a3b8;
+}
+html,body{
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+body{
+  font-size:16px;
+  line-height:1.68;
+  font-weight:500;
+}
+.top-nav a{color:#cbd5e1;font-size:12px;font-weight:500}
+.command-trigger{color:#cbd5e1;font-size:12px;font-weight:500}
+.hero-kicker{color:#b7c5d1;font-weight:500}
+.hero-intro{color:#d2dce7;font-size:16px;line-height:1.75;font-weight:500}
+.hero-intro strong{color:#f1f5f9;font-weight:700}
+.hero-status{row-gap:9px}
+.status-label,.status-domain{color:#aebdcc}
+.status-value{color:#e2e8f0;font-weight:500}
+.console-top{color:#aebdcc}
+.console-top>span:nth-child(2){color:#d2dce7}
+.console-live{color:#aebdcc}
+.console-command{color:#cbd5e1;font-size:11px}
+.console-tab{color:#aebdcc;font-size:10px;font-weight:500}
+.console-tab:hover{color:#f1f5f9}
+.console-tab.is-active{color:#b8f7d9}
+.console-output h2{color:#f1f5f9;font-weight:600}
+.console-output p{color:#cbd5e1;font-size:14px;line-height:1.68;font-weight:500}
+.console-tags span,.tag-row span{
+  color:#cbd5e1;
+  font-size:10px;
+  font-weight:500;
+  line-height:1.5;
+}
+.console-foot{color:#a8b6c4}
+.about-body p{color:#cbd5e1;font-size:15px;line-height:1.8;font-weight:500}
+.about-body .about-lead{color:#e2e8f0;font-size:17px;line-height:1.72;font-weight:600}
+.about-signature{color:#aebdcc}
+.signal-label{color:#fbbf24}
+.signal-flow b{color:#e2e8f0;font-size:10px;font-weight:600}
+.section-heading-row>p{color:#cbd5e1;font-size:14px;line-height:1.75;font-weight:500}
+.marker-note{color:#aebdcc;font-size:9px}
+.card-index{color:#aebdcc}
+.focus-card-copy h3{font-weight:600}
+.focus-card-copy p{color:#cbd5e1;font-size:14px;line-height:1.72;font-weight:500}
+.focus-card .tag-row span{color:#cbd5e1;font-size:10px;font-weight:500}
+.text-link{color:#d2dce7;font-size:9px;font-weight:500}
+.filter-label,.filter-hint{color:#aebdcc;font-size:9px;font-weight:500}
+.filter-btn{color:#cbd5e1;font-size:10px;font-weight:500}
+.filter-btn:hover{color:#f1f5f9}
+.filter-btn.is-active{color:#c6f7df}
+.project-meta{color:#aebdcc;font-size:9px;font-weight:500}
+.project-card h3{color:#f1f5f9;font-weight:600}
+.project-card p{color:#cbd5e1;font-size:14px;line-height:1.68;font-weight:500}
+.project-card .tag-row span{color:#cbd5e1;font-size:10px;font-weight:500}
+.project-inspect,.project-open{color:#e2e8f0;font-size:10px;font-weight:500}
+.project-open{color:#cbd5e1}
+.timeline-date{color:#aebdcc;font-size:9px;font-weight:500}
+.timeline-top h3{font-weight:600}
+.timeline-role{font-size:9px;font-weight:600}
+.timeline-content>p{color:#cbd5e1;font-size:14px;line-height:1.72;font-weight:500}
+.track-status{color:#b7c5d1;font-size:9px;font-weight:500}
+.track-card h3{color:#f1f5f9;font-weight:600}
+.track-card p{color:#cbd5e1;font-size:14px;line-height:1.68;font-weight:500}
+.track-card .tag-row span{color:#cbd5e1;font-size:10px;font-weight:500}
+.tracks-note{color:#aebdcc;font-size:12px;line-height:1.7}
+.contact-copy>p:last-child{color:#cbd5e1;font-size:14px;line-height:1.75;font-weight:500}
+.contact-type{color:#aebdcc;font-size:9px;font-weight:500}
+.contact-row strong{color:#e2e8f0;font-size:12px;font-weight:500}
+.contact-bottom,.site-footer{color:#aebdcc}
+.footer-top{color:#cbd5e1}
+.dialog-kicker{font-size:9px;font-weight:600}
+.dialog-content h2{color:#f1f5f9;font-weight:600}
+.dialog-content p{color:#cbd5e1;font-size:14px;line-height:1.72;font-weight:500}
+.dialog-detail b{font-size:9px;font-weight:600}
+.dialog-detail span{color:#cbd5e1;font-size:13px;line-height:1.72;font-weight:500}
+.dialog-takeaways ul{color:#cbd5e1;font-size:13px;line-height:1.72;font-weight:500}
+.dialog-link{font-size:11px;font-weight:700}
+
+/* Compact Arch Linux identity badge beside the whoami status. */
+.arch-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:30px;
+  padding:5px 10px;
+  border:1px solid rgba(16,185,129,.38);
+  border-radius:999px;
+  background:linear-gradient(120deg,rgba(15,23,42,.88),rgba(9,22,25,.86));
+  color:#e2e8f0;
+  font:500 10px/1.2 var(--body);
+  letter-spacing:.01em;
+  white-space:nowrap;
+  vertical-align:middle;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.015);
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.arch-logo{display:block;flex:none;width:15px;height:15px;color:#38bdf8}
+.arch-badge:hover{
+  border-color:rgba(56,189,248,.62);
+  box-shadow:0 0 16px rgba(56,189,248,.13),0 0 0 1px rgba(16,185,129,.1);
+  transform:translateY(-1px);
+}
+@media(max-width:720px){
+  body{font-size:16px}
+  .hero-intro{font-size:15px;line-height:1.7}
+  .hero-status{align-items:center;gap:8px}
+  .arch-badge{font-size:10px;min-height:29px;padding:5px 9px}
+  .console-output p,.focus-card-copy p,.project-card p,.timeline-content>p,.track-card p,.dialog-content p{font-size:13px}
+  .console-tags span,.tag-row span,.focus-card .tag-row span,.project-card .tag-row span,.track-card .tag-row span{font-size:9px}
+  .filter-btn{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .arch-badge{transition:none}
+  .arch-badge:hover{transform:none}
+}
