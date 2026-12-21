@@ -176,3 +176,16 @@ body{
   .contact-section[data-active-section="true"] .section-marker>i,
   .hero[data-active-section="true"] .kicker-line{box-shadow:none}
 }
+
+
+/* Minimal social profile icon bar */
+.social-icon-bar{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.social-icon-link{position:relative;display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(148,163,184,.18);border-radius:9px;background:rgba(15,23,42,.42);color:#9aa8a1;transition:color .22s var(--ease),border-color .22s var(--ease),background .22s var(--ease),box-shadow .22s var(--ease),transform .22s var(--ease)}
+.social-icon-link svg{display:block;width:16px;height:16px}
+.social-icon-link:hover{color:#34d399;border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.08);box-shadow:0 0 0 3px rgba(16,185,129,.08),0 0 15px rgba(16,185,129,.18);transform:translateY(-2px)}
+.social-icon-link:focus-visible{outline:2px solid #34d399;outline-offset:3px;color:#34d399}
+.social-icon-link::after{content:attr(data-tooltip);position:absolute;left:50%;bottom:calc(100% + 9px);z-index:5;transform:translate(-50%,4px);padding:5px 7px;border:1px solid rgba(16,185,129,.24);border-radius:5px;background:rgba(7,13,12,.96);color:#bfe8d5;font:8px var(--mono);letter-spacing:.09em;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.social-icon-link:hover::after,.social-icon-link:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(max-width:900px){.site-footer{min-height:auto;padding:24px 0;flex-wrap:wrap;justify-content:space-between;gap:15px 18px}.site-footer .footer-mark{order:1}.site-footer .footer-top{order:2;margin-left:auto}.site-footer>span{order:3;flex:1 0 100%;line-height:1.8}.site-footer .social-icon-bar{order:4}}
+@media(max-width:380px){.social-icon-bar{gap:6px}.social-icon-link{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.social-icon-link,.social-icon-link::after{transition:none!important}.social-icon-link:hover{transform:none;box-shadow:none}}
