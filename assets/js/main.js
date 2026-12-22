@@ -79,13 +79,17 @@
   const projectDialog = $("#project-dialog");
   const dialogContent = $("#dialog-content");
   const projects = Array.isArray(data.projects) ? data.projects : [];
+  const projectMatchesFilter = (project, filter) => {
+    const categories = Array.isArray(project.categories) ? project.categories : [project.category];
+    return categories.includes(filter);
+  };
 
   const updateFilterCounts = () => {
     filterButtons.forEach((button) => {
       const filter = button.dataset.filter || "all";
       const count = filter === "all"
         ? projects.length
-        : projects.filter((project) => project.category === filter).length;
+        : projects.filter((project) => projectMatchesFilter(project, filter)).length;
       const counter = button.querySelector(`[data-count-for="${filter}"]`);
       if (counter) counter.textContent = String(count).padStart(2, "0");
     });
@@ -129,7 +133,7 @@
 
   const renderProjects = (filter = "all") => {
     if (!projectGrid) return;
-    const visibleProjects = projects.filter((project) => filter === "all" || project.category === filter);
+    const visibleProjects = projects.filter((project) => filter === "all" || projectMatchesFilter(project, filter));
     projectGrid.innerHTML = visibleProjects.length
       ? visibleProjects.map(projectCard).join("")
       : '<div class="projects-empty">No entries in this filter yet.</div>';
@@ -152,15 +156,21 @@
     const project = projects.find((item) => item.id === id);
     if (!project || !projectDialog || !dialogContent) return;
     const linkAttrs = project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : "";
+    const releaseLinkAttrs = project.releaseLink ? 'target="_blank" rel="noopener noreferrer"' : "";
     dialogContent.innerHTML = `
       <span class="dialog-kicker">${escapeHTML(project.eyebrow)} / ${escapeHTML(project.type)}</span>
       ${project.badge ? `<span class="dialog-badge">${escapeHTML(project.badge)}</span>` : ""}
       <h2 id="dialog-title">${escapeHTML(project.title)}</h2>
       <p>${escapeHTML(project.detail)}</p>
+      ${project.author ? `<div class="dialog-detail"><b>AUTHOR /</b><span>${escapeHTML(project.author)}</span></div>` : ""}
       <div class="dialog-detail"><b>ARCHITECTURE / OPERATING CONTEXT</b><span>${escapeHTML(project.architecture)}</span></div>
-      ${Array.isArray(project.takeaways) && project.takeaways.length ? `<div class="dialog-detail dialog-takeaways"><b>KEY TAKEAWAYS</b><ul>${project.takeaways.map((item) => `<li>${escapeHTML(item)}</li>`).join("")}</ul></div>` : ""}
+      ${Array.isArray(project.takeaways) && project.takeaways.length ? `<div class="dialog-detail dialog-takeaways"><b>KEY CAPABILITIES / IMPLEMENTATION</b><ul>${project.takeaways.map((item) => `<li>${escapeHTML(item)}</li>`).join("")}</ul></div>` : ""}
       <div class="tag-row">${project.tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>
-      <a class="dialog-link" href="${escapeHTML(project.link)}" ${linkAttrs}>${escapeHTML(project.linkLabel)} <span>↗</span></a>
+      ${project.notice ? `<div class="dialog-notice"><b>DATA HANDLING /</b>${escapeHTML(project.notice)}</div>` : ""}
+      <div class="dialog-links">
+        <a class="dialog-link" href="${escapeHTML(project.link)}" ${linkAttrs}>${escapeHTML(project.linkLabel)} <span>↗</span></a>
+        ${project.releaseLink ? `<a class="dialog-link dialog-link-secondary" href="${escapeHTML(project.releaseLink)}" ${releaseLinkAttrs}>${escapeHTML(project.releaseLinkLabel || "Browse releases")} <span>↗</span></a>` : ""}
+      </div>
     `;
     projectDialog.dataset.returnFocus = trigger?.dataset.projectId || "";
     projectDialog.showModal();

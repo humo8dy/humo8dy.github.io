@@ -22,6 +22,34 @@ window.PORTFOLIO_DATA = {
   },
   projects: [
     {
+      id: "sccp-gt-inspector",
+      title: "SCCP GT Inspector",
+      eyebrow: "OPEN SOURCE / TELECOM TOOLING",
+      badge: "v1.0.0 RELEASED",
+      type: "CORE NETWORK / C++17 TOOLING",
+      category: "core",
+      categories: ["core", "tooling"],
+      summary: "A C++17 toolkit for inspecting, decoding and auditing SS7/SCCP Global Titles from synthetic or sanitized hexadecimal records, with shared Linux and Windows front ends.",
+      tags: ["C++17", "SS7 / SCCP", "GTI 1–4 / BCD", "MTP3 / Header Offsets", "Longest-Prefix Routing", "Duplicate / Ping-Pong", "Linux / Windows"],
+      detail: "Built by Hussain Mohamed (humo8dy / ZOSAR), SCCP GT Inspector is a C++17 toolkit for Core Mobile Network engineers who need to inspect, decode, validate and audit SCCP Global Title records. The Linux CLI, optional Linux localhost web GUI and native Windows Win32 GUI all use the same parsing, analysis, routing and report-generation core.",
+      architecture: "Hex records → optional byte/nibble header offsets and partial, inferred MTP3 routing-label extraction → SCCP Address Indicator / GTI 1–4 parsing and BCD digit/parity validation → longest-prefix routing plus duplicate and reverse-route / ping-pong findings → table, JSON, CSV and Markdown reports with Mermaid flowchart LR and sequenceDiagram blocks.",
+      takeaways: [
+        "Shared C++17 core modules keep GT parsing (gt_inspector), analysis (gt_analysis), report/export rendering (gt_export) and the portable GUI model (gt_model) in one implementation used by every front end.",
+        "Decode SCCP Global Title formats GTI 1–4, low-nibble-first BCD digits, odd/even parity and filler handling; apply byte or nibble offsets before the SCCP address.",
+        "Optionally extract a partial, explicitly inferred ITU or ANSI MTP3 routing label from the skipped header. This is not a full MTP3/MSU decoder.",
+        "Apply longest-prefix routing and report repeated GTs plus reverse-route / ping-pong patterns across OPC/DPC pairs; findings describe the supplied records, not a time-correlated live network trace.",
+        "Export table, JSON, CSV and Markdown reports. Markdown includes Mermaid flowchart LR routing diagrams and sequenceDiagram duplicate / loop-hop views.",
+        "Build the Linux CLI and interactive menu with make, the optional 127.0.0.1 web GUI with make gui, and the native Win32 GUI plus Windows CLI with CMake (MinGW-w64 or MSVC). The test executables are test_runner, test_model and test_gui; bundled fixtures are synthetic."
+      ],
+      author: "Hussain Mohamed · humo8dy / ZOSAR",
+      notice: "Synthetic or sanitized inputs only. The tool does not anonymize or redact subscriber identifiers, production Global Titles, signaling captures or operator routing data.",
+      link: "https://github.com/humo8dy/sccp-gt-inspector/tree/main",
+      linkLabel: "View source on GitHub",
+      releaseLink: "https://github.com/humo8dy/sccp-gt-inspector/releases",
+      releaseLinkLabel: "Browse releases",
+      symbol: "GT"
+    },
+    {
       id: "core-voice",
       title: "CS / IMS Voice Core",
       eyebrow: "PROFESSIONAL FOCUS",

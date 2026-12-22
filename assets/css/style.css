@@ -189,3 +189,13 @@ body{
 @media(max-width:900px){.site-footer{min-height:auto;padding:24px 0;flex-wrap:wrap;justify-content:space-between;gap:15px 18px}.site-footer .footer-mark{order:1}.site-footer .footer-top{order:2;margin-left:auto}.site-footer>span{order:3;flex:1 0 100%;line-height:1.8}.site-footer .social-icon-bar{order:4}}
 @media(max-width:380px){.social-icon-bar{gap:6px}.social-icon-link{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.social-icon-link,.social-icon-link::after{transition:none!important}.social-icon-link:hover{transform:none;box-shadow:none}}
+
+
+/* SCCP GT Inspector project detail: secondary release link and synthetic-data notice. */
+.dialog-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.dialog-links .dialog-link{margin-top:0}
+.dialog-link-secondary{border:1px solid rgba(16,185,129,.28);background:rgba(16,185,129,.07);color:#cbd5e1}
+.dialog-link-secondary:hover{border-color:rgba(16,185,129,.58);background:rgba(16,185,129,.12);color:#ecfdf5}
+.dialog-notice{margin-top:18px;padding:12px 14px;border:1px solid rgba(245,158,11,.28);border-radius:8px;background:rgba(245,158,11,.055);color:#dbe4de;font-size:11px;line-height:1.7}
+.dialog-notice b{display:block;margin-bottom:5px;color:#fbbf24;font:8px var(--mono);letter-spacing:.12em}
+@media(max-width:560px){.dialog-links{gap:8px}.dialog-links .dialog-link{padding:10px 11px;font-size:9px}}
