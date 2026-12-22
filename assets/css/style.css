@@ -199,3 +199,187 @@ body{
 .dialog-notice{margin-top:18px;padding:12px 14px;border:1px solid rgba(245,158,11,.28);border-radius:8px;background:rgba(245,158,11,.055);color:#dbe4de;font-size:11px;line-height:1.7}
 .dialog-notice b{display:block;margin-bottom:5px;color:#fbbf24;font:8px var(--mono);letter-spacing:.12em}
 @media(max-width:560px){.dialog-links{gap:8px}.dialog-links .dialog-link{padding:10px 11px;font-size:9px}}
+
+
+/* Focus Areas — balanced cards, shared visual stage and aligned card footer. */
+#focus .focus-bento{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:1fr;
+  align-items:stretch;
+  gap:16px;
+}
+#focus.page-shell{
+  width:min(1360px,calc(100% - 80px));
+  margin-inline:auto;
+}
+#focus .focus-card,
+#focus .focus-card-core{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  min-width:0;
+  min-height:470px;
+  padding:20px;
+}
+#focus .focus-card-core{
+  grid-row:auto;
+}
+#focus .focus-card-head{
+  display:flex;
+  flex:0 0 24px;
+  min-height:24px;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  white-space:nowrap;
+}
+#focus .card-index{
+  white-space:nowrap;
+}
+#focus .focus-art,
+#focus .focus-card-core .focus-art{
+  position:relative;
+  display:flex;
+  flex:0 0 148px;
+  width:100%;
+  height:148px;
+  min-height:148px;
+  align-items:center;
+  justify-content:center;
+  margin:12px 0 16px;
+  overflow:hidden;
+}
+#focus .ring-a{
+  width:180px;
+  height:84px;
+}
+#focus .ring-b{
+  width:140px;
+  height:90px;
+  transform:rotate(28deg);
+}
+#focus .core-hub{
+  width:76px;
+  height:76px;
+  font-size:18px;
+}
+#focus .core-hub b{
+  font-size:15px;
+}
+#focus .core-path{
+  width:150px;
+}
+#focus .re-art b{
+  font-size:27px;
+}
+#focus .hex{
+  width:68px;
+  height:78px;
+}
+#focus .hex-c{
+  width:96px;
+  height:110px;
+}
+#focus .systems-art{
+  align-items:center;
+  padding-left:0;
+}
+#focus .code-line{
+  font-size:9px;
+  white-space:nowrap;
+}
+#focus .observe-art b{
+  font-size:12px;
+  letter-spacing:.09em;
+  text-align:center;
+}
+#focus .pulse{
+  width:112px;
+  height:112px;
+}
+#focus .focus-card-copy{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex:1 1 auto;
+  min-width:0;
+  flex-direction:column;
+}
+#focus .focus-card-copy h3{
+  min-height:2.5em;
+  margin:0 0 8px;
+  font-size:16.5px;
+  line-height:1.25;
+  letter-spacing:-.035em;
+}
+#focus .focus-card-copy p{
+  max-width:none;
+  margin:0;
+  font-size:13px;
+  line-height:1.65;
+}
+#focus .focus-card-copy > .tag-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  gap:6px;
+  margin-top:auto;
+  padding-top:16px;
+}
+#focus .focus-card .tag-row span{
+  padding:2px 8px;
+  font-size:10.5px;
+  line-height:1.55;
+  white-space:nowrap;
+}
+
+@media(min-width:1200px){
+  #focus.page-shell{
+    width:min(1360px,calc(100% - 80px));
+  }
+  #focus .focus-bento{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-template-rows:1fr;
+    gap:16px;
+  }
+}
+
+@media(min-width:768px) and (max-width:1199px){
+  #focus.page-shell{
+    width:var(--shell);
+  }
+  #focus .focus-bento{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:auto auto;
+    gap:16px;
+  }
+  #focus .focus-card,
+  #focus .focus-card-core{
+    min-height:460px;
+  }
+}
+
+@media(max-width:767px){
+  #focus.page-shell{
+    width:var(--shell);
+  }
+  #focus .focus-bento{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto;
+    gap:14px;
+  }
+  #focus .focus-card,
+  #focus .focus-card-core{
+    min-height:0;
+    padding:19px;
+  }
+  #focus .focus-card-copy h3{
+    min-height:0;
+    font-size:17px;
+  }
+  #focus .focus-card-copy > .tag-row{
+    margin-top:18px;
+    padding-top:12px;
+  }
+}
