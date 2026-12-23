@@ -2,16 +2,20 @@
   "schemaVersion": 1,
   "status": "ready",
   "username": "humo8dy",
-  "generatedAt": "2026-12-24T00:00:00Z",
-  "periodStart": "2025-12-25",
-  "periodEnd": "2026-12-24",
+  "generatedAt": "2026-12-23T23:18:53.909065+00:00",
+  "periodStart": "2025-12-24",
+  "periodEnd": "2026-12-23",
   "summary": {
     "publicRepos": 5,
     "stars": 1,
     "forks": 0,
-    "publicCommits": 250
+    "publicCommits": 253
   },
   "contributions": [
+    {
+      "date": "2025-12-24",
+      "count": 0
+    },
     {
       "date": "2025-12-25",
       "count": 0
@@ -1466,28 +1470,60 @@
     },
     {
       "date": "2026-12-23",
-      "count": 28
-    },
-    {
-      "date": "2026-12-24",
-      "count": 0
+      "count": 31
     }
   ],
   "languages": [
     {
       "name": "C++",
-      "percent": 66.7,
-      "repositoryCount": 2,
-      "metric": "primary-language repository share"
+      "bytes": 321814,
+      "percent": 56.95
     },
     {
       "name": "HTML",
-      "percent": 33.3,
-      "repositoryCount": 1,
-      "metric": "primary-language repository share"
+      "bytes": 137276,
+      "percent": 24.29
+    },
+    {
+      "name": "JavaScript",
+      "bytes": 58099,
+      "percent": 10.28
+    },
+    {
+      "name": "Python",
+      "bytes": 37077,
+      "percent": 6.56
+    },
+    {
+      "name": "Makefile",
+      "bytes": 4378,
+      "percent": 0.77
+    },
+    {
+      "name": "CMake",
+      "bytes": 4230,
+      "percent": 0.75
+    },
+    {
+      "name": "Shell",
+      "bytes": 1845,
+      "percent": 0.33
+    },
+    {
+      "name": "Assembly",
+      "bytes": 354,
+      "percent": 0.06
     }
   ],
   "repositories": [
+    {
+      "name": "humo8dy.github.io",
+      "description": null,
+      "url": "https://github.com/humo8dy/humo8dy.github.io",
+      "language": "HTML",
+      "stars": 0,
+      "updatedAt": "2026-12-20T10:31:11Z"
+    },
     {
       "name": "humo8dy",
       "description": "Telecom Core Network Engineer (CS/IMS) & Security Enthusiast with 4+ years of experience (Ericsson/Huawei). Expert in telecom protocols, Linux, and penetration testing. Active CTF player.",
@@ -1495,14 +1531,6 @@
       "language": null,
       "stars": 0,
       "updatedAt": "2026-11-17T06:19:59Z"
-    },
-    {
-      "name": "humo8dy.github.io",
-      "description": "Personal portfolio website",
-      "url": "https://github.com/humo8dy/humo8dy.github.io",
-      "language": "HTML",
-      "stars": 0,
-      "updatedAt": "2026-12-20T10:31:11Z"
     },
     {
       "name": "CTF",
@@ -1522,7 +1550,7 @@
     },
     {
       "name": "Writeups",
-      "description": "Writeups for CTF challenges and bug bounty hunting reports",
+      "description": "Writeups for CTF challnges and bug bounty hunting reports",
       "url": "https://github.com/humo8dy/Writeups",
       "language": null,
       "stars": 0,
@@ -1532,7 +1560,7 @@
   "coverage": {
     "repositoryListTruncated": false,
     "truncatedRepositories": [],
-    "languageBasis": "Primary language by repository, not byte-level language usage; two documentation-only repositories have no GitHub primary language. The automated collector will replace this with byte totals.",
-    "commitSource": "Public repository commit history filtered by GitHub author login; includes all five non-fork public repositories."
+    "commitSource": "Public commits authored by the account in owned, non-fork public repositories.",
+    "languageBasis": "GitHub repository language byte totals."
   }
 }
