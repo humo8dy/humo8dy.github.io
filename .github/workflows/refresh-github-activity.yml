@@ -46,4 +46,30 @@ jobs:
           fi
           git add assets/data/github-activity.json
           git commit -m "Refresh public GitHub activity snapshot"
-          git push origin HEAD:main
+
+          # A normal portfolio push can land while the collector is running.
+          # Rebase before pushing; if the snapshot itself changed upstream,
+          # regenerate from the new main rather than publishing stale data.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              git reset --hard origin/main
+              python scripts/build_github_activity.py
+              git add assets/data/github-activity.json
+              if git diff --cached --quiet; then
+                echo "The upstream snapshot is already current."
+                exit 0
+              fi
+              git commit -m "Refresh public GitHub activity snapshot"
+            fi
+
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update (attempt $attempt/3)."
+            sleep $((attempt * 2))
+          done
+
+          echo "Could not publish the refreshed snapshot after three attempts."
+          exit 1
