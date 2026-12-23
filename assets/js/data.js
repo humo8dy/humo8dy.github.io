@@ -39,6 +39,7 @@ window.PORTFOLIO_DATA = {
         "GTI 1–4 decoding validates BCD filler placement, odd/even parity and digit length, including the 15-digit E.164 boundary. Trailing 0xFF padding is counted and reported rather than mistaken for an internal filler nibble.",
         "Duplicate classification is consistently based on valid records grouped by decoded GT digits. Separate route findings identify repeated OPC/DPC pairs and reverse-route / ping-pong patterns.",
         "Exports include the terminal table, deterministic JSON and CSV, plus Markdown reports with KPI and decoded-record tables and embedded Mermaid flowchart LR and sequenceDiagram blocks.",
+        "The downloadable release archives include SHA256SUMS.txt; verify each downloaded archive with sha256sum -c SHA256SUMS.txt before use.",
         "All front ends reuse the shared C++17 core: Linux CLI and interactive menu with make; optional localhost-only web GUI with make gui; and native Windows sccp-gt-win32.exe built with CMake (MSVC or MinGW-w64)."
       ],
       author: "Hussain Mohamed · humo8dy / ZOSAR",
