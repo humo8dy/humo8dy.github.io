@@ -52,6 +52,9 @@ def remove_known_missing_images(markdown: str) -> str:
         source = match.group(2)
         parsed = urllib.parse.urlparse(source)
         path = urllib.parse.unquote(parsed.path).lstrip("/")
+        source_prefix = "humo8dy/CTF/main/"
+        if path.startswith(source_prefix):
+            path = path[len(source_prefix):]
         if parsed.netloc == "raw.githubusercontent.com" and path in MISSING_SOURCE_IMAGE_PATHS:
             removed.append(match.group(1) or "screenshot")
             return ""
