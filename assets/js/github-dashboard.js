@@ -9,19 +9,19 @@
   const formatNumber = (value) => Number(value || 0).toLocaleString();
   const setStat = (key, value) => {
     const node = root.querySelector('[data-github-stat="' + key + '"]');
-    if (node) node.textContent = value == null ? "—" : formatNumber(value);
+    if (node) node.textContent = value == null ? "N/A" : formatNumber(value);
   };
-  const renderPending = () => {
+  const renderUnavailable = () => {
     const coverage = $("#github-coverage");
     const languages = $("#github-languages");
     const repositories = $("#github-repositories");
-    if (coverage) coverage.textContent = "The first snapshot has not been generated yet. Run the Refresh GitHub Activity workflow after the portfolio update is merged.";
-    if (languages) languages.innerHTML = '<p class="github-empty">Language data will appear after the first snapshot refresh.</p>';
-    if (repositories) repositories.innerHTML = '<p class="github-empty">Repository cards will appear after the first snapshot refresh.</p>';
+    if (coverage) coverage.textContent = "The public activity snapshot is temporarily unavailable. Repository and profile links remain available.";
+    if (languages) languages.innerHTML = '<p class="github-empty">Language statistics are temporarily unavailable.</p>';
+    if (repositories) repositories.innerHTML = '<p class="github-empty">Repository statistics are temporarily unavailable.</p>';
   };
   const render = (data) => {
     if (!data || data.status !== "ready" || !data.generatedAt) {
-      renderPending();
+      renderUnavailable();
       return;
     }
     const summary = data.summary || {};
@@ -91,7 +91,7 @@
     })
     .then(render)
     .catch((error) => {
-      renderPending();
+      renderUnavailable();
       const coverage = $("#github-coverage");
       if (coverage) coverage.textContent = "GitHub snapshot is temporarily unavailable: " + error.message + ". The profile remains accessible from the links above.";
     });
