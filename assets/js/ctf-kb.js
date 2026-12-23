@@ -76,7 +76,10 @@
     platformSelect.addEventListener("change",()=>{selectedPlatform=platformSelect.value;draw();});
     filters.addEventListener("click",(event)=>{const button=event.target.closest("[data-category]");if(!button)return;selectedCategory=button.dataset.category;categorySelect.value=selectedCategory;filters.querySelectorAll("button").forEach(b=>b.classList.toggle("is-active",b===button));draw();});
     draw();
-    const requestedCategory=new URLSearchParams(location.search).get("category");
+    const requestedParams=new URLSearchParams(location.search);
+    const requestedCategory=requestedParams.get("category");
+    const requestedPlatform=requestedParams.get("platform");
+    if(requestedPlatform&&platforms.includes(requestedPlatform)){selectedPlatform=requestedPlatform;platformSelect.value=requestedPlatform;draw();}
     if(requestedCategory&&categories.includes(requestedCategory)){selectedCategory=requestedCategory;categorySelect.value=requestedCategory;filters.querySelectorAll("button").forEach(b=>b.classList.toggle("is-active",b.dataset.category===requestedCategory));draw();}
   }
 
