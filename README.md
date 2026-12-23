@@ -114,11 +114,16 @@ The snapshot contains owned public repository metrics, public commit activity fo
 **public-commit** view and does not represent private activity or all GitHub contribution types.
 
 Refresh it manually through **Actions → Refresh GitHub Activity → Run workflow**. The workflow
-also runs weekly. It uses the repository's built-in `GITHUB_TOKEN`; no personal access token is
-stored in the site or committed to the repository.
+also runs weekly and on every push to `main`. It uses the repository's built-in `GITHUB_TOKEN`;
+no personal access token or GraphQL contribution scope is required.
 
 The generator is `scripts/build_github_activity.py` and uses only Python's standard library.
-Until the first refresh runs, the homepage shows a pending state rather than fabricated metrics.
+The initial public snapshot is committed in `assets/data/github-activity.json`. The collector
+uses the REST API for owned, non-fork public repositories, author-filtered commit history, and
+repository language byte totals. It follows API pagination, retries transient/network and
+rate-limit responses, and preserves the last known-good snapshot if collection fails or a
+pagination safety limit is reached. The heatmap is a public-commit view, not GitHub's complete
+contribution graph; private activity and non-commit contribution types are excluded.
 
 ## Interactive terminal
 
