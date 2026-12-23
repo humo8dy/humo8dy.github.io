@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b10">
+  <meta name="description" content="Engineering case study: SCCP GT Inspector, a shared-core C++17 toolkit for inspecting, validating and auditing SS7/SCCP Global Title records.">
+  <meta property="og:title" content="SCCP GT Inspector — Engineering Case Study | Hussain Mohamed">
+  <meta property="og:description" content="Architecture, parsing pipeline, platform front ends, validation and release notes for a C++17 telecom tooling project.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://humo8dy.github.io/case-studies/sccp-gt-inspector/">
+  <link rel="canonical" href="https://humo8dy.github.io/case-studies/sccp-gt-inspector/">
+  <title>SCCP GT Inspector — Engineering Case Study | Hussain Mohamed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261224-phase-two">
+  <link rel="stylesheet" href="/assets/css/phase-two.css?v=20261224-phase-two">
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div><div class="ambient ambient-b" aria-hidden="true"></div><div class="noise-layer" aria-hidden="true"></div>
+  <div class="scroll-beam" aria-hidden="true"><span id="scroll-progress"></span></div>
+  <header class="topbar" id="top">
+    <a class="wordmark" href="/" aria-label="Hussain Mohamed home">HM<span>/</span><small>HUMO8DY</small></a>
+    <nav class="top-nav" aria-label="Case study navigation">
+      <a href="/#projects">Work</a><a href="/#experience">Experience</a><a href="/ctfs/">CTFs</a><a class="nav-cta" href="/#contact">Contact <span>↗</span></a>
+    </nav>
+  </header>
+  <main class="case-study-main">
+    <div class="case-study-shell">
+      <header class="case-study-hero">
+        <div class="case-study-kicker"><i></i> ENGINEERING CASE STUDY / TELECOM TOOLING / 01</div>
+        <h1 class="case-study-title">SCCP GT <em>Inspector.</em></h1>
+        <p class="case-study-intro">A shared-core C++17 toolkit for inspecting, decoding, validating and auditing SS7 / SCCP Global Title records — with a Linux command-line interface, an optional localhost web GUI and a native Windows GUI.</p>
+        <div class="case-study-actions">
+          <a class="button button-primary" href="https://github.com/humo8dy/sccp-gt-inspector" target="_blank" rel="noopener noreferrer">Explore source <span>↗</span></a>
+          <a class="button button-quiet" href="https://github.com/humo8dy/sccp-gt-inspector/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer">Published release v1.0.1 <span>↗</span></a>
+          <a class="button button-quiet" href="/">Back to portfolio <span>↗</span></a>
+        </div>
+        <div class="case-study-facts" aria-label="Project facts">
+          <div class="case-study-fact"><b>C++17</b><span>LANGUAGE / STANDARD</span></div>
+          <div class="case-study-fact"><b>3</b><span>FRONT ENDS / SHARED CORE</span></div>
+          <div class="case-study-fact"><b>335</b><span>RELEASE TEST CHECKS PASSED</span></div>
+          <div class="case-study-fact"><b>JSON · CSV</b><span>PLUS MARKDOWN / MERMAID</span></div>
+        </div>
+      </header>
+      <section class="case-study-section" id="problem">
+        <p class="eyebrow">01 / PROBLEM &amp; SCOPE</p><h2>Make signaling records easier to <em>inspect and audit.</em></h2>
+        <p>SS7 / SCCP Global Title records can arrive as hexadecimal lines with leading headers, different framing assumptions and optional routing context. The project brings parsing, validation, prefix matching and duplicate-route review into one repeatable workflow, while keeping malformed records visible with their reasons instead of silently dropping them.</p>
+        <div class="case-study-grid">
+          <article class="case-study-card"><p class="eyebrow">INPUT</p><h3>Hex records</h3><p>Read sanitized text or hex dumps, normalize separators, apply an explicit byte or nibble offset, and select the framing mode.</p></article>
+          <article class="case-study-card"><p class="eyebrow">ANALYSIS</p><h3>Record and route review</h3><p>Decode SCCP / GT fields, validate BCD and parity, match prefixes, classify duplicate Global Titles and surface OPC / DPC route patterns.</p></article>
+        </div>
+      </section>
+      <section class="case-study-section" id="architecture">
+        <p class="eyebrow">02 / ARCHITECTURE</p><h2>One core, multiple <em>front ends.</em></h2>
+        <p>The CLI and graphical interfaces reuse one parsing and analysis pipeline. The portable model layer serves the GUIs; it delegates to the shared report pipeline rather than introducing a second parser.</p>
+        <div class="case-study-pipeline" aria-label="Processing pipeline">
+          <article class="case-study-step"><span>01 / PARSING</span><b>gt_inspector</b><p>Normalize hex input, apply framing and offsets, parse SCCP / GT fields, decode BCD and retain validation findings.</p></article>
+          <article class="case-study-step"><span>02 / ANALYSIS</span><b>gt_analysis</b><p>Apply longest-prefix routing, group valid records by decoded GT digits and identify route-pair patterns.</p></article>
+          <article class="case-study-step"><span>03 / RENDERING</span><b>gt_export</b><p>Render a shared report model as terminal tables, deterministic JSON / CSV and Markdown with Mermaid diagrams.</p></article>
+        </div>
+        <div class="case-study-grid">
+          <article class="case-study-card"><p class="eyebrow">LINUX</p><h3>CLI &amp; interactive menu</h3><p>Batch inspection and an interactive menu. The optional web GUI is built separately and runs on loopback.</p></article>
+          <article class="case-study-card"><p class="eyebrow">WINDOWS</p><h3>Native Win32 GUI</h3><p>A native desktop front end built from the same portable model and shared report pipeline.</p></article>
+        </div>
+      </section>
+      <section class="case-study-section" id="engineering">
+        <p class="eyebrow">03 / ENGINEERING DECISIONS</p><h2>Precision at the <em>protocol boundary.</em></h2>
+        <div class="case-study-grid">
+          <article class="case-study-card"><p class="eyebrow">EXACT OFFSETS</p><h3>Bytes and nibbles</h3><p>Byte offsets remain byte-aligned. Nibble offsets preserve the exact hexadecimal slice, including odd offsets; strict mode rejects non-byte alignment.</p></article>
+          <article class="case-study-card"><p class="eyebrow">FRAMING</p><h3>Explicit parsing context</h3><p>Supports legacy, raw, MTP3-ITU, MTP3-ANSI and auto framing. The MTP3 routing-label extraction is documented as partial and inferred, not a full MSU decoder.</p></article>
+          <article class="case-study-card"><p class="eyebrow">GT FORMATS</p><h3>GTI 1–4 / BCD</h3><p>Validates filler placement, odd / even parity, digit length and the 15-digit E.164 boundary, while distinguishing framing issues from GT decoding issues.</p></article>
+          <article class="case-study-card"><p class="eyebrow">ROUTING AUDIT</p><h3>Prefix and duplicate findings</h3><p>Uses longest-prefix matching and classifies duplicates by decoded GT digits for valid records. Separate OPC / DPC findings identify repeated or reverse-route patterns.</p></article>
+        </div>
+      </section>
+      <section class="case-study-section" id="validation">
+        <p class="eyebrow">04 / VALIDATION &amp; OUTPUT</p><h2>Inspectable results, <em>repeatable reports.</em></h2>
+        <p>The published v1.0.1 release notes record 237 core checks and 98 GUI checks passed (335 total, 0 failures). The project README also documents AddressSanitizer and UndefinedBehaviorSanitizer validation.</p>
+        <div class="case-study-grid">
+          <article class="case-study-card"><p class="eyebrow">TESTING</p><h3>Core and GUI checks</h3><p><code>make test</code>, <code>make model-test</code> and <code>make gui-test</code> cover parsing, offsets, BCD parity, prefix matching, duplicate analysis, rendering, model behavior and GUI request handling.</p></article>
+          <article class="case-study-card"><p class="eyebrow">EXPORTS</p><h3>One report model</h3><p>Terminal tables, JSON, CSV and Markdown exports. Markdown reports include KPI tables, decoded records, Mermaid flowcharts and sequence diagrams generated from findings.</p></article>
+        </div>
+        <pre class="case-study-code"><code>make -j"$(nproc)"
+make test
+make model-test
+make gui-test
+make gui</code></pre>
+      </section>
+      <section class="case-study-section" id="release">
+        <p class="eyebrow">05 / RELEASE &amp; HANDLING</p><h2>Published, documented and <em>deliberately bounded.</em></h2>
+        <p>The latest public release linked from the repository is v1.0.1. Its source package includes a SHA256 checksum manifest for archive verification.</p>
+        <div class="case-study-actions">
+          <a class="button button-primary" href="https://github.com/humo8dy/sccp-gt-inspector/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer">Open release <span>↗</span></a>
+          <a class="button button-quiet" href="https://github.com/humo8dy/sccp-gt-inspector/blob/main/docs/SHOWCASE.md" target="_blank" rel="noopener noreferrer">Visual showcase <span>↗</span></a>
+          <a class="button button-quiet" href="https://github.com/humo8dy/sccp-gt-inspector/blob/main/README.md" target="_blank" rel="noopener noreferrer">Technical README <span>↗</span></a>
+        </div>
+        <div class="case-study-note"><b>DATA HANDLING / SYNTHETIC FIXTURES ONLY</b>Bundled examples are invented for testing. The tool does not anonymize or redact subscriber identifiers, production Global Titles, signaling captures or operator routing data. Use sanitized inputs before sharing reports or committing data.</div>
+      </section>
+      <footer class="case-study-footer"><span>CASE STUDY / SCCP GT INSPECTOR</span><a href="/">HUMO8DY PORTFOLIO ↗</a></footer>
+    </div>
+  </main>
+</body>
+</html>

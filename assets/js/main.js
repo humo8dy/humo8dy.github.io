@@ -109,6 +109,7 @@
       <div class="tag-row">${project.tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>
       <div class="project-actions">
         <button class="project-inspect" type="button" data-project-id="${escapeHTML(project.id)}">Inspect notes <span>↗</span></button>
+        ${project.caseStudyLink ? `<a class="project-case-study" href="${escapeHTML(project.caseStudyLink)}">${escapeHTML(project.caseStudyLabel || "Read case study")} <span>↗</span></a>` : ""}
         <a class="project-open" href="${escapeHTML(project.link)}" ${project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${escapeHTML(project.linkLabel)} <span>↗</span></a>
       </div>
     </article>`;
@@ -170,6 +171,7 @@
       <div class="dialog-links">
         <a class="dialog-link" href="${escapeHTML(project.link)}" ${linkAttrs}>${escapeHTML(project.linkLabel)} <span>↗</span></a>
         ${project.releaseLink ? `<a class="dialog-link dialog-link-secondary" href="${escapeHTML(project.releaseLink)}" ${releaseLinkAttrs}>${escapeHTML(project.releaseLinkLabel || "Browse releases")} <span>↗</span></a>` : ""}
+        ${project.caseStudyLink ? `<a class="dialog-link dialog-link-case-study" href="${escapeHTML(project.caseStudyLink)}">${escapeHTML(project.caseStudyLabel || "Read engineering case study")} <span>↗</span></a>` : ""}
       </div>
     `;
     projectDialog.dataset.returnFocus = trigger?.dataset.projectId || "";

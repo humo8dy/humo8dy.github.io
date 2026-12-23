@@ -14,10 +14,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261221-social-footer">
-  <script src="assets/js/data.js?v=20261223-sccp-v1.0.1" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261224-phase-two">
+  <link rel="stylesheet" href="assets/css/phase-two.css?v=20261224-phase-two">
+  <script src="assets/js/data.js?v=20261224-case-study" defer></script>
   <script src="assets/js/canvas.js" defer></script>
-  <script src="assets/js/main.js?v=20261220-scrollspy" defer></script>
+  <script src="assets/js/main.js?v=20261224-case-study" defer></script>
+  <script src="assets/js/github-dashboard.js?v=20261224-github" defer></script>
+  <script src="assets/js/terminal.js?v=20261224-terminal" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,6 +40,7 @@
       <a href="#focus">Focus</a>
       <a href="#projects">Work</a>
       <a href="/ctfs/">CTFs</a>
+      <a href="#github">GitHub</a>
       <a href="#experience">Experience</a>
       <a href="#tracks">Tracks</a>
       <a class="nav-cta" href="#contact">Contact <span>↗</span></a>
@@ -51,8 +55,10 @@
     <a href="#about" class="rail-link" aria-label="About"><i aria-hidden="true"></i><span>ABOUT</span></a>
     <a href="#focus" class="rail-link" aria-label="Focus areas"><i aria-hidden="true"></i><span>FOCUS</span></a>
     <a href="#projects" class="rail-link" aria-label="Work"><i aria-hidden="true"></i><span>WORK</span></a>
+    <a href="#github" class="rail-link" aria-label="GitHub activity"><i aria-hidden="true"></i><span>GITHUB</span></a>
     <a href="#experience" class="rail-link" aria-label="Experience"><i aria-hidden="true"></i><span>EXPERIENCE</span></a>
     <a href="#tracks" class="rail-link" aria-label="Learning tracks"><i aria-hidden="true"></i><span>TRACKS</span></a>
+    <a href="#terminal" class="rail-link" aria-label="Interactive terminal"><i aria-hidden="true"></i><span>TERMINAL</span></a>
     <a href="#contact" class="rail-link" aria-label="Contact"><i aria-hidden="true"></i><span>CONTACT</span></a>
   </nav>
 
@@ -207,19 +213,59 @@
       <div class="projects-grid" id="projects-grid" aria-live="polite"></div>
     </section>
 
+
+    <section class="section-block page-shell github-section" id="github" aria-labelledby="github-title">
+      <div class="section-marker reveal"><span>04</span><span>OPEN SOURCE / ACTIVITY</span><i></i><span class="marker-note">PUBLIC GITHUB SIGNAL</span></div>
+      <div class="section-heading-row reveal">
+        <div><p class="eyebrow">PUBLIC WORK / LIVE SNAPSHOT</p><h2 id="github-title">Code in the<br><em>open.</em></h2></div>
+        <p>Recent public repository activity, language distribution and project snapshots — generated from GitHub's public repository data.</p>
+      </div>
+      <div class="github-dashboard" id="github-dashboard" data-username="humo8dy">
+        <div class="github-metrics" aria-label="GitHub profile metrics">
+          <article class="github-metric"><span>OWNED PUBLIC REPOSITORIES</span><strong data-github-stat="publicRepos">—</strong><small>Non-fork repositories</small></article>
+          <article class="github-metric"><span>STARS RECEIVED</span><strong data-github-stat="stars">—</strong><small>Across owned public repositories</small></article>
+          <article class="github-metric"><span>FORKS</span><strong data-github-stat="forks">—</strong><small>Across owned public repositories</small></article>
+          <article class="github-metric"><span>PUBLIC COMMITS</span><strong data-github-stat="publicCommits">—</strong><small>Tracked over the last 12 months</small></article>
+        </div>
+        <div class="github-activity-panel github-panel spotlight reveal" data-spotlight>
+          <div class="github-panel-heading"><div><span class="eyebrow">CONTRIBUTION MAP</span><h3>Public commit activity</h3></div><span class="github-panel-period" id="github-period">LAST 12 MONTHS</span></div>
+          <div class="github-heatmap-scroll"><div class="github-heatmap" id="github-heatmap" role="img" aria-label="Public commit activity heatmap for the last 12 months"></div></div>
+          <div class="github-heatmap-legend"><span>Less</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>More</span></div>
+          <p class="github-coverage-note" id="github-coverage">Loading the latest public activity snapshot…</p>
+        </div>
+        <div class="github-lower-grid">
+          <section class="github-panel github-languages-panel" aria-labelledby="github-languages-title">
+            <div class="github-panel-heading"><div><span class="eyebrow">LANGUAGE DISTRIBUTION</span><h3 id="github-languages-title">Tools of the trade</h3></div></div>
+            <div class="github-languages" id="github-languages"><p class="github-empty">Loading language data…</p></div>
+          </section>
+          <section class="github-panel github-repositories-panel" aria-labelledby="github-repositories-title">
+            <div class="github-panel-heading"><div><span class="eyebrow">RECENT PUBLIC WORK</span><h3 id="github-repositories-title">Repository signals</h3></div><a href="https://github.com/humo8dy?tab=repositories" target="_blank" rel="noopener noreferrer">ALL REPOS ↗</a></div>
+            <div class="github-repositories" id="github-repositories"><p class="github-empty">Loading repositories…</p></div>
+          </section>
+        </div>
+        <div class="github-dashboard-footer"><span id="github-updated">SNAPSHOT / PENDING FIRST REFRESH</span><a href="https://github.com/humo8dy" target="_blank" rel="noopener noreferrer">OPEN GITHUB PROFILE ↗</a></div>
+      </div>
+    </section>
+
     <section class="section-block page-shell" id="experience" aria-labelledby="experience-title">
-      <div class="section-marker reveal"><span>04</span><span>PROFESSIONAL TIMELINE</span><i></i><span class="marker-note">INTEGRATION / SUPPORT / OPERATIONS</span></div>
+      <div class="section-marker reveal"><span>05</span><span>PROFESSIONAL TIMELINE</span><i></i><span class="marker-note">INTEGRATION / SUPPORT / OPERATIONS</span></div>
       <div class="section-heading-row reveal"><h2 id="experience-title">Built around<br><em>real networks.</em></h2><p>Core network delivery and live Voice Core / IMS operations across regional Tier-1 operator environments.</p></div>
       <div class="timeline">
-        <article class="timeline-item reveal"><div class="timeline-date">MAR 2025 – PRESENT</div><div class="timeline-node"><i></i></div><div class="timeline-content"><div class="timeline-top"><h3>Ericsson</h3><span class="timeline-role">CORE NETWORK ENGINEER — BO CS / IMS</span></div><p>Lead Tier-2/Tier-3 troubleshooting, root cause analysis (RCA), and incident resolution across Ericsson Voice Core and IMS nodes (P/I/S-CSCF, MTAS, SBG, BGW, MGCF, MSS, MGW) supporting Tier-1 operator networks (~30M subscribers). Analyze end-to-end VoLTE, VoWiFi, eSRVCC, and CSFB signaling/media flows, optimize KPIs via ENIQ/EPM, and execute night maintenance and upgrades on NFVi/Cloud-based core platforms.</p><div class="tag-row"><span>Voice Core</span><span>CS / IMS</span><span>Tier-2/3 RCA</span><span>ENIQ / EPM</span><span>NFVi / Cloud</span></div></div></article>
-        <article class="timeline-item reveal"><div class="timeline-date">MAR 2022 – SEP 2024</div><div class="timeline-node"><i></i></div><div class="timeline-content"><div class="timeline-top"><h3>Huawei <small>NA NTD · Egypt &amp; Tunisia</small></h3><span class="timeline-role">CORE NETWORK DELIVERY &amp; SUPPORT — CS / IMS</span></div><p>Executed end-to-end Core CS/IMS integration, hardware delivery, Acceptance Test Procedures (ATP), and capacity expansions for ~12 core nodes across Tier-1 regional operators (Orange Egypt, Telecom Egypt, Tunisie Telecom) serving an average of 30M subscribers. Collaborated with TAC/GTAC and RF teams to resolve complex signaling, interworking, and live call-trace issues.</p><div class="tag-row"><span>~12 Nodes Integrated</span><span>Orange Egypt</span><span>Telecom Egypt</span><span>Tunisie Telecom</span><span>ETAC / TAC</span></div></div></article>
-        <article class="timeline-item reveal"><div class="timeline-date">MAR 2022 — JUN 2022</div><div class="timeline-node"><i></i></div><div class="timeline-content"><div class="timeline-top"><h3>Huawei Internship</h3><span class="timeline-role">CORE NETWORK FUNDAMENTALS</span></div><p>Training in cloud core, EPC, CS core, IMS core and VoLTE solution fundamentals.</p><div class="tag-row"><span>Cloud Core</span><span>EPC</span><span>IMS</span><span>VoLTE</span></div></div></article>
+        <article class="timeline-item reveal"><div class="timeline-date">MAR 2025 – PRESENT</div><div class="timeline-node"><i></i></div><div class="timeline-content"><div class="timeline-top"><h3>Ericsson</h3><span class="timeline-role">CORE NETWORK ENGINEER — BO CS / IMS</span></div><p>Lead Tier-2/Tier-3 troubleshooting, root cause analysis (RCA), and incident resolution across Ericsson Voice Core and IMS nodes (P/I/S-CSCF, MTAS, SBG, BGW, MGCF, MSS, MGW) supporting Tier-1 operator networks (~30M subscribers). Analyze end-to-end VoLTE, VoWiFi, eSRVCC, and CSFB signaling/media flows, optimize KPIs via ENIQ/EPM, and execute night maintenance and upgrades on NFVi/Cloud-based core platforms.</p><div class="tag-row"><span>Voice Core</span><span>CS / IMS</span><span>Tier-2/3 RCA</span><span>ENIQ / EPM</span><span>NFVi / Cloud</span></div>
+          <details class="timeline-details"><summary>EXPLORE ROLE HIGHLIGHTS</summary><ul><li>Investigate P/I/S-CSCF, MTAS, SBG, BGW, MGCF, MSS and MGW behavior.</li><li>Correlate VoLTE, VoWiFi, eSRVCC and CSFB signaling/media flows with service KPIs.</li><li>Support planned maintenance and upgrades on NFVi / Cloud-based core platforms.</li></ul></details>
+        </div></article>
+        <article class="timeline-item reveal"><div class="timeline-date">MAR 2022 – SEP 2024</div><div class="timeline-node"><i></i></div><div class="timeline-content"><div class="timeline-top"><h3>Huawei <small>NA NTD · Egypt &amp; Tunisia</small></h3><span class="timeline-role">CORE NETWORK DELIVERY &amp; SUPPORT — CS / IMS</span></div><p>Executed end-to-end Core CS/IMS integration, hardware delivery, Acceptance Test Procedures (ATP), and capacity expansions for ~12 core nodes across Tier-1 regional operators (Orange Egypt, Telecom Egypt, Tunisie Telecom) serving an average of 30M subscribers. Collaborated with TAC/GTAC and RF teams to resolve complex signaling, interworking, and live call-trace issues.</p><div class="tag-row"><span>~12 Nodes Integrated</span><span>Orange Egypt</span><span>Telecom Egypt</span><span>Tunisie Telecom</span><span>ETAC / TAC</span></div>
+          <details class="timeline-details"><summary>EXPLORE ROLE HIGHLIGHTS</summary><ul><li>Deliver CS / IMS integration, hardware activities, capacity expansion and acceptance testing.</li><li>Coordinate delivery and service validation across Egypt and Tunisia operator environments.</li><li>Work with TAC / GTAC and RF teams on signaling, interworking and live call-trace investigations.</li></ul></details>
+        </div></article>
+        <article class="timeline-item reveal"><div class="timeline-date">MAR 2022 — JUN 2022</div><div class="timeline-node"><i></i></div><div class="timeline-content"><div class="timeline-top"><h3>Huawei Internship</h3><span class="timeline-role">CORE NETWORK FUNDAMENTALS</span></div><p>Training in cloud core, EPC, CS core, IMS core and VoLTE solution fundamentals.</p><div class="tag-row"><span>Cloud Core</span><span>EPC</span><span>IMS</span><span>VoLTE</span></div>
+          <details class="timeline-details"><summary>EXPLORE TRAINING SCOPE</summary><ul><li>Build foundational knowledge of cloud core and EPC architectures.</li><li>Study CS core, IMS core and VoLTE solution fundamentals.</li></ul></details>
+        </div></article>
       </div>
     </section>
 
     <section class="section-block page-shell" id="tracks" aria-labelledby="tracks-title">
       <span class="legacy-anchor" id="education" aria-hidden="true"></span><span class="legacy-anchor" id="training" aria-hidden="true"></span>
-      <div class="section-marker reveal"><span>05</span><span>FOUNDATION / CONTINUOUS LEARNING</span><i></i><span class="marker-note">VERIFIED TRACKS</span></div>
+      <div class="section-marker reveal"><span>06</span><span>FOUNDATION / CONTINUOUS LEARNING</span><i></i><span class="marker-note">VERIFIED TRACKS</span></div>
       <div class="section-heading-row reveal"><h2 id="tracks-title">Learning with<br><em>intent.</em></h2><p>Academic credentials, structured training and active practice. Coursework is identified as coursework — not presented as a certification.</p></div>
       <div class="tracks-grid">
         <article class="track-card track-primary spotlight reveal" data-spotlight><div class="track-status">ACADEMIC / COMPLETED</div><span class="track-code">01</span><h3>Information Security Diploma</h3><p>Ain Shams University <span>·</span> Jun 2020 – Feb 2021</p><div class="tag-row"><span>Linux Administration</span><span>Python 3</span><span>CCNA / MCSA Coursework</span><span>CEH / OSCP Topics</span><span>CTF Practice</span></div></article>
@@ -231,9 +277,36 @@
       <p class="tracks-note"><span>NOTE /</span> CEH, OSCP, CCNA and MCSA appear in my CV as diploma curriculum or training topics. They are not represented here as independently earned certifications.</p>
     </section>
 
+
+    <section class="section-block page-shell terminal-section" id="terminal" aria-labelledby="terminal-title">
+      <div class="section-marker reveal"><span>07</span><span>INTERACTIVE PROFILE / CLI</span><i></i><span class="marker-note">SAFE COMMAND SIMULATOR</span></div>
+      <div class="section-heading-row reveal">
+        <div><p class="eyebrow">A DIFFERENT WAY TO EXPLORE</p><h2 id="terminal-title">Meet me at the<br><em>command line.</em></h2></div>
+        <p>Explore my background, technical focus and public work through a small command-driven interface. It is a portfolio simulator, not a system shell.</p>
+      </div>
+      <div class="interactive-terminal reveal" id="interactive-terminal">
+        <div class="terminal-window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>humo8dy@portfolio: ~</span><span class="terminal-session-state"><i></i> READY</span></div>
+        <div class="terminal-output" id="terminal-output" role="log" aria-live="polite" aria-relevant="additions text">
+          <p class="terminal-welcome">Welcome to <strong>HUMO8DY / PORTFOLIO CLI</strong>. Type <code>help</code> to see available commands.</p>
+        </div>
+        <form class="terminal-input-row" id="terminal-form" autocomplete="off">
+          <label for="terminal-input"><span class="terminal-prompt">$</span><span class="terminal-path">~</span></label>
+          <input id="terminal-input" name="command" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Enter a portfolio command" placeholder="type a command…" maxlength="120">
+          <button type="submit" aria-label="Run command">RUN ↵</button>
+        </form>
+        <div class="terminal-quick-commands" aria-label="Suggested commands">
+          <button type="button" data-terminal-command="help">help</button>
+          <button type="button" data-terminal-command="skills">skills</button>
+          <button type="button" data-terminal-command="projects">projects</button>
+          <button type="button" data-terminal-command="experience">experience</button>
+          <button type="button" data-terminal-command="contact">contact</button>
+        </div>
+      </div>
+    </section>
+
     <section class="contact-section" id="contact" aria-labelledby="contact-title">
       <div class="contact-shell page-shell">
-        <div class="section-marker reveal"><span>06</span><span>OPEN CHANNEL</span><i></i><span class="marker-note">CONTACT / CONNECT</span></div>
+        <div class="section-marker reveal"><span>08</span><span>OPEN CHANNEL</span><i></i><span class="marker-note">CONTACT / CONNECT</span></div>
         <div class="contact-layout">
           <div class="contact-copy reveal"><p class="eyebrow">HAVE A SIGNAL TO TRACE?</p><h2 id="contact-title">Let’s build<br>something <em>reliable.</em></h2><p>For telecom core engineering, technical collaboration or cybersecurity discussions, feel free to reach out.</p></div>
           <div class="contact-panel reveal">
@@ -278,10 +351,12 @@
       <a href="#about"><span>02</span> About <kbd>A</kbd></a>
       <a href="#focus"><span>03</span> Focus Areas <kbd>F</kbd></a>
       <a href="#projects"><span>04</span> Projects &amp; Writeups <kbd>P</kbd></a>
-      <a href="#experience"><span>05</span> Experience <kbd>E</kbd></a>
-      <a href="#tracks"><span>06</span> Learning Tracks <kbd>T</kbd></a>
-      <a href="#contact"><span>07</span> Contact <kbd>C</kbd></a>
-      <a href="/ctfs/"><span>08</span> CTFs / Knowledge Base <kbd>W</kbd></a>
+      <a href="#github"><span>05</span> GitHub Activity <kbd>G</kbd></a>
+      <a href="#experience"><span>06</span> Experience <kbd>E</kbd></a>
+      <a href="#tracks"><span>07</span> Learning Tracks <kbd>T</kbd></a>
+      <a href="#terminal"><span>08</span> Interactive Terminal <kbd>\</kbd></a>
+      <a href="#contact"><span>09</span> Contact <kbd>C</kbd></a>
+      <a href="/ctfs/"><span>10</span> CTFs / Knowledge Base <kbd>W</kbd></a>
     </div>
     <div class="command-foot">ARROW KEYS TO NAVIGATE <span>↵ OPEN / ESC CLOSE</span></div>
   </dialog>
