@@ -9,22 +9,35 @@ A zero-build static website designed for GitHub Pages. It uses HTML, CSS and van
 ```text
 .
 ├── index.html
-└── assets/
-    ├── css/
-    │   └── style.css
-    └── js/
-        ├── data.js
-        ├── canvas.js
-        └── main.js
+├── assets/
+│   ├── css/
+│   │   ├── style.css
+│   │   └── phase-two.css
+│   ├── js/
+│   │   ├── data.js
+│   │   ├── canvas.js
+│   │   ├── main.js
+│   │   ├── github-dashboard.js
+│   │   └── terminal.js
+│   └── data/
+│       └── github-activity.json
+├── case-studies/
+│   └── sccp-gt-inspector/
+│       └── index.html
+├── scripts/
+│   └── build_github_activity.py
+└── .github/workflows/
+    └── refresh-github-activity.yml
 ```
 
 ## Editing content
 
 - Update profile summaries, focus panels and project entries in `assets/js/data.js`.
 - Update page structure and section copy in `index.html`.
-- Update visual tokens, layout and responsive behavior in `assets/css/style.css`.
+- Update the established visual system in `assets/css/style.css`; additive phase-two component styles are in `assets/css/phase-two.css`.
 - Update the animated signal canvas in `assets/js/canvas.js`.
-- Update navigation, filters, terminal tabs, dialogs and keyboard behavior in `assets/js/main.js`.
+- Update navigation, filters, project dialogs and keyboard behavior in `assets/js/main.js`.
+- Update the public GitHub dashboard renderer in `assets/js/github-dashboard.js` and the safe command simulator in `assets/js/terminal.js`.
 
 ## Local preview
 
