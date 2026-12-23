@@ -79,7 +79,7 @@
     const coverage = $("#github-coverage");
     if (coverage) {
       const truncated = Array.isArray(data.coverage && data.coverage.truncatedRepositories) ? data.coverage.truncatedRepositories.length : 0;
-      coverage.textContent = "Public commits only. Private repositories and non-commit contribution types are not included." + (truncated ? " " + truncated + " repository history reached the collector's page limit." : "");
+      coverage.textContent = "Public commits authored in owned, non-fork public repositories only. Private repositories and non-commit contribution types are not included." + (truncated ? " " + truncated + " repository history reached the collector's page limit." : "");
     }
     const updated = $("#github-updated");
     if (updated) updated.textContent = "SNAPSHOT / UPDATED " + new Date(data.generatedAt).toLocaleString();
