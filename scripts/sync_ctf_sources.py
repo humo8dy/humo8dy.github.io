@@ -45,12 +45,13 @@ MISSING_SOURCE_IMAGE_PATHS = {
 }
 
 
-def remove_known_missing_images(markdown: str) -> str:
+def remove_known_missing_images(markdown: str, source_url: str) -> str:
     removed = []
 
     def replace(match: re.Match[str]) -> str:
         source = match.group(2)
-        parsed = urllib.parse.urlparse(source)
+        absolute = urllib.parse.urljoin(source_url, source)
+        parsed = urllib.parse.urlparse(absolute)
         path = urllib.parse.unquote(parsed.path).lstrip("/")
         source_prefix = "humo8dy/CTF/main/"
         if path.startswith(source_prefix):
@@ -159,7 +160,7 @@ def main() -> int:
             continue
         raw = request_bytes(source_url).decode("utf-8-sig")
         safe = redact_flags(raw)
-        safe = remove_known_missing_images(safe)
+        safe = remove_known_missing_images(safe, source_url)
         safe = mirror_relative_images(safe, source_url, target.parent, args.dry_run)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(safe, encoding="utf-8")
