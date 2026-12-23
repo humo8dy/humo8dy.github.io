@@ -23,7 +23,7 @@ tar -xvf mem.tar
 
 *Result:* We successfully obtained the raw memory dump file named `mem` ready for string and forensic analysis.
 
-![Extracting Memory Dump](image_9af0a8.png)
+![Extracting Memory Dump](https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/fisherman/image_9af0a8.png)
 
 ---
 
@@ -76,7 +76,7 @@ for key in range(1, 256):
 flag{REDACTED}
 ```
 
-![Python Script Execution & Flag Discovery](image_9ae19e.png)
+![Python Script Execution & Flag Discovery](https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/fisherman/image_9ae19e.png)
 
 ---
 
