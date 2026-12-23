@@ -6,12 +6,14 @@
 
 ---
 
+> **Media note:** The original screenshot assets referenced by this write-up are absent from the public humo8dy/CTF source tree. Broken image embeds have been omitted; the written analysis and command output are preserved. No replacement screenshots have been fabricated.
+
 ## Challenge Description
 
 > Can you see what I can see?  
 > Note: better to use Volatility 3.
 
-![Challenge Description](https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/Invisible/screenshots/01_challenge_description.png)
+
 
 ---
 
@@ -25,7 +27,7 @@ wget https://dr-hubchallenges.s3.us-west-2.amazonaws.com/forensics/Invisible.7z
 ls -al
 ```
 
-![Extracting Archive](https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/Invisible/screenshots/02_extraction.png)
+
 
 ---
 
@@ -37,7 +39,7 @@ We begin our memory analysis using Volatility 3 to enumerate active processes at
 python3 vol.py -f ../memdump.mem windows.pslist
 ```
 
-![Process List](https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/Invisible/screenshots/03_pslist.png)
+
 
 Looking at the bottom of the process list, several user-level processes stand out:
 - `cmd.exe` (PID: 728)
@@ -58,7 +60,7 @@ python3 vol.py -f ../memdump.mem windows.cmdline
 780   powershell.exe  "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
 ```
 
-![Command Line Output](https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/Invisible/screenshots/04_cmdline.png)
+
 
 ---
 
@@ -117,7 +119,7 @@ total 52K
 -rw-rw-r-- 1 root root 52K Nov 17 05:41 00002991.pdf
 ```
 
-![Foremost and PDF Carving](https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/Invisible/screenshots/05_foremost_pdf.png)
+
 
 ---
 
@@ -149,11 +151,11 @@ ls -la
 -rw-rw-r-- 1 root root 38986 Nov 17 05:42 extracted_images-001.jpg
 ```
 
-![PDF Images Extraction](https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/Invisible/screenshots/06_pdfimages.png)
+
 
 While `extracted_images-001.jpg` is the foreground cover image (`1280x720`), opening `extracted_images-000.png` (`750x171`) reveals the hidden image containing the flag.
 
-![Extracted Flag Image](https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/Invisible/screenshots/07_flag.png)
+
 
 ---
 

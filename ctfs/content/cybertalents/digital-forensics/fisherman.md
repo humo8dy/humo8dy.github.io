@@ -6,6 +6,8 @@
 
 ---
 
+> **Media note:** The original screenshot assets referenced by this write-up are absent from the public humo8dy/CTF source tree. Broken image embeds have been omitted; the written analysis and command output are preserved. No replacement screenshots have been fabricated.
+
 ## Overview
 **Fisherman** is a digital forensics challenge where we are presented with a memory dump (`mem.tar.7z`) extracted from a compromised mobile device belonging to a victim named Jack, who suddenly lost all his savings in a phishing/lottery scam. Our objective is to analyze the memory dump, trace the malicious phishing artifacts, and uncover the hidden flag.
 
@@ -23,7 +25,7 @@ tar -xvf mem.tar
 
 *Result:* We successfully obtained the raw memory dump file named `mem` ready for string and forensic analysis.
 
-![Extracting Memory Dump](https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/fisherman/image_9af0a8.png)
+
 
 ---
 
@@ -76,7 +78,7 @@ for key in range(1, 256):
 flag{REDACTED}
 ```
 
-![Python Script Execution & Flag Discovery](https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/fisherman/image_9ae19e.png)
+
 
 ---
 
