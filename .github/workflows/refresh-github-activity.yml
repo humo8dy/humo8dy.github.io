@@ -4,6 +4,12 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 6 * * 1"
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/build_github_activity.py"
+      - ".github/workflows/refresh-github-activity.yml"
 
 permissions:
   contents: write
@@ -15,27 +21,32 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out portfolio
         uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 1
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Generate public activity snapshot
+
+      - name: Generate complete public activity snapshot
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/build_github_activity.py
+
       - name: Commit refreshed snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git diff --quiet -- assets/data/github-activity.json; then
-            echo "No GitHub activity changes to commit."
+            echo "Snapshot is already current."
             exit 0
           fi
           git add assets/data/github-activity.json
           git commit -m "Refresh public GitHub activity snapshot"
-          git push origin main
+          git push origin HEAD:main
