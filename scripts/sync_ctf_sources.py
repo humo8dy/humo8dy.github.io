@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mirror Markdown sources (and referenced relative images) from humo8dy/CTF.
+"""Mirror Markdown sources (and referenced relative images) from the humo8dy/CTF repository.
 
 This runs at sync/build time only. Published pages load local files and never call
 the GitHub API. Any challenge flags are redacted before files are written.
@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets" / "data" / "ctf-manifest.json"
 USER_AGENT = "humo8dy-ctf-kb-sync/1.0"
-FLAG_BRACES = re.compile(r"\b(?:flag|ctf|cybertalents|htb|thm)\s*\{[^}\r\n]{0,240}\}", re.I)
+FLAG_BRACES = re.compile(r"\b(?:flag|ctf|cybertalents|htb|thm|root[\s-]?me|sae)\s*\{[^}\r\n]{0,240}\}", re.I)
 FLAG_ASSIGNMENT = re.compile(
     r"(\b(?:flag|secret)\s*(?:is|:|=)\s*)(?:`([^`\r\n]*)`|\"([^\"\r\n]*)\"|'([^'\r\n]*)')",
     re.I,

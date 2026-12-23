@@ -64,11 +64,14 @@ GitHub Pages can serve the repository root directly from the `main` branch. The 
 
 ## CTF Knowledge Base
 
-The site includes a native, static CTF write-up library at **[/ctfs/](https://humo8dy.github.io/ctfs/)**. Its hierarchy is:
+The site includes a native, static CTF write-up library at **[/ctfs/](https://humo8dy.github.io/ctfs/)**. It brings together CyberTalents and Root-Me under one searchable explorer:
 
 ```text
 CTFs
-└── CyberTalents
+├── CyberTalents
+│   └── Category
+│       └── Individual write-up
+└── Root-Me
     └── Category
         └── Individual write-up
 ```
@@ -89,7 +92,7 @@ To add a future challenge from CyberTalents or another platform:
 2. Add an entry in `assets/data/ctf-manifest.json` with a unique `id`, `title`, `platform`, `platformLabel`, `category`, `categorySlug`, `slug`, `contentPath`, `route`, and source URL. Add `difficulty`, `points`, `date`, and `tags` only when known.
 3. Run `python3 scripts/build_ctf_kb.py` and commit the generated route at `ctfs/<platform>/<category>/<slug>/index.html`.
 
-For existing CyberTalents entries, run `python3 scripts/sync_ctf_sources.py` before the route generator to refresh the local Markdown and relative images from the source repository. The optional Actions workflow does this on demand.
+For any platform entries, run `python3 scripts/sync_ctf_sources.py` before the route generator to refresh local Markdown and relative images from the source repository. The Sync CTF Knowledge Base workflow also runs automatically when the manifest or sync/build scripts change on `main`.
 
 The workflow requires repository Actions permissions that allow **Read and write** access to repository contents. It uses the built-in `GITHUB_TOKEN`; no personal access token or secret is required. Relative image references are mirrored beside their Markdown file; external GitHub user-attachment images remain external links.
 

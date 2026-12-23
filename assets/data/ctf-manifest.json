@@ -7,14 +7,14 @@
       "id": "cybertalents",
       "label": "CyberTalents",
       "sourcePath": "Cybertalents/"
+    },
+    {
+      "id": "root-me",
+      "label": "Root-Me",
+      "sourcePath": "Root-me/"
     }
   ],
   "categories": [
-    {
-      "name": "Threat Hunting",
-      "slug": "threat-hunting",
-      "count": 4
-    },
     {
       "name": "Digital Forensics",
       "slug": "digital-forensics",
@@ -36,6 +36,21 @@
       "count": 11
     },
     {
+      "name": "Network",
+      "slug": "network",
+      "count": 2
+    },
+    {
+      "name": "Steganography",
+      "slug": "steganography",
+      "count": 1
+    },
+    {
+      "name": "Threat Hunting",
+      "slug": "threat-hunting",
+      "count": 4
+    },
+    {
       "name": "Web",
       "slug": "web",
       "count": 6
@@ -43,95 +58,25 @@
   ],
   "writeups": [
     {
-      "id": "cybertalents-captcha-engineering",
-      "title": "CAPTCHA Engineering",
+      "id": "cybertalents-fisherman",
+      "title": "fisherman",
       "platform": "cybertalents",
       "platformLabel": "CyberTalents",
-      "category": "Threat Hunting",
-      "categorySlug": "threat-hunting",
-      "slug": "captcha-engineering",
+      "category": "Digital Forensics",
+      "categorySlug": "digital-forensics",
+      "slug": "fisherman",
       "difficulty": "Medium",
       "points": null,
       "date": null,
       "tags": [
         "CyberTalents",
-        "Threat Hunting"
+        "Digital Forensics"
       ],
-      "summary": "Threat-hunting challenge notes and investigation.",
-      "sourcePath": "Cybertalents/ Threat Hunting /CAPTCHA Engineering/captcha_engineering_writeup.md",
-      "contentPath": "ctfs/content/cybertalents/threat-hunting/captcha-engineering.md",
-      "route": "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
-      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/captcha_engineering_writeup.md",
-      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/captcha_engineering_writeup.md",
-      "sourceRepository": "humo8dy/CTF"
-    },
-    {
-      "id": "cybertalents-powershell-event-log-hunter",
-      "title": "PowerShell Event Log Hunter",
-      "platform": "cybertalents",
-      "platformLabel": "CyberTalents",
-      "category": "Threat Hunting",
-      "categorySlug": "threat-hunting",
-      "slug": "powershell-event-log-hunter",
-      "difficulty": null,
-      "points": null,
-      "date": null,
-      "tags": [
-        "CyberTalents",
-        "Threat Hunting"
-      ],
-      "summary": "A focused note on spotting suspicious PowerShell activity in Windows event logs.",
-      "sourcePath": "Cybertalents/ Threat Hunting /CAPTCHA Engineering/powershell_event_log_hunter.md",
-      "contentPath": "ctfs/content/cybertalents/threat-hunting/powershell-event-log-hunter.md",
-      "route": "/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/",
-      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/powershell_event_log_hunter.md",
-      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/powershell_event_log_hunter.md",
-      "sourceRepository": "humo8dy/CTF"
-    },
-    {
-      "id": "cybertalents-safe-stage-2-retrieval-script",
-      "title": "Safe Stage 2 Retrieval Script",
-      "platform": "cybertalents",
-      "platformLabel": "CyberTalents",
-      "category": "Threat Hunting",
-      "categorySlug": "threat-hunting",
-      "slug": "safe-stage-2-retrieval-script",
-      "difficulty": null,
-      "points": null,
-      "date": null,
-      "tags": [
-        "CyberTalents",
-        "Threat Hunting"
-      ],
-      "summary": "A safe retrieval helper that decodes and inspects a second-stage script without executing it.",
-      "sourcePath": "Cybertalents/ Threat Hunting /CAPTCHA Engineering/safe_stage_2_retrieval_script.md",
-      "contentPath": "ctfs/content/cybertalents/threat-hunting/safe-stage-2-retrieval-script.md",
-      "route": "/ctfs/cybertalents/threat-hunting/safe-stage-2-retrieval-script/",
-      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/safe_stage_2_retrieval_script.md",
-      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/safe_stage_2_retrieval_script.md",
-      "sourceRepository": "humo8dy/CTF"
-    },
-    {
-      "id": "cybertalents-ghosted",
-      "title": "Ghosted",
-      "platform": "cybertalents",
-      "platformLabel": "CyberTalents",
-      "category": "Threat Hunting",
-      "categorySlug": "threat-hunting",
-      "slug": "ghosted",
-      "difficulty": "Easy",
-      "points": null,
-      "date": null,
-      "tags": [
-        "CyberTalents",
-        "Threat Hunting"
-      ],
-      "summary": "Windows artifact investigation covering persistence clues, PowerShell activity and evidence correlation.",
-      "sourcePath": "Cybertalents/ Threat Hunting /Ghosted/cybertalents_ghosted_writeup.md",
-      "contentPath": "ctfs/content/cybertalents/threat-hunting/ghosted.md",
-      "route": "/ctfs/cybertalents/threat-hunting/ghosted/",
-      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/Ghosted/cybertalents_ghosted_writeup.md",
-      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/Ghosted/cybertalents_ghosted_writeup.md",
+      "sourcePath": "Cybertalents/Digital Forensics/fisherman/fisherman_ctf_writeup.md",
+      "contentPath": "ctfs/content/cybertalents/digital-forensics/fisherman.md",
+      "route": "/ctfs/cybertalents/digital-forensics/fisherman/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Digital%20Forensics/fisherman/fisherman_ctf_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/fisherman/fisherman_ctf_writeup.md",
       "sourceRepository": "humo8dy/CTF"
     },
     {
@@ -176,28 +121,6 @@
       "route": "/ctfs/cybertalents/digital-forensics/invisible/",
       "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Digital%20Forensics/Invisible/invisible_ctf_writeup.md",
       "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/Invisible/invisible_ctf_writeup.md",
-      "sourceRepository": "humo8dy/CTF"
-    },
-    {
-      "id": "cybertalents-fisherman",
-      "title": "fisherman",
-      "platform": "cybertalents",
-      "platformLabel": "CyberTalents",
-      "category": "Digital Forensics",
-      "categorySlug": "digital-forensics",
-      "slug": "fisherman",
-      "difficulty": "Medium",
-      "points": null,
-      "date": null,
-      "tags": [
-        "CyberTalents",
-        "Digital Forensics"
-      ],
-      "sourcePath": "Cybertalents/Digital Forensics/fisherman/fisherman_ctf_writeup.md",
-      "contentPath": "ctfs/content/cybertalents/digital-forensics/fisherman.md",
-      "route": "/ctfs/cybertalents/digital-forensics/fisherman/",
-      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Digital%20Forensics/fisherman/fisherman_ctf_writeup.md",
-      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Digital%20Forensics/fisherman/fisherman_ctf_writeup.md",
       "sourceRepository": "humo8dy/CTF"
     },
     {
@@ -336,6 +259,28 @@
       "sourceRepository": "humo8dy/CTF"
     },
     {
+      "id": "cybertalents-exclus1ve",
+      "title": "exclus1ve",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "exclus1ve",
+      "difficulty": null,
+      "points": 100,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/exclus1ve/exclus1ve.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/exclus1ve.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/exclus1ve/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/exclus1ve/exclus1ve.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/exclus1ve/exclus1ve.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
       "id": "cybertalents-ezez-keygen",
       "title": "Ezez Keygen",
       "platform": "cybertalents",
@@ -358,6 +303,28 @@
       "sourceRepository": "humo8dy/CTF"
     },
     {
+      "id": "cybertalents-l0st-k3y",
+      "title": "l0st k3y",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "l0st-k3y",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/l0st k3y/l0st k3y.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/l0st-k3y.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/l0st-k3y/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/l0st%20k3y/l0st%20k3y.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/l0st%20k3y/l0st%20k3y.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
       "id": "cybertalents-powershell",
       "title": "PowerShell",
       "platform": "cybertalents",
@@ -377,6 +344,28 @@
       "route": "/ctfs/cybertalents/malware-reverse-engineering/powershell/",
       "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/PowerShell/PowerShell.md",
       "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/PowerShell/PowerShell.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-r0t4t0r",
+      "title": "r0t4t0r",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Malware Reverse Engineering",
+      "categorySlug": "malware-reverse-engineering",
+      "slug": "r0t4t0r",
+      "difficulty": null,
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Malware Reverse Engineering"
+      ],
+      "sourcePath": "Cybertalents/Malware Reverse Engineering/r0t4t0r/r0t4t0r.md",
+      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/r0t4t0r.md",
+      "route": "/ctfs/cybertalents/malware-reverse-engineering/r0t4t0r/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/r0t4t0r/r0t4t0r.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/r0t4t0r/r0t4t0r.md",
       "sourceRepository": "humo8dy/CTF"
     },
     {
@@ -469,69 +458,95 @@
       "sourceRepository": "humo8dy/CTF"
     },
     {
-      "id": "cybertalents-exclus1ve",
-      "title": "exclus1ve",
+      "id": "cybertalents-captcha-engineering",
+      "title": "CAPTCHA Engineering",
       "platform": "cybertalents",
       "platformLabel": "CyberTalents",
-      "category": "Malware Reverse Engineering",
-      "categorySlug": "malware-reverse-engineering",
-      "slug": "exclus1ve",
-      "difficulty": null,
-      "points": 100,
+      "category": "Threat Hunting",
+      "categorySlug": "threat-hunting",
+      "slug": "captcha-engineering",
+      "difficulty": "Medium",
+      "points": null,
       "date": null,
       "tags": [
         "CyberTalents",
-        "Malware Reverse Engineering"
+        "Threat Hunting"
       ],
-      "sourcePath": "Cybertalents/Malware Reverse Engineering/exclus1ve/exclus1ve.md",
-      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/exclus1ve.md",
-      "route": "/ctfs/cybertalents/malware-reverse-engineering/exclus1ve/",
-      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/exclus1ve/exclus1ve.md",
-      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/exclus1ve/exclus1ve.md",
+      "summary": "Threat-hunting challenge notes and investigation.",
+      "sourcePath": "Cybertalents/ Threat Hunting /CAPTCHA Engineering/captcha_engineering_writeup.md",
+      "contentPath": "ctfs/content/cybertalents/threat-hunting/captcha-engineering.md",
+      "route": "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/captcha_engineering_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/captcha_engineering_writeup.md",
       "sourceRepository": "humo8dy/CTF"
     },
     {
-      "id": "cybertalents-l0st-k3y",
-      "title": "l0st k3y",
+      "id": "cybertalents-ghosted",
+      "title": "Ghosted",
       "platform": "cybertalents",
       "platformLabel": "CyberTalents",
-      "category": "Malware Reverse Engineering",
-      "categorySlug": "malware-reverse-engineering",
-      "slug": "l0st-k3y",
+      "category": "Threat Hunting",
+      "categorySlug": "threat-hunting",
+      "slug": "ghosted",
+      "difficulty": "Easy",
+      "points": null,
+      "date": null,
+      "tags": [
+        "CyberTalents",
+        "Threat Hunting"
+      ],
+      "summary": "Windows artifact investigation covering persistence clues, PowerShell activity and evidence correlation.",
+      "sourcePath": "Cybertalents/ Threat Hunting /Ghosted/cybertalents_ghosted_writeup.md",
+      "contentPath": "ctfs/content/cybertalents/threat-hunting/ghosted.md",
+      "route": "/ctfs/cybertalents/threat-hunting/ghosted/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/Ghosted/cybertalents_ghosted_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/Ghosted/cybertalents_ghosted_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "cybertalents-powershell-event-log-hunter",
+      "title": "PowerShell Event Log Hunter",
+      "platform": "cybertalents",
+      "platformLabel": "CyberTalents",
+      "category": "Threat Hunting",
+      "categorySlug": "threat-hunting",
+      "slug": "powershell-event-log-hunter",
       "difficulty": null,
       "points": null,
       "date": null,
       "tags": [
         "CyberTalents",
-        "Malware Reverse Engineering"
+        "Threat Hunting"
       ],
-      "sourcePath": "Cybertalents/Malware Reverse Engineering/l0st k3y/l0st k3y.md",
-      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/l0st-k3y.md",
-      "route": "/ctfs/cybertalents/malware-reverse-engineering/l0st-k3y/",
-      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/l0st%20k3y/l0st%20k3y.md",
-      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/l0st%20k3y/l0st%20k3y.md",
+      "summary": "A focused note on spotting suspicious PowerShell activity in Windows event logs.",
+      "sourcePath": "Cybertalents/ Threat Hunting /CAPTCHA Engineering/powershell_event_log_hunter.md",
+      "contentPath": "ctfs/content/cybertalents/threat-hunting/powershell-event-log-hunter.md",
+      "route": "/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/powershell_event_log_hunter.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/powershell_event_log_hunter.md",
       "sourceRepository": "humo8dy/CTF"
     },
     {
-      "id": "cybertalents-r0t4t0r",
-      "title": "r0t4t0r",
+      "id": "cybertalents-safe-stage-2-retrieval-script",
+      "title": "Safe Stage 2 Retrieval Script",
       "platform": "cybertalents",
       "platformLabel": "CyberTalents",
-      "category": "Malware Reverse Engineering",
-      "categorySlug": "malware-reverse-engineering",
-      "slug": "r0t4t0r",
+      "category": "Threat Hunting",
+      "categorySlug": "threat-hunting",
+      "slug": "safe-stage-2-retrieval-script",
       "difficulty": null,
       "points": null,
       "date": null,
       "tags": [
         "CyberTalents",
-        "Malware Reverse Engineering"
+        "Threat Hunting"
       ],
-      "sourcePath": "Cybertalents/Malware Reverse Engineering/r0t4t0r/r0t4t0r.md",
-      "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/r0t4t0r.md",
-      "route": "/ctfs/cybertalents/malware-reverse-engineering/r0t4t0r/",
-      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Malware%20Reverse%20Engineering/r0t4t0r/r0t4t0r.md",
-      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Malware%20Reverse%20Engineering/r0t4t0r/r0t4t0r.md",
+      "summary": "A safe retrieval helper that decodes and inspects a second-stage script without executing it.",
+      "sourcePath": "Cybertalents/ Threat Hunting /CAPTCHA Engineering/safe_stage_2_retrieval_script.md",
+      "contentPath": "ctfs/content/cybertalents/threat-hunting/safe-stage-2-retrieval-script.md",
+      "route": "/ctfs/cybertalents/threat-hunting/safe-stage-2-retrieval-script/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/safe_stage_2_retrieval_script.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/%20Threat%20Hunting%20/CAPTCHA%20Engineering/safe_stage_2_retrieval_script.md",
       "sourceRepository": "humo8dy/CTF"
     },
     {
@@ -665,6 +680,85 @@
       "route": "/ctfs/cybertalents/web/haixrf/",
       "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/haixrf/haixrf_writeup.md",
       "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Web/haixrf/haixrf_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "root-me-ftp-authentication",
+      "title": "FTP - authentication",
+      "platform": "root-me",
+      "platformLabel": "Root-Me",
+      "category": "Network",
+      "categorySlug": "network",
+      "slug": "ftp-authentication",
+      "difficulty": null,
+      "points": 5,
+      "date": null,
+      "tags": [
+        "Root-Me",
+        "Network",
+        "FTP",
+        "Packet Analysis",
+        "PCAP"
+      ],
+      "summary": "Interpret an IBM i Communications Trace, separate the FTP control session from a Telnet decoy, and inspect the FTP authentication exchange.",
+      "sourcePath": "Root-me/Network/FTP - authentication/ftp_authentication_writeup.md",
+      "contentPath": "ctfs/content/root-me/network/ftp-authentication.md",
+      "route": "/ctfs/root-me/network/ftp-authentication/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Root-me/Network/FTP%20-%20authentication/ftp_authentication_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Root-me/Network/FTP%20-%20authentication/ftp_authentication_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "root-me-wpa3-sae",
+      "title": "WPA3 - SAE",
+      "platform": "root-me",
+      "platformLabel": "Root-Me",
+      "category": "Network",
+      "categorySlug": "network",
+      "slug": "wpa3-sae",
+      "difficulty": null,
+      "points": 90,
+      "date": null,
+      "tags": [
+        "Root-Me",
+        "Network",
+        "WPA3",
+        "SAE",
+        "C++17",
+        "OpenSSL"
+      ],
+      "summary": "Recover WPA3-SAE session key material from a leaked mask, validate SAE Confirm frames, and decrypt a lab traffic capture.",
+      "sourcePath": "Root-me/Network/WPA3 - SAE/wpa3_sae_writeup.md",
+      "contentPath": "ctfs/content/root-me/network/wpa3-sae.md",
+      "route": "/ctfs/root-me/network/wpa3-sae/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Root-me/Network/WPA3%20-%20SAE/wpa3_sae_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Root-me/Network/WPA3%20-%20SAE/wpa3_sae_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "root-me-png-emd",
+      "title": "PNG - EMD",
+      "platform": "root-me",
+      "platformLabel": "Root-Me",
+      "category": "Steganography",
+      "categorySlug": "steganography",
+      "slug": "png-emd",
+      "difficulty": null,
+      "points": 45,
+      "date": null,
+      "tags": [
+        "Root-Me",
+        "Steganography",
+        "PNG",
+        "EMD",
+        "C++17"
+      ],
+      "summary": "Analyze an 8-bit grayscale PNG and implement Exploiting Modification Direction (EMD) extraction with a C++17 helper.",
+      "sourcePath": "Root-me/Steganography/PNG - EMD/png_emd_writeup.md",
+      "contentPath": "ctfs/content/root-me/steganography/png-emd.md",
+      "route": "/ctfs/root-me/steganography/png-emd/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Root-me/Steganography/PNG%20-%20EMD/png_emd_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Root-me/Steganography/PNG%20-%20EMD/png_emd_writeup.md",
       "sourceRepository": "humo8dy/CTF"
     }
   ]
