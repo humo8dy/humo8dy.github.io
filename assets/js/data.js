@@ -10,8 +10,8 @@ window.PORTFOLIO_DATA = {
     security: {
       label: "[02] SECURITY RESEARCH",
       title: "Cybersecurity & CTF Research",
-      body: "Hands-on offensive security and reverse engineering practice—solving and documenting 28+ CyberTalents CTF challenges across Malware Reverse Engineering, Web Exploitation and Digital Forensics.",
-      tags: ["Reverse Engineering", "Web Exploitation", "Digital Forensics", "28+ CTF Write-ups"]
+      body: "Hands-on offensive security and reverse engineering practice across CyberTalents and Root-Me, including Malware Reverse Engineering, Web Exploitation, Digital Forensics, network analysis and steganography.",
+      tags: ["CyberTalents", "Root-Me", "Network Analysis", "Steganography"]
     },
     systems: {
       label: "[03] BUILD & AUTOMATE",
@@ -172,20 +172,20 @@ window.PORTFOLIO_DATA = {
       symbol: "BO"
     },
     {
-      id: "cybertalents-platform",
-      title: "CyberTalents",
-      eyebrow: "CYBERTALENTS / CTF PLATFORM",
-      badge: "Platform Archive",
-      type: "CTF PLATFORM",
+      id: "cybersecurity-writeups",
+      title: "CyberTalents & Root-Me",
+      eyebrow: "MULTI-PLATFORM / CTF RESEARCH",
+      badge: "31 DOCUMENTED",
+      type: "CTF / SECURITY RESEARCH",
       category: "ctf-security",
-      summary: "A central entry point to my CyberTalents security research and write-up archive, organized by category in a dedicated knowledge base.",
-      tags: ["Web Security", "Exploitation", "Digital Forensics", "Threat Hunting", "Malware Reverse Engineering", "Machines"],
-      detail: "This entry represents the CyberTalents platform collection as a whole. Individual challenge write-ups are intentionally kept out of the portfolio project grid and are organized in the separate CTF Knowledge Base, where every write-up has its own page.",
-      architecture: "CTFs → CyberTalents → category → standalone write-up page. The knowledge base provides one searchable place to browse the platform's published work.",
+      summary: "A searchable archive of 31 documented challenge write-ups across CyberTalents and Root-Me, spanning web security, reverse engineering, digital forensics, network analysis and steganography.",
+      tags: ["CyberTalents", "Root-Me", "Web Security", "Network Analysis", "Reverse Engineering", "Steganography"],
+      detail: "This entry represents the multi-platform CTF collection as a whole. Individual challenge write-ups are organized in the dedicated CTF Knowledge Base, where CyberTalents and Root-Me each have their own platform branch and standalone challenge pages.",
+      architecture: "CTFs → CyberTalents / Root-Me → category → standalone write-up page. One searchable knowledge base brings the public challenge notes together while preserving their original source paths.",
       takeaways: [
-        "Keep the portfolio project index focused on platforms and collections rather than individual challenge cards.",
-        "Browse the CyberTalents archive from one dedicated entry point.",
-        "Open each write-up in the separate CTF Knowledge Base when detailed challenge notes are needed."
+        "Browse both CyberTalents and Root-Me write-ups from one searchable archive.",
+        "Filter the collection by platform, category, title and tags.",
+        "Open every challenge as a standalone page with its original GitHub source link."
       ],
       link: "/ctfs/",
       linkLabel: "Open Knowledge Base",

@@ -7,6 +7,11 @@
       "id": "cybertalents",
       "label": "CyberTalents",
       "sourcePath": "Cybertalents/"
+    },
+    {
+      "id": "root-me",
+      "label": "Root-Me",
+      "sourcePath": "Root-me/"
     }
   ],
   "categories": [
@@ -39,6 +44,16 @@
       "name": "Web",
       "slug": "web",
       "count": 6
+    },
+    {
+      "name": "Network",
+      "slug": "network",
+      "count": 2
+    },
+    {
+      "name": "Steganography",
+      "slug": "steganography",
+      "count": 1
     }
   ],
   "writeups": [
@@ -665,6 +680,85 @@
       "route": "/ctfs/cybertalents/web/haixrf/",
       "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/haixrf/haixrf_writeup.md",
       "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Cybertalents/Web/haixrf/haixrf_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "root-me-ftp-authentication",
+      "title": "FTP - authentication",
+      "platform": "root-me",
+      "platformLabel": "Root-Me",
+      "category": "Network",
+      "categorySlug": "network",
+      "slug": "ftp-authentication",
+      "difficulty": null,
+      "points": 5,
+      "date": null,
+      "tags": [
+        "Root-Me",
+        "Network",
+        "FTP",
+        "Packet Analysis",
+        "PCAP"
+      ],
+      "summary": "Interpret an IBM i Communications Trace, separate the FTP control session from a Telnet decoy, and inspect the FTP authentication exchange.",
+      "sourcePath": "Root-me/Network/FTP - authentication/ftp_authentication_writeup.md",
+      "contentPath": "ctfs/content/root-me/network/ftp-authentication.md",
+      "route": "/ctfs/root-me/network/ftp-authentication/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Root-me/Network/FTP%20-%20authentication/ftp_authentication_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Root-me/Network/FTP%20-%20authentication/ftp_authentication_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "root-me-wpa3-sae",
+      "title": "WPA3 - SAE",
+      "platform": "root-me",
+      "platformLabel": "Root-Me",
+      "category": "Network",
+      "categorySlug": "network",
+      "slug": "wpa3-sae",
+      "difficulty": null,
+      "points": 90,
+      "date": null,
+      "tags": [
+        "Root-Me",
+        "Network",
+        "WPA3",
+        "SAE",
+        "C++17",
+        "OpenSSL"
+      ],
+      "summary": "Recover WPA3-SAE session key material from a leaked mask, validate SAE Confirm frames, and decrypt a lab traffic capture.",
+      "sourcePath": "Root-me/Network/WPA3 - SAE/wpa3_sae_writeup.md",
+      "contentPath": "ctfs/content/root-me/network/wpa3-sae.md",
+      "route": "/ctfs/root-me/network/wpa3-sae/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Root-me/Network/WPA3%20-%20SAE/wpa3_sae_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Root-me/Network/WPA3%20-%20SAE/wpa3_sae_writeup.md",
+      "sourceRepository": "humo8dy/CTF"
+    },
+    {
+      "id": "root-me-png-emd",
+      "title": "PNG - EMD",
+      "platform": "root-me",
+      "platformLabel": "Root-Me",
+      "category": "Steganography",
+      "categorySlug": "steganography",
+      "slug": "png-emd",
+      "difficulty": null,
+      "points": 45,
+      "date": null,
+      "tags": [
+        "Root-Me",
+        "Steganography",
+        "PNG",
+        "EMD",
+        "C++17"
+      ],
+      "summary": "Analyze an 8-bit grayscale PNG and implement Exploiting Modification Direction (EMD) extraction with a C++17 helper.",
+      "sourcePath": "Root-me/Steganography/PNG - EMD/png_emd_writeup.md",
+      "contentPath": "ctfs/content/root-me/steganography/png-emd.md",
+      "route": "/ctfs/root-me/steganography/png-emd/",
+      "rawUrl": "https://github.com/humo8dy/CTF/blob/main/Root-me/Steganography/PNG%20-%20EMD/png_emd_writeup.md",
+      "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Root-me/Steganography/PNG%20-%20EMD/png_emd_writeup.md",
       "sourceRepository": "humo8dy/CTF"
     }
   ]

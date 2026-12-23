@@ -2,6 +2,13 @@ name: Sync CTF Knowledge Base
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "assets/data/ctf-manifest.json"
+      - "scripts/sync_ctf_sources.py"
+      - "scripts/build_ctf_kb.py"
+      - "scripts/templates/ctf-writeup-page.html"
 
 permissions:
   contents: write
@@ -24,7 +31,7 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Mirror CyberTalents Markdown and relative images
+      - name: Mirror platform Markdown and relative images
         run: python scripts/sync_ctf_sources.py
 
       - name: Regenerate standalone Pages routes
@@ -34,10 +41,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet; then
+          git add assets/data/ctf-manifest.json ctfs
+          if git diff --cached --quiet; then
             echo "No CTF content changes to commit."
             exit 0
           fi
-          git add ctfs/content ctfs/cybertalents
-          git commit -m "Sync CyberTalents CTF write-ups"
+          git commit -m "Sync CTF write-ups and knowledge base routes"
           git push origin main
