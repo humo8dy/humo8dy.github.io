@@ -10,6 +10,7 @@ import argparse
 import html
 import json
 import re
+import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -61,7 +62,15 @@ def mirror_relative_images(markdown: str, source_url: str, destination: Path, dr
             return source
         target = destination / name
         if not dry_run and not target.exists():
-            target.write_bytes(request_bytes(absolute))
+            try:
+                target.write_bytes(request_bytes(absolute))
+            except Exception as error:
+                print(
+                    f"Warning: could not mirror image {absolute}: {error}. "
+                    "Keeping the upstream image URL.",
+                    file=sys.stderr,
+                )
+                return absolute
         return name
 
     def md_replace(match: re.Match[str]) -> str:
