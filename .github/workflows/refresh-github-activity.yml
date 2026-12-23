@@ -7,9 +7,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "scripts/build_github_activity.py"
-      - ".github/workflows/refresh-github-activity.yml"
 
 permissions:
   contents: write
