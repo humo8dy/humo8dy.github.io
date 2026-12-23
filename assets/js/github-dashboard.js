@@ -1,0 +1,98 @@
+(() => {
+  "use strict";
+  const root = document.getElementById("github-dashboard");
+  if (!root) return;
+  const $ = (selector) => root.querySelector(selector);
+  const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+  const formatNumber = (value) => Number(value || 0).toLocaleString();
+  const setStat = (key, value) => {
+    const node = root.querySelector('[data-github-stat="' + key + '"]');
+    if (node) node.textContent = value == null ? "—" : formatNumber(value);
+  };
+  const renderPending = () => {
+    const coverage = $("#github-coverage");
+    const languages = $("#github-languages");
+    const repositories = $("#github-repositories");
+    if (coverage) coverage.textContent = "The first snapshot has not been generated yet. Run the Refresh GitHub Activity workflow after the portfolio update is merged.";
+    if (languages) languages.innerHTML = '<p class="github-empty">Language data will appear after the first snapshot refresh.</p>';
+    if (repositories) repositories.innerHTML = '<p class="github-empty">Repository cards will appear after the first snapshot refresh.</p>';
+  };
+  const render = (data) => {
+    if (!data || data.status !== "ready" || !data.generatedAt) {
+      renderPending();
+      return;
+    }
+    const summary = data.summary || {};
+    setStat("publicRepos", summary.publicRepos);
+    setStat("stars", summary.stars);
+    setStat("forks", summary.forks);
+    setStat("publicCommits", summary.publicCommits);
+
+    const period = $("#github-period");
+    if (period && data.periodStart && data.periodEnd) period.textContent = data.periodStart + " — " + data.periodEnd;
+
+    const heatmap = $("#github-heatmap");
+    const contributions = Array.isArray(data.contributions) ? data.contributions : [];
+    if (heatmap && data.periodStart && data.periodEnd) {
+      const counts = new Map(contributions.map((item) => [item.date, Number(item.count || 0)]));
+      const startParts = data.periodStart.split("-").map(Number);
+      const endParts = data.periodEnd.split("-").map(Number);
+      const cursor = new Date(Date.UTC(startParts[0], startParts[1] - 1, startParts[2]));
+      const end = new Date(Date.UTC(endParts[0], endParts[1] - 1, endParts[2]));
+      cursor.setUTCDate(cursor.getUTCDate() - cursor.getUTCDay());
+      const max = Math.max(1, ...contributions.map((item) => Number(item.count || 0)));
+      const cells = [];
+      while (cursor <= end) {
+        const date = cursor.toISOString().slice(0, 10);
+        const count = counts.get(date) || 0;
+        const level = count === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((count / max) * 4)));
+        const label = date + ": " + count + " public commit" + (count === 1 ? "" : "s");
+        cells.push('<span class="contribution-cell level-' + level + '" title="' + escapeHTML(label) + '" aria-label="' + escapeHTML(label) + '"></span>');
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+      heatmap.innerHTML = cells.join("");
+    }
+
+    const languageRoot = $("#github-languages");
+    const languages = Array.isArray(data.languages) ? data.languages.slice(0, 8) : [];
+    if (languageRoot) {
+      languageRoot.innerHTML = languages.length ? languages.map((item) => {
+        const percent = Math.max(0, Math.min(100, Number(item.percent || 0)));
+        return '<div class="github-language"><span class="github-language-name">' + escapeHTML(item.name) + '</span><span class="github-language-value">' + percent.toFixed(1) + '%</span><div class="github-language-track"><span style="width:' + percent + '%"></span></div></div>';
+      }).join("") : '<p class="github-empty">No language totals are available in this snapshot.</p>';
+    }
+
+    const repositoryRoot = $("#github-repositories");
+    const repositories = Array.isArray(data.repositories) ? data.repositories.slice(0, 6) : [];
+    if (repositoryRoot) {
+      repositoryRoot.innerHTML = repositories.length ? repositories.map((repo) => {
+        const validUrl = typeof repo.url === "string" && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/.test(repo.url);
+        const url = validUrl ? repo.url : "https://github.com/humo8dy";
+        const name = escapeHTML(repo.name || "Repository");
+        const description = escapeHTML(repo.description || "No description provided.");
+        return '<article class="github-repo"><a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' + name + ' ↗</a><p>' + description + '</p><div class="github-repo-meta">' + (repo.language ? '<span>' + escapeHTML(repo.language) + '</span>' : '') + '<span>' + formatNumber(repo.stars) + ' stars</span><span>Updated ' + escapeHTML((repo.updatedAt || "").slice(0, 10) || "—") + '</span></div></article>';
+      }).join("") : '<p class="github-empty">No public repositories were returned.</p>';
+    }
+
+    const coverage = $("#github-coverage");
+    if (coverage) {
+      const truncated = Array.isArray(data.coverage && data.coverage.truncatedRepositories) ? data.coverage.truncatedRepositories.length : 0;
+      coverage.textContent = "Public commits only. Private repositories and non-commit contribution types are not included." + (truncated ? " " + truncated + " repository history reached the collector's page limit." : "");
+    }
+    const updated = $("#github-updated");
+    if (updated) updated.textContent = "SNAPSHOT / UPDATED " + new Date(data.generatedAt).toLocaleString();
+  };
+  fetch("/assets/data/github-activity.json", { cache: "no-cache" })
+    .then((response) => {
+      if (!response.ok) throw new Error("Snapshot request failed (" + response.status + ")");
+      return response.json();
+    })
+    .then(render)
+    .catch((error) => {
+      renderPending();
+      const coverage = $("#github-coverage");
+      if (coverage) coverage.textContent = "GitHub snapshot is temporarily unavailable: " + error.message + ". The profile remains accessible from the links above.";
+    });
+})();

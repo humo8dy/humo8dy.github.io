@@ -81,3 +81,30 @@ For existing CyberTalents entries, run `python3 scripts/sync_ctf_sources.py` bef
 The workflow requires repository Actions permissions that allow **Read and write** access to repository contents. It uses the built-in `GITHUB_TOKEN`; no personal access token or secret is required. Relative image references are mirrored beside their Markdown file; external GitHub user-attachment images remain external links.
 
 **Flag hygiene:** source Markdown is sanitized during sync, and the browser renderer applies a second redaction pass before display. The repository source links remain available for provenance.
+
+
+## Engineering case study
+
+A standalone engineering case study for **SCCP GT Inspector** is available at
+[`/case-studies/sccp-gt-inspector/`](https://humo8dy.github.io/case-studies/sccp-gt-inspector/).
+It documents the shared C++17 architecture, parsing and audit pipeline, platform front ends,
+validation scope, published release and synthetic-data handling notes.
+
+## GitHub activity dashboard
+
+The homepage reads a generated static snapshot from `assets/data/github-activity.json`.
+The snapshot contains owned public repository metrics, public commit activity for the previous
+12 months, language byte totals, and recently updated repositories. It is explicitly a
+**public-commit** view and does not represent private activity or all GitHub contribution types.
+
+Refresh it manually through **Actions → Refresh GitHub Activity → Run workflow**. The workflow
+also runs weekly. It uses the repository's built-in `GITHUB_TOKEN`; no personal access token is
+stored in the site or committed to the repository.
+
+The generator is `scripts/build_github_activity.py` and uses only Python's standard library.
+Until the first refresh runs, the homepage shows a pending state rather than fabricated metrics.
+
+## Interactive terminal
+
+The homepage includes a command-limited portfolio terminal for profile and navigation commands.
+It is a simulator, not a shell, and does not execute operating-system commands.

@@ -48,6 +48,8 @@ window.PORTFOLIO_DATA = {
       linkLabel: "View v1.0.1 source on GitHub",
       releaseLink: "https://github.com/humo8dy/sccp-gt-inspector/releases/tag/v1.0.1",
       releaseLinkLabel: "Open v1.0.1 release",
+      caseStudyLink: "/case-studies/sccp-gt-inspector/",
+      caseStudyLabel: "Read engineering case study",
       symbol: "GT"
     },
     {
