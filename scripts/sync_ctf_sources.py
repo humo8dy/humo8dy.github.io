@@ -60,18 +60,18 @@ def remove_known_missing_images(markdown: str) -> str:
     markdown = MD_IMAGE.sub(replace, markdown)
     if removed:
         note = (
-            "\\n> **Media note:** The original screenshot assets referenced by this write-up "
+            "\n> **Media note:** The original screenshot assets referenced by this write-up "
             "are absent from the public humo8dy/CTF source tree. Broken image embeds have "
             "been omitted; the written analysis and command output are preserved. "
-            "No replacement screenshots have been fabricated.\\n"
+            "No replacement screenshots have been fabricated.\n"
         )
-        marker = "\\n---\\n"
+        marker = "\n---\n"
         position = markdown.find(marker)
         if position >= 0:
             insert_at = position + len(marker)
             markdown = markdown[:insert_at] + note + markdown[insert_at:]
         else:
-            markdown = markdown.rstrip() + "\\n\\n" + note
+            markdown = markdown.rstrip() + "\n\n" + note
     return markdown
 
 def request_bytes(url: str) -> bytes:
