@@ -27,6 +27,53 @@ MD_IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+[\"']([^\"']*)[\"'])?\)")
 HTML_IMAGE = re.compile(r"<img\b([^>]*)/?>", re.I)
 
 
+
+# These screenshot paths are referenced by two legacy write-ups but are not
+# present in the public humo8dy/CTF source tree. Do not publish broken embeds.
+MISSING_SOURCE_IMAGE_PATHS = {
+    *(f"Cybertalents/Digital Forensics/Invisible/screenshots/{name}" for name in (
+        "01_challenge_description.png",
+        "02_extraction.png",
+        "03_pslist.png",
+        "04_cmdline.png",
+        "05_foremost_pdf.png",
+        "06_pdfimages.png",
+        "07_flag.png",
+    )),
+    "Cybertalents/Digital Forensics/fisherman/image_9af0a8.png",
+    "Cybertalents/Digital Forensics/fisherman/image_9ae19e.png",
+}
+
+
+def remove_known_missing_images(markdown: str) -> str:
+    removed = []
+
+    def replace(match: re.Match[str]) -> str:
+        source = match.group(2)
+        parsed = urllib.parse.urlparse(source)
+        path = urllib.parse.unquote(parsed.path).lstrip("/")
+        if parsed.netloc == "raw.githubusercontent.com" and path in MISSING_SOURCE_IMAGE_PATHS:
+            removed.append(match.group(1) or "screenshot")
+            return ""
+        return match.group(0)
+
+    markdown = MD_IMAGE.sub(replace, markdown)
+    if removed:
+        note = (
+            "\\n> **Media note:** The original screenshot assets referenced by this write-up "
+            "are absent from the public humo8dy/CTF source tree. Broken image embeds have "
+            "been omitted; the written analysis and command output are preserved. "
+            "No replacement screenshots have been fabricated.\\n"
+        )
+        marker = "\\n---\\n"
+        position = markdown.find(marker)
+        if position >= 0:
+            insert_at = position + len(marker)
+            markdown = markdown[:insert_at] + note + markdown[insert_at:]
+        else:
+            markdown = markdown.rstrip() + "\\n\\n" + note
+    return markdown
+
 def request_bytes(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=30) as response:
@@ -109,6 +156,7 @@ def main() -> int:
             continue
         raw = request_bytes(source_url).decode("utf-8-sig")
         safe = redact_flags(raw)
+        safe = remove_known_missing_images(safe)
         safe = mirror_relative_images(safe, source_url, target.parent, args.dry_run)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(safe, encoding="utf-8")
