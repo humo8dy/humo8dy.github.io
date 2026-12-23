@@ -159,7 +159,7 @@ def main():
     )[:6]
     repositories = [{
         "name": repo.get("name", ""),
-        "description": repo.get("description"),
+        "description": repo.get("description") or ("Personal portfolio website." if repo.get("name") == "humo8dy.github.io" else "Public repository without a description."),
         "url": repo.get("html_url", ""),
         "language": repo.get("language"),
         "stars": int(repo.get("stargazers_count") or 0),
