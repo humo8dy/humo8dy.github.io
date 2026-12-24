@@ -114,7 +114,7 @@ The snapshot contains owned public repository metrics, public commit activity fo
 **public-commit** view and does not represent private activity or all GitHub contribution types.
 
 Refresh it manually through **Actions → Refresh GitHub Activity → Run workflow**. The workflow
-also runs weekly and on every push to `main`. It uses the repository's built-in `GITHUB_TOKEN`;
+also runs weekly and on pushes to the collector or its workflow file on `main`. Ordinary website-content pushes do not trigger a redundant data refresh. It uses the repository's built-in `GITHUB_TOKEN`;
 no personal access token or GraphQL contribution scope is required.
 
 The generator is `scripts/build_github_activity.py` and uses only Python's standard library.
