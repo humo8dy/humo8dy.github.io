@@ -7,8 +7,9 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - "assets/data/github-activity.json"
+    paths:
+      - ".github/workflows/refresh-github-activity.yml"
+      - "scripts/build_github_activity.py"
 
 permissions:
   contents: write
