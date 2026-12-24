@@ -761,3 +761,35 @@ body{
   .education-credentials { grid-template-columns:1fr; }
   .site-footer { align-items:flex-start; }
 }
+
+
+/* Small-screen finishing pass: protect compact layouts from label and control collisions. */
+@media(max-width:480px) {
+  .hero-cta-row .button {
+    min-height:44px;
+    line-height:1.45;
+    text-align:center;
+  }
+  .hero-status { align-items:flex-start; }
+  .status-domain { flex:1 1 100%; min-width:0; line-height:1.6; }
+  .project-toolbar { gap:10px; }
+  .project-filters { gap:5px; }
+  .filter-btn { min-height:34px; }
+  .github-panel-heading { flex-wrap:wrap; gap:10px; }
+  .github-panel-heading>div { min-width:0; }
+  .github-panel-period { max-width:100%; white-space:normal; line-height:1.5; }
+  .github-dashboard-footer span { overflow-wrap:anywhere; }
+  .timeline-engagement .tag-row span { white-space:normal; }
+  .site-footer .social-icon-bar { max-width:100%; flex-wrap:wrap; }
+}
+@media(max-width:360px) {
+  .hero-cta-row { grid-template-columns:1fr; }
+  .hero-cta-row .button { justify-content:space-between; }
+  .github-metrics { gap:8px; }
+  .github-metric { padding:12px; }
+  .github-metric>span { min-height:2.5em; line-height:1.5; }
+  .github-metric strong { font-size:23px; }
+  .github-panel { padding:13px; }
+  .project-card-featured { padding:19px; }
+  .project-feature-aside { padding:13px; }
+}
