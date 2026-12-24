@@ -102,18 +102,18 @@
     const meta = `<div class="project-meta"><span>${escapeHTML(project.eyebrow)}</span><span class="project-accent">${String(index + 1).padStart(2, "0")}</span></div>`;
     const identity = `<div class="project-card-identity"><span class="project-type" aria-hidden="true">${escapeHTML(project.symbol)}</span><span class="project-domain">${escapeHTML(project.type)}</span>${project.badge ? `<span class="project-badge">${escapeHTML(project.badge)}</span>` : ""}</div>`;
     const tags = `<div class="tag-row">${project.tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>`;
-    const inspect = `<button class="project-inspect" type="button" data-project-id="${escapeHTML(project.id)}">Inspect notes <span>↗</span></button>`;
-    const open = `<a class="project-open" href="${escapeHTML(project.link)}" ${project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${escapeHTML(project.linkLabel)} <span>↗</span></a>`;
+    const inspect = `<button class="project-inspect project-action-button" type="button" data-project-id="${escapeHTML(project.id)}">Inspect notes <span>↗</span></button>`;
+    const open = `<a class="project-open project-action-button" href="${escapeHTML(project.link)}" ${project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${escapeHTML(project.linkLabel)} <span>↗</span></a>`;
 
     if (project.featured) {
       const stats = (project.featureStats || []).map((item) =>
         `<div class="project-feature-stat"><strong>${escapeHTML(item.value)}</strong><span>${escapeHTML(item.label)}</span></div>`
       ).join("");
       const release = project.releaseLink
-        ? `<a class="project-feature-link" href="${escapeHTML(project.releaseLink)}" target="_blank" rel="noopener noreferrer">Published release <b>↗</b></a>`
+        ? `<a class="project-feature-link project-action-button" href="${escapeHTML(project.releaseLink)}" target="_blank" rel="noopener noreferrer">Published release <b>↗</b></a>`
         : "";
       const caseStudy = project.caseStudyLink
-        ? `<a class="project-feature-link" href="${escapeHTML(project.caseStudyLink)}">Engineering case study <b>↗</b></a>`
+        ? `<a class="project-feature-link project-action-button" href="${escapeHTML(project.caseStudyLink)}">Engineering case study <b>↗</b></a>`
         : "";
       return `
         <article class="${cardClass}" data-project="${escapeHTML(project.id)}" data-spotlight>
@@ -141,7 +141,7 @@
         <h3>${escapeHTML(project.title)}</h3>
         <p>${escapeHTML(project.summary)}</p>
         ${tags}
-        <div class="project-actions">${inspect}${project.caseStudyLink ? `<a class="project-case-study" href="${escapeHTML(project.caseStudyLink)}">${escapeHTML(project.caseStudyLabel || "Read case study")} <span>↗</span></a>` : ""}${open}</div>
+        <div class="project-actions">${inspect}${project.caseStudyLink ? `<a class="project-case-study project-action-button" href="${escapeHTML(project.caseStudyLink)}">${escapeHTML(project.caseStudyLabel || "Read case study")} <span>↗</span></a>` : ""}${open}</div>
       </article>`;
   };
 
