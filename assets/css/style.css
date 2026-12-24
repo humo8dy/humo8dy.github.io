@@ -25,8 +25,7 @@
 @media(hover:none),(pointer:coarse){.focus-card:hover::before,.project-card:hover::before,.track-card:hover::before{opacity:0}.focus-card:hover,.project-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.js .reveal{opacity:1;transform:none;filter:none}#signal-canvas{display:none}}
 
-.hero-links{display:flex;flex-wrap:wrap;gap:17px;margin-top:19px}.hero-links a{color:#73827b;font:8px var(--mono);letter-spacing:.12em;transition:color .2s}.hero-links a:hover{color:var(--emerald)}.hero-links a span{color:var(--amber);margin-left:5px}.project-card{isolation:isolate}.track-card{isolation:isolate}
-@media(max-width:720px){.hero-links{gap:12px;margin-top:16px}.hero-links a{font-size:7px}}
+.project-card{isolation:isolate}.track-card{isolation:isolate}
 
 .legacy-anchor{position:absolute;top:-108px;left:0;width:1px;height:1px;pointer-events:none}.avatar-orbit::after{content:"HM";position:absolute;z-index:1;width:66px;height:66px;display:grid;place-items:center;border-radius:50%;background:rgba(16,185,129,.09);color:var(--emerald);font:600 22px var(--display);letter-spacing:-.06em}.avatar-orbit.is-missing .avatar-image{opacity:0}
 
@@ -524,7 +523,6 @@ body{
 .hero-cta-row { flex-wrap:wrap; gap:10px; }
 .hero-cta-row .button { gap:12px; }
 .hero-cta-row .button-primary { min-width:142px; }
-.hero-links { gap:20px; }
 .hero-status { row-gap:9px; }
 .hero-bottom { margin-top:42px; }
 .hero-stat small { line-height:1.55; }
@@ -538,7 +536,6 @@ body{
   .hero-cta-row { display:grid; grid-template-columns:1fr 1fr; align-items:stretch; }
   .hero-cta-row .button { min-width:0; padding:12px 10px; gap:8px; font-size:10px; }
   .hero-cta-row .button-primary { min-width:0; }
-  .hero-links { gap:12px 16px; }
 }
 
 /* Experience refinement: add a compact career snapshot and clearer timeline cards. */
@@ -792,4 +789,31 @@ body{
   .github-panel { padding:13px; }
   .project-card-featured { padding:19px; }
   .project-feature-aside { padding:13px; }
+}
+
+
+/* Hero CTA: replace the text-only social strip with a dedicated GitHub action. */
+.button-github {
+  border-color:rgba(16,185,129,.22);
+  background:rgba(16,185,129,.055);
+  color:#b8dfc9;
+}
+.button-github:hover {
+  border-color:rgba(16,185,129,.48);
+  background:rgba(16,185,129,.1);
+  color:#e2f5e9;
+}
+.button-github span {
+  color:var(--emerald);
+  font-size:14px;
+}
+@media(max-width:720px) {
+  .hero-cta-row .button-github {
+    grid-column:1 / -1;
+    justify-self:start;
+    min-width:158px;
+  }
+}
+@media(max-width:360px) {
+  .hero-cta-row .button-github { justify-self:stretch; }
 }
