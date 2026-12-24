@@ -82,6 +82,9 @@
   const projects = Array.isArray(data.projects) ? data.projects : [];
   const projectMatchesFilter = (project, filter) => {
     const categories = Array.isArray(project.categories) ? project.categories : [project.category];
+    if (filter === "ctfs") {
+      return categories.some((category) => category === "cybertalents-ctf" || category === "rootme-ctf");
+    }
     return categories.includes(filter);
   };
 
