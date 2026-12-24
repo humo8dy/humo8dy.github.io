@@ -48,8 +48,11 @@
       const monthMarkers = [];
       const firstMonth = new Date(Date.UTC(startParts[0], startParts[1] - 1, 1));
       const monthFormatter = new Intl.DateTimeFormat(undefined, { month: "short", timeZone: "UTC" });
-      monthMarkers.push({ column: 0, label: monthFormatter.format(firstMonth) });
-      let previousMonth = startParts[0] + "-" + String(startParts[1]).padStart(2, "0");
+      const startMonthKey = startParts[0] + "-" + String(startParts[1]).padStart(2, "0");
+      // Do not force a label for a partial first month: it can collide with
+      // the following month's label when the 12-month window starts mid-week.
+      if (startParts[2] === 1) monthMarkers.push({ column: 0, label: monthFormatter.format(firstMonth) });
+      let previousMonth = startMonthKey;
       while (cursor <= end) {
         const date = cursor.toISOString().slice(0, 10);
         const monthKey = date.slice(0, 7);
