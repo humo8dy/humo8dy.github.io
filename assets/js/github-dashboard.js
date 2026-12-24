@@ -42,10 +42,23 @@
       const cursor = new Date(Date.UTC(startParts[0], startParts[1] - 1, startParts[2]));
       const end = new Date(Date.UTC(endParts[0], endParts[1] - 1, endParts[2]));
       cursor.setUTCDate(cursor.getUTCDate() - cursor.getUTCDay());
+      const gridStart = new Date(cursor.getTime());
       const max = Math.max(1, ...contributions.map((item) => Number(item.count || 0)));
       const cells = [];
+      const monthMarkers = [];
+      const firstMonth = new Date(Date.UTC(startParts[0], startParts[1] - 1, 1));
+      const monthFormatter = new Intl.DateTimeFormat(undefined, { month: "short", timeZone: "UTC" });
+      monthMarkers.push({ column: 0, label: monthFormatter.format(firstMonth) });
+      let previousMonth = startParts[0] + "-" + String(startParts[1]).padStart(2, "0");
       while (cursor <= end) {
         const date = cursor.toISOString().slice(0, 10);
+        const monthKey = date.slice(0, 7);
+        const column = Math.floor((cursor.getTime() - gridStart.getTime()) / (7 * 24 * 60 * 60 * 1000));
+        if (date >= data.periodStart && date.slice(8, 10) === "01" && monthKey !== previousMonth) {
+          const markerDate = new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, 1));
+          monthMarkers.push({ column, label: monthFormatter.format(markerDate) });
+          previousMonth = monthKey;
+        }
         const count = counts.get(date) || 0;
         const level = count === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((count / max) * 4)));
         const label = date + ": " + count + " public commit" + (count === 1 ? "" : "s");
@@ -53,10 +66,18 @@
         cursor.setUTCDate(cursor.getUTCDate() + 1);
       }
       heatmap.innerHTML = cells.join("");
+      const monthRoot = $("#github-months");
+      if (monthRoot) {
+        const columns = Math.ceil(cells.length / 7);
+        monthRoot.style.gridTemplateColumns = "repeat(" + columns + ", 10px)";
+        monthRoot.innerHTML = monthMarkers.map((month) =>
+          '<span style="grid-column:' + (month.column + 1) + ' / span 3">' + escapeHTML(month.label) + '</span>'
+        ).join("");
+      }
     }
 
     const languageRoot = $("#github-languages");
-    const languages = Array.isArray(data.languages) ? data.languages.slice(0, 8) : [];
+    const languages = Array.isArray(data.languages) ? data.languages : [];
     if (languageRoot) {
       languageRoot.innerHTML = languages.length ? languages.map((item) => {
         const percent = Math.max(0, Math.min(100, Number(item.percent || 0)));
@@ -79,7 +100,7 @@
     const coverage = $("#github-coverage");
     if (coverage) {
       const truncated = Array.isArray(data.coverage && data.coverage.truncatedRepositories) ? data.coverage.truncatedRepositories.length : 0;
-      coverage.textContent = "Public commits authored in owned, non-fork public repositories only. Private repositories and non-commit contribution types are not included." + (truncated ? " " + truncated + " repository history reached the collector's page limit." : "");
+      coverage.textContent = "Public commits authored in owned, non-fork public repositories only. Private repositories and non-commit contribution types are not included. Language bars show GitHub-reported source-code byte share." + (truncated ? " " + truncated + " repository history reached the collector's page limit." : "");
     }
     const updated = $("#github-updated");
     if (updated) updated.textContent = "SNAPSHOT / UPDATED " + new Date(data.generatedAt).toLocaleString();
