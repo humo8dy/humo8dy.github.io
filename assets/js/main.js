@@ -102,7 +102,7 @@
     const meta = `<div class="project-meta"><span>${escapeHTML(project.eyebrow)}</span><span class="project-accent">${String(index + 1).padStart(2, "0")}</span></div>`;
     const identity = `<div class="project-card-identity"><span class="project-type" aria-hidden="true">${escapeHTML(project.symbol)}</span><span class="project-domain">${escapeHTML(project.type)}</span>${project.badge ? `<span class="project-badge">${escapeHTML(project.badge)}</span>` : ""}</div>`;
     const tags = `<div class="tag-row">${project.tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>`;
-    const inspect = `<button class="project-inspect project-action-button" type="button" data-project-id="${escapeHTML(project.id)}">Inspect notes <span>↗</span></button>`;
+    const inspect = `<button class="project-inspect project-action-button" type="button" data-project-id="${escapeHTML(project.id)}">View details <span>↗</span></button>`;
     const open = `<a class="project-open project-action-button" href="${escapeHTML(project.link)}" ${project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${escapeHTML(project.linkLabel)} <span>↗</span></a>`;
 
     if (project.featured) {
