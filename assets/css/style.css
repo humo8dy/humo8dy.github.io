@@ -383,3 +383,50 @@ body{
     padding-top:12px;
   }
 }
+
+
+/* Public Work refinement: balanced project index and focused single-result states. */
+@media (min-width: 721px) {
+  .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .projects-grid.is-single { grid-template-columns: minmax(0, 760px); justify-content: center; }
+}
+.project-card { min-height: 310px; padding: 23px; }
+.project-card h3 { margin-top: 22px; }
+.project-card .project-domain { min-width: 0; }
+.project-card .project-badge { margin-left: auto; }
+.project-card[data-project="cybertalents-ctf"] .project-type,
+.project-card[data-project="cybertalents-ctf"] .project-badge {
+  border-color: rgba(16,185,129,.32);
+  color: #8de6bd;
+  background: rgba(16,185,129,.08);
+}
+.project-card[data-project="root-me-ctf"] .project-type,
+.project-card[data-project="root-me-ctf"] .project-badge {
+  border-color: rgba(245,158,11,.3);
+  color: #f5c66b;
+  background: rgba(245,158,11,.07);
+}
+.project-card-featured {
+  border-color: rgba(16,185,129,.3);
+  background: linear-gradient(125deg,rgba(9,35,29,.82),rgba(12,20,27,.9) 58%,rgba(28,23,13,.35));
+  box-shadow: inset 0 1px 0 rgba(167,243,208,.035);
+}
+.project-card-featured .project-type {
+  width: 40px; height: 40px;
+  border-color: rgba(16,185,129,.42);
+  background: rgba(16,185,129,.09);
+}
+.project-card-featured .project-badge {
+  color: #f5c66b;
+  border-color: rgba(245,158,11,.32);
+  background: rgba(245,158,11,.07);
+}
+.project-card:focus-within { outline: 1px solid rgba(52,211,153,.55); outline-offset: 3px; }
+.filter-btn:focus-visible,.project-inspect:focus-visible,.project-open:focus-visible {
+  outline: 2px solid rgba(52,211,153,.8); outline-offset: 4px;
+}
+@media (max-width: 720px) {
+  .projects-grid.is-single { grid-template-columns: 1fr; }
+  .project-card { min-height: 270px; padding: 19px; }
+  .project-card .project-domain { font-size: 8px; }
+}
