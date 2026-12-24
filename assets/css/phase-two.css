@@ -150,3 +150,134 @@
   .case-study-footer{align-items:flex-start;flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.project-case-study{transition:none}}
+
+
+/* Readability pass: raise small-copy sizes and muted text contrast without changing layout or visual identity. */
+:root { --muted-2:#84938b; }
+body { font-size:15px; }
+
+.top-nav a { font-size:12px; }
+.wordmark small { font-size:10px; color:#a2b0a8; }
+.rail-link { color:#899890; font-size:10px; }
+.hero-kicker { color:#a2b0a8; font-size:10px; }
+.kicker-location { color:#899890; }
+.avatar-index { font-size:9px; }
+.identity-label,.eyebrow { color:#8c9c93; font-size:10px; }
+.hero-role { font-size:10px; }
+.hero-status { color:#91a097; font-size:10px; }
+.status-label { color:#91a097; }
+.console-top { color:#a2b0a8; font-size:10px; }
+.console-live { color:#9aa89f; font-size:9px; }
+.console-command { color:#c0ccc5; font-size:12px; }
+.console-tab { color:#a3b0a8; font-size:10px; }
+.output-label { font-size:10px; }
+.console-output p { color:#aebbb4; font-size:13px; }
+.console-tags span,.tag-row span { color:#b8c6be; font-size:10px; }
+.console-foot { color:#91a097; font-size:9px; }
+.hero-stat small { color:#8d9c93; font-size:9px; }
+.scroll-nudge { color:#899890; font-size:9px; }
+.button { font-size:12px; }
+
+.section-marker { color:#8c9b93; font-size:10px; }
+.marker-note { color:#87968e; font-size:9px; }
+.about-body p { color:#aebbb4; font-size:14px; }
+.about-signature { color:#9aa89f; font-size:9px; }
+.signal-label { font-size:10px; }
+.signal-flow b { font-size:10px; }
+.signal-flow i { font-size:11px; }
+
+.card-index { color:#9aa89f; font-size:10px; }
+.focus-card-copy p { color:#a7b5ad; font-size:13px; }
+.text-link { color:#c1cec6; font-size:10px; }
+.filter-label,.filter-hint { color:#9aa89f; font-size:10px; }
+.filter-btn { color:#b7c4bc; font-size:10px; }
+.filter-btn span { font-size:9px; }
+.project-meta { color:#a5b2aa; font-size:10px; }
+.project-card p { color:#aab8b0; font-size:13px; }
+.project-inspect,.project-open { font-size:10px; }
+.project-domain,.project-badge,.dialog-badge { font-size:10px; }
+.project-feature-author { color:#a0afa6; font-size:9px; }
+.project-feature-label { color:#9bb1a4; font-size:9px; }
+.project-feature-stat span { color:#b0beb5; font-size:9px; }
+.project-feature-note { color:#c0ccc5; font-size:12px; }
+.project-feature-link { font-size:10px; }
+
+.timeline-date { color:#c0cbc4; font-size:10px; }
+.timeline-role { font-size:10px; }
+.timeline-content>p { color:#b7c3bc; font-size:13px; }
+.timeline-details summary { color:#d0dcd4; font-size:10px; }
+.timeline-details ul { color:#b4c1b9; font-size:13px; }
+.timeline-top h3 small { font-size:12px; }
+.experience-snapshot span { color:#b0beb5; font-size:9px; }
+.timeline-subrole-heading { font-size:10px; }
+.timeline-engagement-heading { color:#a9b9b0; font-size:10px; }
+.timeline-engagement>span { color:#a4b8ad; font-size:10px; }
+.timeline-engagement p { color:#bdc8c1; font-size:13px; }
+.timeline-engagement .tag-row span { font-size:9px; }
+
+.track-status { color:#bdc9c1; font-size:10px; }
+.track-card p { color:#b3c0b8; font-size:13px; }
+.tracks-note { color:#aebbb3; font-size:12px; }
+.tracks-note span { font-size:10px; }
+.education-credentials span { color:#a9b9af; font-size:10px; }
+.education-credentials strong { font-size:13px; }
+
+.contact-type { color:#a5b3aa; font-size:10px; }
+.contact-row strong { font-size:12px; }
+.contact-bottom { color:#a2b0a7; font-size:9px; }
+.site-footer { color:#a2afa7; font-size:10px; }
+.dialog-kicker,.dialog-detail b,.command-head,.command-head button { font-size:10px; }
+.dialog-detail span { font-size:12px; }
+.command-items a { font-size:12px; }
+.command-items a>span,.command-items kbd,.command-foot { font-size:9px; }
+
+.github-metric>span { color:#b0beb5; font-size:10px; }
+.github-metric small { color:#a3b1a8; font-size:11px; }
+.github-panel-heading>a { color:#b8c9bf; font-size:10px; }
+.github-panel-period { color:#a9ddc1; font-size:10px; }
+.github-heatmap-months { color:#aebbb2; font-size:9px; }
+.github-heatmap-legend { color:#a5b2aa; font-size:9px; }
+.github-coverage-note { color:#a9b7af; font-size:12px; }
+.github-language-name { font-size:11px; }
+.github-language-value { color:#a8b6ad; font-size:10px; }
+.github-repo>p { color:#aab8b0; font-size:12px; }
+.github-repo-meta { color:#aebbb3; font-size:9px; }
+.github-dashboard-footer { color:#a5b2aa; font-size:9px; }
+.github-empty { color:#b0bdb5; font-size:12px; }
+.github-panel-subtitle { color:#aebbb4; font-size:12px; }
+
+.terminal-window-bar { color:#aebbb3; font-size:10px; }
+.terminal-session-state { color:#a6c3b3; font-size:9px; }
+.terminal-output { color:#b7c9bc; font-size:12px; }
+.terminal-welcome { color:#b7c5bc; }
+.terminal-line-result { color:#b8c6bd; }
+.terminal-line-muted { color:#9aa99f; }
+.terminal-input-row label,.terminal-input-row input { font-size:12px; }
+.terminal-input-row button,.terminal-quick-commands button { color:#b8d9c7; font-size:10px; }
+.terminal-input-row input::placeholder { color:#91a197; }
+
+.case-study-kicker { color:#a9b8af; font-size:10px; }
+.case-study-fact span { color:#aab8af; font-size:9px; }
+.case-study-section>p { color:#b0bdb5; font-size:14px; }
+.case-study-card p { color:#b0bdb5; font-size:13px; }
+.case-study-step span,.case-study-note b { font-size:9px; }
+.case-study-step p { color:#aebbb3; font-size:12px; }
+.case-study-note { color:#d0d9d2; font-size:12px; }
+.case-study-code { font-size:11px; }
+.case-study-footer { color:#a4b1a8; font-size:9px; }
+
+/* Keep the added readability comfortable on narrow screens too. */
+@media(max-width:720px) {
+  body { font-size:14px; }
+  .hero-kicker { font-size:9px; }
+  .hero-role { font-size:9px; }
+  .hero-status { font-size:9px; }
+  .section-marker { font-size:9px; }
+  .marker-note { font-size:9px; }
+  .console-output p,.focus-card-copy p,.project-card p,.timeline-content>p,.timeline-engagement p,.track-card p,.case-study-card p { font-size:12px; }
+  .about-body p { font-size:13px; }
+  .github-panel-subtitle { font-size:11px; }
+  .experience-snapshot span { font-size:9px; }
+  .timeline-role { font-size:9px; }
+  .terminal-output { font-size:11px; }
+}
