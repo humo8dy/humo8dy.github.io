@@ -97,7 +97,7 @@
   updateFilterCounts();
 
   const projectCard = (project, index) => `
-    <article class="project-card spotlight reveal" data-spotlight>
+    <article class="project-card spotlight reveal${project.id === "sccp-gt-inspector" ? " project-card-featured" : ""}" data-project="${escapeHTML(project.id)}" data-spotlight>
       <div class="project-meta"><span>${escapeHTML(project.eyebrow)}</span><span class="project-accent">${String(index + 1).padStart(2, "0")}</span></div>
       <div class="project-actions">
         <span class="project-type" aria-hidden="true">${escapeHTML(project.symbol)}</span>
@@ -135,6 +135,8 @@
   const renderProjects = (filter = "all") => {
     if (!projectGrid) return;
     const visibleProjects = projects.filter((project) => filter === "all" || projectMatchesFilter(project, filter));
+    projectGrid.classList.toggle("is-single", visibleProjects.length === 1);
+    projectGrid.dataset.activeFilter = filter;
     projectGrid.innerHTML = visibleProjects.length
       ? visibleProjects.map(projectCard).join("")
       : '<div class="projects-empty">No entries in this filter yet.</div>';
