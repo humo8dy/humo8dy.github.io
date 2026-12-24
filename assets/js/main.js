@@ -226,12 +226,17 @@
     projectDialog.showModal();
   };
 
+  const handleProjectInspect = (event) => {
+    const button = event.target.closest("[data-project-id]");
+    if (button) openProject(button.dataset.projectId, button);
+  };
+
   if (projectGrid) {
-    projectGrid.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-project-id]");
-      if (button) openProject(button.dataset.projectId, button);
-    });
+    projectGrid.addEventListener("click", handleProjectInspect);
     renderProjects("all");
+  }
+  if (featuredProjectGrid) {
+    featuredProjectGrid.addEventListener("click", handleProjectInspect);
   }
 
   if (projectDialog) {
@@ -253,7 +258,7 @@
       }
       const id = projectDialog.dataset.returnFocus;
       if (!id) return;
-      const trigger = projectGrid?.querySelector(`[data-project-id="${CSS.escape(id)}"]`);
+      const trigger = projectGrid?.querySelector(`[data-project-id="${CSS.escape(id)}"]`) || featuredProjectGrid?.querySelector(`[data-project-id="${CSS.escape(id)}"]`);
       trigger?.focus();
     });
   }
