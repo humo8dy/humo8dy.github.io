@@ -75,6 +75,7 @@
 
   // Project index and filters
   const projectGrid = $("#projects-grid");
+  const featuredProjectGrid = $("#featured-project-grid");
   const filterButtons = $$(".filter-btn");
   const projectDialog = $("#project-dialog");
   const dialogContent = $("#dialog-content");
@@ -96,23 +97,53 @@
   };
   updateFilterCounts();
 
-  const projectCard = (project, index) => `
-    <article class="project-card spotlight reveal${project.id === "sccp-gt-inspector" ? " project-card-featured" : ""}" data-project="${escapeHTML(project.id)}" data-spotlight>
-      <div class="project-meta"><span>${escapeHTML(project.eyebrow)}</span><span class="project-accent">${String(index + 1).padStart(2, "0")}</span></div>
-      <div class="project-actions">
-        <span class="project-type" aria-hidden="true">${escapeHTML(project.symbol)}</span>
-        <span class="project-domain">${escapeHTML(project.type)}</span>
-        ${project.badge ? `<span class="project-badge">${escapeHTML(project.badge)}</span>` : ""}
-      </div>
-      <h3>${escapeHTML(project.title)}</h3>
-      <p>${escapeHTML(project.summary)}</p>
-      <div class="tag-row">${project.tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>
-      <div class="project-actions">
-        <button class="project-inspect" type="button" data-project-id="${escapeHTML(project.id)}">Inspect notes <span>↗</span></button>
-        ${project.caseStudyLink ? `<a class="project-case-study" href="${escapeHTML(project.caseStudyLink)}">${escapeHTML(project.caseStudyLabel || "Read case study")} <span>↗</span></a>` : ""}
-        <a class="project-open" href="${escapeHTML(project.link)}" ${project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${escapeHTML(project.linkLabel)} <span>↗</span></a>
-      </div>
-    </article>`;
+  const projectCard = (project, index) => {
+    const cardClass = `project-card spotlight reveal${project.featured ? " project-card-featured" : ""}`;
+    const meta = `<div class="project-meta"><span>${escapeHTML(project.eyebrow)}</span><span class="project-accent">${String(index + 1).padStart(2, "0")}</span></div>`;
+    const identity = `<div class="project-card-identity"><span class="project-type" aria-hidden="true">${escapeHTML(project.symbol)}</span><span class="project-domain">${escapeHTML(project.type)}</span>${project.badge ? `<span class="project-badge">${escapeHTML(project.badge)}</span>` : ""}</div>`;
+    const tags = `<div class="tag-row">${project.tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>`;
+    const inspect = `<button class="project-inspect" type="button" data-project-id="${escapeHTML(project.id)}">Inspect notes <span>↗</span></button>`;
+    const open = `<a class="project-open" href="${escapeHTML(project.link)}" ${project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${escapeHTML(project.linkLabel)} <span>↗</span></a>`;
+
+    if (project.featured) {
+      const stats = (project.featureStats || []).map((item) =>
+        `<div class="project-feature-stat"><strong>${escapeHTML(item.value)}</strong><span>${escapeHTML(item.label)}</span></div>`
+      ).join("");
+      const release = project.releaseLink
+        ? `<a class="project-feature-link" href="${escapeHTML(project.releaseLink)}" target="_blank" rel="noopener noreferrer">Published release <b>↗</b></a>`
+        : "";
+      const caseStudy = project.caseStudyLink
+        ? `<a class="project-feature-link" href="${escapeHTML(project.caseStudyLink)}">Engineering case study <b>↗</b></a>`
+        : "";
+      return `
+        <article class="${cardClass}" data-project="${escapeHTML(project.id)}" data-spotlight>
+          <div class="project-feature-main">
+            ${meta}
+            ${identity}
+            <h3>${escapeHTML(project.title)}</h3>
+            <p>${escapeHTML(project.summary)}</p>
+            ${tags}
+            <div class="project-actions">${inspect}<span class="project-feature-author">${escapeHTML(project.author || "")}</span></div>
+          </div>
+          <aside class="project-feature-aside" aria-label="Project facts and links">
+            <span class="project-feature-label">ENGINEERING AT A GLANCE</span>
+            <div class="project-feature-stats">${stats}</div>
+            <p class="project-feature-note">One shared C++17 analysis core powers the Linux CLI, localhost web interface and native Windows GUI.</p>
+            <div class="project-feature-links">${open}${release}${caseStudy}</div>
+          </aside>
+        </article>`;
+    }
+
+    return `
+      <article class="${cardClass}" data-project="${escapeHTML(project.id)}" data-spotlight>
+        ${meta}
+        ${identity}
+        <h3>${escapeHTML(project.title)}</h3>
+        <p>${escapeHTML(project.summary)}</p>
+        ${tags}
+        <div class="project-actions">${inspect}${project.caseStudyLink ? `<a class="project-case-study" href="${escapeHTML(project.caseStudyLink)}">${escapeHTML(project.caseStudyLabel || "Read case study")} <span>↗</span></a>` : ""}${open}</div>
+      </article>`;
+  };
 
   const observerForReveal = ("IntersectionObserver" in window && !reducedMotion)
     ? new IntersectionObserver((entries, observer) => {
@@ -135,11 +166,26 @@
   const renderProjects = (filter = "all") => {
     if (!projectGrid) return;
     const visibleProjects = projects.filter((project) => filter === "all" || projectMatchesFilter(project, filter));
-    projectGrid.classList.toggle("is-single", visibleProjects.length === 1);
+    const featuredProjects = visibleProjects.filter((project) => project.featured);
+    const regularProjects = visibleProjects.filter((project) => !project.featured);
+
+    if (featuredProjectGrid) {
+      featuredProjectGrid.innerHTML = featuredProjects.map(projectCard).join("");
+      featuredProjectGrid.hidden = featuredProjects.length === 0;
+      if (featuredProjects.length) {
+        observeReveal(featuredProjectGrid);
+        bindSpotlights(featuredProjectGrid);
+      }
+    }
+
+    projectGrid.classList.toggle("is-single", regularProjects.length === 1);
     projectGrid.dataset.activeFilter = filter;
-    projectGrid.innerHTML = visibleProjects.length
-      ? visibleProjects.map(projectCard).join("")
-      : '<div class="projects-empty">No entries in this filter yet.</div>';
+    projectGrid.innerHTML = regularProjects.length
+      ? regularProjects.map(projectCard).join("")
+      : "";
+    if (!regularProjects.length && !featuredProjects.length) {
+      projectGrid.innerHTML = '<div class="projects-empty">No entries in this filter yet.</div>';
+    }
     observeReveal(projectGrid);
     bindSpotlights(projectGrid);
   };
