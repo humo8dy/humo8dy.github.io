@@ -578,3 +578,23 @@
  #focus .focus-bento{grid-template-columns:minmax(0,1fr)}
  #focus .focus-card,#focus .focus-card-core{min-height:0}
 }
+
+
+/* NDA-safe Huawei outage achievement and server-rendered Home project cards. */
+.home-experience-achievement{display:grid;gap:5px;margin-top:14px;padding:12px 13px;border:1px solid rgba(245,158,11,.24);border-left:2px solid var(--amber);border-radius:7px;background:rgba(245,158,11,.045)}
+.home-experience-achievement>span{color:#d9b66d;font:8px var(--mono);letter-spacing:.1em}
+.home-experience-achievement strong{color:#f4e3bf;font:600 13px/1.4 var(--display)}
+.home-experience-achievement small{color:#aeb7ae;font-size:10px;line-height:1.5}
+.experience-achievement{display:grid;gap:6px;margin:17px 0 14px;padding:16px 18px;border:1px solid rgba(245,158,11,.28);border-left:3px solid var(--amber);border-radius:9px;background:linear-gradient(100deg,rgba(245,158,11,.09),rgba(15,23,42,.32))}
+.experience-achievement>span{color:#e5c17c;font:9px var(--mono);letter-spacing:.12em}
+.experience-achievement strong{color:#f5ead4;font:600 18px/1.35 var(--display)}
+.experience-achievement p{margin:0;color:#b6c0b8;font-size:12px;line-height:1.65}
+.home-projects-grid .project-card{display:flex;min-width:0;flex-direction:column;height:100%}
+.home-projects-grid .project-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:20px}
+.home-projects-grid .project-actions .project-action-button{flex:1 1 135px;min-width:0;width:auto}
+@media(max-width:720px){
+ .home-experience-achievement strong{font-size:12px}
+ .experience-achievement{padding:14px}
+ .experience-achievement strong{font-size:16px}
+ .home-projects-grid .project-actions .project-action-button{flex-basis:100%}
+}
