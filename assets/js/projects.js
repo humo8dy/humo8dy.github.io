@@ -32,7 +32,7 @@
   const projectMatchesFilter = (project, filter) => {
     const categories = Array.isArray(project.categories) ? project.categories : [project.category];
     if (filter === "ctfs") {
-      return categories.some((category) => category === "cybertalents-ctf" || category === "rootme-ctf");
+      return categories.some((category) => category === "ctfs" || category === "cybertalents-ctf" || category === "rootme-ctf");
     }
     return categories.includes(filter);
   };
