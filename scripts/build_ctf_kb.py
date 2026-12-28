@@ -110,9 +110,9 @@ def normalize_list_spacing(source: str) -> str:
     output: list[str] = []
     in_fence = False
     fence_marker = ""
-    list_marker = re.compile(r"^\\s{0,3}(?:[-*+]\\s+|\\d+[.)]\\s+)")
+    list_marker = re.compile(r"^\s{0,3}(?:[-*+]\s+|\d+[.)]\s+)")
     for line in source.splitlines():
-        fence = re.match(r"^\\s*(\\x60{3,}|~{3,})", line)
+        fence = re.match(r"^\s*(\x60{3,}|~{3,})", line)
         if fence:
             marker = fence.group(1)[0]
             if not in_fence:
@@ -128,7 +128,7 @@ def normalize_list_spacing(source: str) -> str:
             if not list_marker.match(output[-1]) and not previous.startswith((">", "|")):
                 output.append("")
         output.append(line)
-    return "\\n".join(output)
+    return "\n".join(output)
 
 
 def demote_top_level_headings(source: str) -> str:
@@ -284,7 +284,8 @@ def toc_nodes_to_html(nodes: list[dict]) -> str:
 
 
 def render_markdown(source: str, entry: dict) -> tuple[str, str, bool]:
-    source = demote_top_level_headings(redact_flags(source.replace("\r\n", "\n").replace("\r", "\n")))
+    source = redact_flags(source.replace("\r\n", "\n").replace("\r", "\n"))
+    source = demote_top_level_headings(normalize_list_spacing(source))
     parser = markdown.Markdown(
         extensions=[
             "extra",
@@ -316,7 +317,26 @@ def render_markdown(source: str, entry: dict) -> tuple[str, str, bool]:
     )
     rendered = rewrite_rendered_html(parser.convert(source), entry)
     toc_html = toc_nodes_to_html(parser.toc_tokens)
-    math_source = re.sub(r"(?ms)^\\s*(?:\\x60{3,}|~{3,}).*?^\\s*(?:\\x60{3,}|~{3,})\\s*$", "", source)\n    math_source = re.sub(r"\\x60[^\\x60]*\\x60", "", math_source)\n    return rendered, toc_html or '<span class="kb-muted">No section headings</span>', bool(MATH_PATTERN.search(math_source))
+
+    math_lines: list[str] = []
+    in_fence = False
+    fence_marker = ""
+    for line in source.splitlines():
+        fence = re.match(r"^\s*(\x60{3,}|~{3,})", line)
+        if fence:
+            marker = fence.group(1)[0]
+            if not in_fence:
+                in_fence = True
+                fence_marker = marker
+            elif marker == fence_marker:
+                in_fence = False
+                fence_marker = ""
+            continue
+        if not in_fence:
+            math_lines.append(line)
+    math_source = re.sub(r"\x60[^\x60]*\x60", "", "\n".join(math_lines))
+    has_math = bool(MATH_PATTERN.search(math_source))
+    return rendered, toc_html or '<span class="kb-muted">No section headings</span>', has_math
 
 
 def render_meta(entry: dict) -> str:
