@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural regression checks for the generated CTF Knowledge Base."""
+"""Structural and rendering regression checks for the CTF Knowledge Base."""
 from __future__ import annotations
 
 import json
@@ -8,9 +8,13 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from build_ctf_kb import render_markdown
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets/data/ctf-manifest.json"
+EXPLORER = ROOT / "ctfs/index.html"
 WRITEUP_SCRIPT = ROOT / "assets/js/ctf-writeup.js"
+EXPLORER_SCRIPT = ROOT / "assets/js/ctf-kb.js"
 
 
 class PageInspector(HTMLParser):
@@ -18,10 +22,10 @@ class PageInspector(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids: set[str] = set()
         self.toc_targets: list[str] = []
-        self.article_depth = 0
         self.article_text: list[str] = []
         self.article_scripts = 0
         self.article_headings = 0
+        self.article_pre = 0
         self.images: list[str] = []
         self.canonical: str | None = None
         self.h1_count = 0
@@ -44,6 +48,8 @@ class PageInspector(HTMLParser):
                 self.article_scripts += 1
             if tag in {"h2", "h3", "h4", "h5", "h6"}:
                 self.article_headings += 1
+            if tag == "pre":
+                self.article_pre += 1
         if tag == "img" and values.get("src"):
             self.images.append(values["src"])
 
@@ -56,11 +62,74 @@ class PageInspector(HTMLParser):
             self.article_text.append(data)
 
 
+def test_markdown_features() -> None:
+    source = """# Renderer fixture
+
+A paragraph followed immediately by a list:
+- first item
+  - nested item
+- second item
+
+| Field | Value |
+| --- | --- |
+| Mode | test |
+
+- [ ] unchecked task
+- [x] checked task
+
+Inline formula: $x^2$.
+
+```python
+print("renderer works")
+```
+
+[relative helper](./helper.py)
+
+<script>alert("unsafe")</script>
+"""
+    entry = {
+        "contentPath": "ctfs/content/test/fixture.md",
+        "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Test/fixture.md",
+    }
+    rendered, toc, has_math = render_markdown(source, entry)
+    required_html = {
+        "code block": "<pre",
+        "table": "<table",
+        "task list": 'type="checkbox"',
+        "nested list": "<ul>",
+        "relative source link": "https://github.com/humo8dy/CTF/blob/main/Test/helper.py",
+        "MathJax marker": "arithmatex",
+    }
+    for label, needle in required_html.items():
+        if needle not in rendered:
+            raise SystemExit(f"Markdown renderer fixture is missing {label}.")
+    if not has_math:
+        raise SystemExit("MathJax detection did not recognize inline math.")
+    if "<script" in rendered.lower():
+        raise SystemExit("Untrusted script markup survived the HTML sanitizer.")
+    if not toc or "overview" not in toc:
+        raise SystemExit("Markdown renderer fixture did not generate a TOC.")
+
+
 def main() -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     writeups = manifest.get("writeups", [])
     if not writeups:
         raise SystemExit("No write-ups found in manifest.")
+
+    explorer_html = EXPLORER.read_text(encoding="utf-8")
+    inline = re.search(
+        r'<script id="kb-inline-manifest" type="application/json">(.*?)</script>',
+        explorer_html,
+        flags=re.S,
+    )
+    if not inline:
+        raise SystemExit("The CTF explorer does not contain its inline manifest.")
+    inline_manifest = json.loads(inline.group(1))
+    if inline_manifest != manifest:
+        raise SystemExit("The CTF explorer inline manifest is out of sync.")
+    if "<base " in explorer_html.lower():
+        raise SystemExit("The CTF explorer must not use a root base URL.")
 
     seen_ids: set[str] = set()
     seen_routes: set[str] = set()
@@ -73,15 +142,17 @@ def main() -> int:
         seen_routes.add(entry["route"])
 
         page_path = ROOT / entry["route"].lstrip("/") / "index.html"
-        if not page_path.is_file():
-            raise SystemExit(f"Missing generated page: {page_path}")
+        source_path = ROOT / entry["contentPath"]
+        if not page_path.is_file() or not source_path.is_file():
+            raise SystemExit(f"Missing generated page or Markdown source: {entry['id']}")
         page = page_path.read_text(encoding="utf-8")
+        source = source_path.read_text(encoding="utf-8")
         if "{{WRITEUP_" in page:
             raise SystemExit(f"Unresolved template placeholder: {page_path}")
         if "Loading the write-up" in page or "Open the source Markdown" in page:
             raise SystemExit(f"Write-up is not statically rendered: {page_path}")
-        if "/assets/js/ctf-kb.js" in page:
-            raise SystemExit(f"Write-up still depends on the explorer renderer: {page_path}")
+        if "/assets/js/ctf-kb.js" in page or "contentPath" in page:
+            raise SystemExit(f"Write-up still depends on client-side Markdown loading: {page_path}")
         inspector = PageInspector()
         inspector.feed(page)
         if inspector.h1_count != 1:
@@ -94,6 +165,8 @@ def main() -> int:
             raise SystemExit(f"No rendered article headings: {page_path}")
         if inspector.article_scripts:
             raise SystemExit(f"Script element found inside article body: {page_path}")
+        if re.search(r"(?m)^\\s*(?:```|~~~)", source) and inspector.article_pre == 0:
+            raise SystemExit(f"Fenced code blocks were not rendered: {page_path}")
         missing_targets = sorted(set(inspector.toc_targets) - inspector.ids)
         if missing_targets:
             raise SystemExit(f"Broken TOC targets in {page_path}: {missing_targets}")
@@ -108,14 +181,19 @@ def main() -> int:
                 if not local_image.is_file():
                     raise SystemExit(f"Broken local image in {page_path}: {image}")
 
-    script = WRITEUP_SCRIPT.read_text(encoding="utf-8")
+    writeup_script = WRITEUP_SCRIPT.read_text(encoding="utf-8")
     for required in ("event.preventDefault()", "scrollIntoView", "data-target-id", "replaceState", "is-active"):
-        if required not in script:
+        if required not in writeup_script:
             raise SystemExit(f"Missing TOC behavior in ctf-writeup.js: {required}")
+    explorer_script = EXPLORER_SCRIPT.read_text(encoding="utf-8")
+    if "entry.tools" not in explorer_script:
+        raise SystemExit("CTF explorer search does not include tool metadata.")
+    test_markdown_features()
+
     if not (ROOT / "robots.txt").is_file() or not (ROOT / "sitemap.xml").is_file():
         raise SystemExit("robots.txt or sitemap.xml is missing.")
 
-    print(f"Validated {len(writeups)} static CTF write-up pages, TOC anchors, metadata, and local images.")
+    print(f"Validated {len(writeups)} static write-up pages, TOC anchors, code blocks, Markdown features, metadata, and local images.")
     return 0
 
 
