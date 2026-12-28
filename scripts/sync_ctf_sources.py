@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets" / "data" / "ctf-manifest.json"
-USER_AGENT = "humo8dy-ctf-kb-sync/1.0"
+USER_AGENT = "humo8dy-ctf-kb-sync/1.1"
 FLAG_BRACES = re.compile(r"\b(?:flag|ctf|cybertalents|htb|thm|root[\s-]?me|sae)\s*\{[^}\r\n]{0,240}\}", re.I)
 FLAG_ASSIGNMENT = re.compile(
     r"(\b(?:flag|secret)\s*(?:is|:|=)\s*)(?:`([^`\r\n]*)`|\"([^\"\r\n]*)\"|'([^'\r\n]*)')",
@@ -79,6 +79,13 @@ def remove_known_missing_images(markdown: str, source_url: str) -> str:
     return markdown
 
 def request_bytes(url: str) -> bytes:
+    parsed = urllib.parse.urlparse(url)
+    if (
+        parsed.scheme != "https"
+        or parsed.netloc.lower() != "raw.githubusercontent.com"
+        or not parsed.path.startswith("/humo8dy/CTF/main/")
+    ):
+        raise ValueError(f"Refusing to fetch a non-source URL: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.read()
