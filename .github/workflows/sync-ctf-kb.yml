@@ -54,14 +54,42 @@ jobs:
           node --check assets/js/ctf-kb.js
           node --check assets/js/ctf-writeup.js
 
-      - name: Commit refreshed knowledge base
+      - name: Commit and publish refreshed knowledge base
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/data/ctf-manifest.json ctfs sitemap.xml
-          if git diff --cached --quiet; then
-            echo "No CTF content changes."
-            exit 0
-          fi
-          git commit -m "Build static CTF write-up pages"
-          git push origin main
+          git config user.email "41898282+actions@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            git add assets/data/ctf-manifest.json ctfs sitemap.xml
+            if git diff --cached --quiet; then
+              echo "No CTF content changes."
+              exit 0
+            fi
+
+            git commit -m "Build static CTF write-up pages"
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              git reset --hard origin/main
+              python -m pip install -r requirements-ctf.txt
+              python scripts/sync_ctf_sources.py
+              python scripts/build_ctf_kb.py
+              python scripts/test_ctf_kb.py
+              node --check assets/js/ctf-kb.js
+              node --check assets/js/ctf-writeup.js
+              git add assets/data/ctf-manifest.json ctfs sitemap.xml
+              if git diff --cached --quiet; then
+                echo "The upstream CTF content is already current."
+                exit 0
+              fi
+              git commit -m "Build static CTF write-up pages"
+            fi
+
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update (attempt $attempt/3)."
+          done
+
+          echo "Could not publish the generated CTF pages after three attempts."
+          exit 1
