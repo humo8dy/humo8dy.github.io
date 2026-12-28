@@ -285,3 +285,191 @@
   .contact-primary-actions { flex-direction:column; }
   .contact-primary-actions .button { width:100%; }
 }
+
+
+/* Home refinement: tighter first-screen composition and a recruiter-friendly career snapshot. */
+@media(min-width:1100px) {
+  .hero {
+    min-height:760px;
+    padding-top:130px;
+    padding-bottom:32px;
+    grid-template-columns:minmax(0,1.06fr) minmax(350px,.94fr);
+    column-gap:clamp(38px,5vw,76px);
+  }
+  .hero-copy { max-width:660px; }
+  .identity-row { margin-top:27px; gap:16px; }
+  .hero-title { margin:29px 0 20px; font-size:clamp(70px,7.2vw,98px); }
+  .hero-intro { max-width:610px; font-size:15px; line-height:1.75; }
+  .hero-console { margin-top:12px; }
+  .console-output { min-height:190px; padding-top:21px; }
+  .hero-bottom { margin-top:34px; padding-top:21px; }
+}
+@media(min-width:1100px) and (max-height:760px) {
+  .hero { min-height:700px; padding-top:116px; }
+  .hero-title { font-size:clamp(66px,6.6vw,88px); }
+  .hero-console { margin-top:0; }
+  .console-output { min-height:168px; padding-top:16px; }
+  .hero-bottom { margin-top:26px; }
+}
+
+/* The Home career snapshot shares the same four proof points as the full Experience page. */
+.home-experience-section { padding-top:60px; }
+.home-experience-section .section-heading-row { margin-top:28px; margin-bottom:22px; }
+.home-experience-metrics {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:0;
+  margin:0 0 16px;
+  padding:13px 10px;
+  border:1px solid rgba(148,163,184,.15);
+  border-radius:10px;
+  background:linear-gradient(105deg,rgba(16,185,129,.065),rgba(15,23,42,.3) 55%,rgba(245,158,11,.025));
+}
+.home-experience-metrics>div {
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:4px;
+  padding:4px 16px;
+  border-right:1px solid rgba(148,163,184,.13);
+}
+.home-experience-metrics>div:last-child { border-right:0; }
+.home-experience-metrics strong {
+  color:#edf6f0;
+  font:600 clamp(18px,2vw,23px)/1.1 var(--display);
+  letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums;
+}
+.home-experience-metrics span {
+  color:#a8b9af;
+  font:9px/1.5 var(--mono);
+  letter-spacing:.065em;
+}
+.home-experience-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:15px;
+}
+.home-experience-card {
+  display:flex;
+  height:100%;
+  min-height:278px;
+  flex-direction:column;
+  padding:22px 23px 17px;
+}
+.home-experience-top { min-height:18px; font-size:9px; }
+.home-experience-card h3 { margin-top:17px; font-size:27px; }
+.home-experience-role {
+  margin-bottom:13px!important;
+  font-size:9px!important;
+  line-height:1.7!important;
+}
+.home-experience-card>p:not(.home-experience-role) {
+  font-size:13px;
+  line-height:1.72;
+}
+.home-experience-card .tag-row { margin-top:14px; }
+.home-experience-card .tag-row span { font-size:9px; }
+.home-experience-card-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:auto;
+  padding-top:17px;
+  border-top:1px solid rgba(148,163,184,.13);
+}
+.home-experience-card-footer>span {
+  color:#8fa197;
+  font:8px var(--mono);
+  letter-spacing:.09em;
+}
+.home-experience-card-footer a {
+  flex:0 0 auto;
+  color:#c3d9cd;
+  font:9px var(--mono);
+  letter-spacing:.04em;
+  transition:color .2s;
+}
+.home-experience-card-footer a:hover { color:#6ee7b7; }
+.home-experience-card-footer b {
+  margin-left:5px;
+  color:var(--amber);
+  font-weight:500;
+}
+.home-section-footer { margin-top:14px; }
+.button-contact {
+  border-color:rgba(16,185,129,.23);
+  background:rgba(16,185,129,.055);
+  color:#b8dfc9;
+}
+.button-contact:hover {
+  border-color:rgba(16,185,129,.48);
+  background:rgba(16,185,129,.1);
+  color:#e2f5e9;
+}
+.button-contact span { color:var(--emerald); font-size:14px; }
+
+@media(max-width:1099px) {
+  .hero { padding-top:132px; }
+  .hero-console { width:min(680px,100%); margin-top:36px; }
+  .hero-bottom { margin-top:32px; }
+}
+@media(max-width:900px) {
+  .home-experience-metrics>div { padding-inline:12px; }
+  .home-experience-metrics span { font-size:8px; }
+}
+@media(max-width:720px) {
+  .hero { padding-top:108px; padding-bottom:30px; }
+  .identity-row { margin-top:23px; }
+  .hero-title { margin:24px 0 17px; font-size:clamp(54px,13vw,76px); line-height:.94; }
+  .hero-role { margin-bottom:13px; }
+  .hero-intro { max-width:620px; font-size:14px; line-height:1.75; }
+  .hero-cta-row { margin-top:22px; }
+  .hero-cta-row .button { min-height:46px; }
+  .hero-cta-row .button-contact {
+    grid-column:1 / -1;
+    justify-self:stretch;
+    min-width:0;
+  }
+  .hero-status { margin-top:20px; gap:7px; }
+  .hero-console { width:100%; margin:28px 0 0; padding:0 14px 14px; }
+  .console-top { height:48px; }
+  .console-output { min-height:0; padding:19px 4px 16px; }
+  .console-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .console-tab { min-width:0; min-height:37px; padding:8px 5px; font-size:9px; line-height:1.35; }
+  .hero-bottom { margin-top:28px; padding-top:17px; }
+  .hero-stat { min-width:0; }
+  .hero-stat strong { font-size:18px; }
+  .hero-stat small { font-size:7px; letter-spacing:.035em; line-height:1.45; }
+  .home-experience-section { padding-top:48px; }
+  .home-experience-section .section-heading-row { margin-top:25px; margin-bottom:18px; }
+  .home-experience-metrics {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    padding:7px;
+    margin-bottom:12px;
+  }
+  .home-experience-metrics>div {
+    min-height:66px;
+    justify-content:center;
+    padding:9px 11px;
+    border-right:1px solid rgba(148,163,184,.13);
+  }
+  .home-experience-metrics>div:nth-child(2n) { border-right:0; }
+  .home-experience-metrics>div:nth-child(-n+2) { border-bottom:1px solid rgba(148,163,184,.13); }
+  .home-experience-metrics strong { font-size:20px; }
+  .home-experience-metrics span { font-size:8px; }
+  .home-experience-grid { grid-template-columns:1fr; gap:11px; }
+  .home-experience-card { min-height:0; padding:19px 18px 15px; }
+  .home-experience-card h3 { margin-top:13px; font-size:24px; }
+  .home-experience-card>p:not(.home-experience-role) { font-size:13px; line-height:1.7; }
+  .home-experience-card-footer { margin-top:15px; padding-top:13px; }
+  .home-experience-card-footer>span { font-size:7px; }
+  .home-experience-card-footer a { font-size:8px; }
+}
+@media(max-width:390px) {
+  .hero-cta-row { grid-template-columns:1fr; }
+  .hero-cta-row .button { justify-content:space-between; }
+  .hero-cta-row .button-contact { grid-column:auto; }
+  .home-experience-card-footer { align-items:flex-start; flex-direction:column; gap:8px; }
+}
