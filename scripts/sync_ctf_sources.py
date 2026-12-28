@@ -11,7 +11,9 @@ import html
 import json
 import re
 import sys
+import time
 import urllib.parse
+from urllib.error import HTTPError, URLError
 import urllib.request
 from pathlib import Path
 
@@ -78,7 +80,8 @@ def remove_known_missing_images(markdown: str, source_url: str) -> str:
             markdown = markdown.rstrip() + "\n\n" + note
     return markdown
 
-def request_bytes(url: str) -> bytes:
+def request_bytes(url: str, max_attempts: int = 5) -> bytes:
+    """Fetch only the public CTF source, retrying transient GitHub/CDN failures."""
     parsed = urllib.parse.urlparse(url)
     if (
         parsed.scheme != "https"
@@ -86,9 +89,44 @@ def request_bytes(url: str) -> bytes:
         or not parsed.path.startswith("/humo8dy/CTF/main/")
     ):
         raise ValueError(f"Refusing to fetch a non-source URL: {url}")
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read()
+
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "text/plain,application/octet-stream;q=0.9,*/*;q=0.1",
+        },
+    )
+    retryable_statuses = {408, 425, 429, 500, 502, 503, 504}
+    last_error: Exception | None = None
+
+    for attempt in range(1, max_attempts + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=25) as response:
+                return response.read()
+        except HTTPError as error:
+            last_error = error
+            if error.code not in retryable_statuses or attempt == max_attempts:
+                raise
+            retry_after = error.headers.get("Retry-After", "") if error.headers else ""
+            try:
+                delay = min(30.0, max(1.0, float(retry_after)))
+            except (TypeError, ValueError):
+                delay = min(16.0, 2.0 ** (attempt - 1))
+        except (URLError, TimeoutError) as error:
+            last_error = error
+            if attempt == max_attempts:
+                raise
+            delay = min(16.0, 2.0 ** (attempt - 1))
+
+        print(
+            f"Transient source fetch failure ({attempt}/{max_attempts}) for "
+            f"{url}: {last_error}. Retrying in {delay:g}s.",
+            file=sys.stderr,
+        )
+        time.sleep(delay)
+
+    raise RuntimeError(f"Source fetch failed after {max_attempts} attempts: {url}") from last_error
 
 
 def redact_flags(markdown: str) -> str:
