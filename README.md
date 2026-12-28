@@ -45,8 +45,8 @@ A zero-build static website designed for GitHub Pages. It uses HTML, CSS and van
 ## Editing content
 
 - Update profile summaries, focus panels and project entries in `assets/js/data.js`.
-- Update page structure and section copy in `index.html`.
-- Update the established visual system in `assets/css/style.css`; additive phase-two component styles are in `assets/css/phase-two.css`.
+- Homepage structure and copy live in `index.html`; full-page content is organized in `experience/index.html`, `projects/index.html`, and `contact/index.html`.
+- Update the established visual system in `assets/css/style.css`; shared component additions are in `assets/css/phase-two.css` and multi-page layout additions are in `assets/css/pages.css`.
 - Update the animated signal canvas in `assets/js/canvas.js`.
 - Shared navigation, mobile menu, reveal effects and command palette live in `assets/js/site.js`.
 - Homepage focus tabs and featured project cards are rendered by `assets/js/home.js`.
