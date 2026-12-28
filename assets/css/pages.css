@@ -473,3 +473,87 @@
   .hero-cta-row .button-contact { grid-column:auto; }
   .home-experience-card-footer { align-items:flex-start; flex-direction:column; gap:8px; }
 }
+
+
+/* Solution architecture profile: capability map and independent security practice. */
+.independent-practice {
+  display:grid;
+  grid-template-columns:54px minmax(0,1fr) auto;
+  align-items:center;
+  gap:18px;
+  margin-top:17px;
+  padding:18px 20px;
+  border:1px solid rgba(16,185,129,.2);
+  border-radius:11px;
+  background:linear-gradient(105deg,rgba(16,185,129,.07),rgba(15,23,42,.33) 52%,rgba(8,13,18,.58));
+}
+.independent-practice-mark {
+  display:grid;
+  width:48px;
+  height:48px;
+  place-content:center;
+  border:1px solid rgba(16,185,129,.32);
+  border-radius:9px;
+  background:rgba(16,185,129,.07);
+  color:#b8e8ce;
+  font:600 12px/1.1 var(--mono);
+  text-align:center;
+}
+.independent-practice-mark span { color:var(--amber); }
+.independent-practice-copy { min-width:0; }
+.independent-practice-copy>span {
+  color:#a2b5aa;
+  font:8px var(--mono);
+  letter-spacing:.12em;
+}
+.independent-practice-copy h3 {
+  margin:5px 0 4px;
+  color:#e5eee8;
+  font:600 18px var(--display);
+  letter-spacing:-.035em;
+}
+.independent-practice-copy h3 em { color:var(--emerald); font-style:normal; }
+.independent-practice-copy p {
+  max-width:780px;
+  margin:0;
+  color:#acbbb2;
+  font-size:12px;
+  line-height:1.7;
+}
+.independent-practice>.text-link {
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+#focus .section-heading-row { align-items:flex-end; }
+#focus .section-heading-row .eyebrow { margin:0 0 8px; }
+#focus .section-heading-row h2 { line-height:1.05; }
+#focus .focus-card-copy p { min-height:7.1em; }
+#focus .focus-card-core .focus-art .core-hub { font-size:14px; }
+#experience .section-heading-row .eyebrow { margin:0 0 8px; }
+#experience .timeline-content>p { max-width:960px; }
+#experience .timeline-details ul { padding-left:21px; }
+#experience .timeline-details li { margin:0 0 7px; }
+#experience .timeline-details li:last-child { margin-bottom:0; }
+
+@media(max-width:900px) {
+  .independent-practice { grid-template-columns:48px minmax(0,1fr); }
+  .independent-practice>.text-link { grid-column:2; justify-self:start; }
+  #focus .focus-card-copy p { min-height:0; }
+}
+@media(max-width:720px) {
+  .independent-practice { grid-template-columns:42px minmax(0,1fr); gap:12px; padding:15px; }
+  .independent-practice-mark { width:40px; height:40px; font-size:10px; }
+  .independent-practice-copy>span { font-size:7px; line-height:1.55; }
+  .independent-practice-copy h3 { font-size:16px; }
+  .independent-practice-copy p { font-size:12px; }
+  .independent-practice>.text-link { grid-column:1/-1; margin-left:54px; }
+  #focus .section-heading-row { display:block; }
+  #focus .section-heading-row>p { margin-top:13px; }
+  #experience .section-heading-row { display:block; }
+  #experience .section-heading-row>p { margin-top:13px; }
+  #experience .timeline-content>p { font-size:13px; }
+}
+@media(max-width:380px) {
+  .independent-practice { grid-template-columns:1fr; }
+  .independent-practice>.text-link { grid-column:1; margin-left:0; }
+}
