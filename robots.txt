@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://humo8dy.github.io/sitemap.xml
