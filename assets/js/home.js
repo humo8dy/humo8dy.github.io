@@ -14,9 +14,13 @@
    tab.addEventListener("click",()=>renderFocus(tab.dataset.focus));
    tab.addEventListener("keydown",event=>{if(!["ArrowRight","ArrowLeft"].includes(event.key))return;event.preventDefault();const next=(index+(event.key==="ArrowRight"?1:-1)+focusTabs.length)%focusTabs.length;focusTabs[next].focus();renderFocus(focusTabs[next].dataset.focus);});
  });
- const root=$("#home-featured-projects");if(!root)return;
+ const root=$("#home-featured-projects");
+ // Three real project cards are server-rendered in index.html, so they appear immediately
+ // and remain visible if optional data scripts or remote services are unavailable.
+ if(!root || root.children.length || root.dataset.staticFallback==="true") return;
  const featuredIds=["sccp-gt-inspector","cybertalents-ctf","root-me-ctf"];
  const selected=featuredIds.map(id=>data.projects.find(project=>project.id===id)).filter(Boolean);
+ if(!selected.length) return;
  root.innerHTML=selected.map(project=>{
    const tags=(project.tags||[]).slice(0,4).map(tag=>'<span>'+escapeHTML(tag)+'</span>').join("");
    const badge=project.badge?'<span class="project-badge">'+escapeHTML(project.badge)+'</span>':"";
