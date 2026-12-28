@@ -30,13 +30,18 @@
   const flagSafe = (text) => String(text).replace(/\b(?:flag|ctf|cybertalents|htb|thm|root[\s-]?me|sae)\s*\{[^}\r\n]{0,240}\}/gi,"flag{REDACTED}");
 
   async function loadManifest(){
+    const inline = document.getElementById("kb-inline-manifest");
+    if (inline) {
+      try { return JSON.parse(inline.textContent); }
+      catch (_) { /* Fall through to the canonical JSON file. */ }
+    }
     const response = await fetch(manifestUrl,{cache:"no-cache"});
     if(!response.ok) throw new Error("The CTF manifest could not be loaded.");
     return response.json();
   }
   const countBy = (entries,key) => entries.reduce((acc,item)=>{const value=item[key];acc[value]=(acc[value]||0)+1;return acc;},{});
   const entryMatches = (entry,query) => {
-    const haystack = [entry.title,entry.category,entry.platformLabel||entry.platform,entry.difficulty,(entry.tags||[]).join(" ")].join(" ").toLowerCase();
+    const haystack = [entry.title,entry.category,entry.platformLabel||entry.platform,entry.difficulty,entry.summary,(entry.tags||[]).join(" "),(entry.tools||[]).join(" ")].join(" ").toLowerCase();
     return haystack.includes(query.toLowerCase());
   };
   function renderExplorer(manifest){
