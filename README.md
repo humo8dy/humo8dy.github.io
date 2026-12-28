@@ -25,10 +25,10 @@ A zero-build static website designed for GitHub Pages. It uses HTML, CSS and van
 │   ├── js/
 │   │   ├── data.js
 │   │   ├── canvas.js
-│   │   ├── main.js (legacy controller)
+│   │   ├── main.js (legacy single-page controller)
 │   │   ├── site.js
 │   │   ├── home.js
-│   │   └── projects.js
+│   │   ├── projects.js
 │   │   ├── github-dashboard.js
 │   │   └── terminal.js
 │   └── data/
