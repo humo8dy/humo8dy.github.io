@@ -397,7 +397,8 @@ def render_sitemap(writeups: list[dict]) -> str:
 def sync_inline_manifest(manifest: dict, check: bool) -> None:
     current = EXPLORER_INDEX.read_text(encoding="utf-8")
     pattern = re.compile(
-        r'(<script id="kb-inline-manifest" type="application/json">)[\\s\\S]*?(</script>)'
+        r'(<script id="kb-inline-manifest" type="application/json">).*?(</script>)',
+        re.DOTALL,
     )
     payload = json.dumps(manifest, ensure_ascii=False, indent=2).replace("</", "<\\/")
     updated, count = pattern.subn(lambda match: match.group(1) + payload + match.group(2), current, count=1)
