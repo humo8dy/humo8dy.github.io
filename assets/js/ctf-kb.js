@@ -59,7 +59,7 @@
     filters.innerHTML='<button type="button" class="kb-filter is-active" data-category="">All <span>'+entries.length+'</span></button>'+categories.map(x=>'<button type="button" class="kb-filter" data-category="'+escapeHTML(x)+'">'+escapeHTML(x)+' <span>'+byCategory[x]+'</span></button>').join("");
     let query="",selectedCategory="",selectedPlatform="";
     const visible=()=>entries.filter(x=>(!selectedCategory||x.category===selectedCategory)&&(!selectedPlatform||(x.platformLabel||x.platform)===selectedPlatform)&&entryMatches(x,query));
-    const card=(entry,index)=>'<a class="kb-result" href="'+escapeHTML(entry.route)+'"><div class="kb-result-top"><span>'+escapeHTML(entry.platformLabel||entry.platform)+' / '+escapeHTML(entry.category)+'</span><span>'+String(index+1).padStart(2,"0")+'</span></div><h3>'+escapeHTML(entry.title)+'</h3><p class="kb-result-desc">'+escapeHTML(entry.summary||("A "+entry.category+" challenge write-up from the "+(entry.platformLabel||"CTF")+" collection."))+'</p><div class="kb-chips">'+(entry.difficulty?'<span class="kb-chip kb-chip-difficulty">'+escapeHTML(entry.difficulty)+'</span>':"")+(entry.points?'<span class="kb-chip">'+escapeHTML(entry.points)+' points</span>':"")+(entry.tags||[]).slice(0,3).map(x=>'<span class="kb-chip">'+escapeHTML(x)+'</span>').join("")+'</div><div class="kb-result-foot"><span>STANDALONE WRITE-UP</span><b>OPEN NOTES ↗</b></div></a>';
+    const card=(entry,index)=>'<a class="kb-result" href="'+escapeHTML(entry.route)+'"><div class="kb-result-top"><span>'+escapeHTML(entry.platformLabel||entry.platform)+' / '+escapeHTML(entry.category)+'</span><span>'+String(index+1).padStart(2,"0")+'</span></div><h3>'+escapeHTML(entry.title)+'</h3><p class="kb-result-desc">'+escapeHTML(entry.summary||("A "+entry.category+" challenge write-up from the "+(entry.platformLabel||"CTF")+" collection."))+'</p><div class="kb-chips">'+(entry.difficulty?'<span class="kb-chip kb-chip-difficulty">'+escapeHTML(entry.difficulty)+'</span>':"")+(entry.points?'<span class="kb-chip">'+escapeHTML(entry.points)+' points</span>':"")+(entry.tags||[]).filter(x=>![entry.platformLabel||entry.platform,entry.category,entry.difficulty].filter(Boolean).some(value=>String(value).toLowerCase()===String(x).toLowerCase())).slice(0,3).map(x=>'<span class="kb-chip">'+escapeHTML(x)+'</span>').join("")+'</div><div class="kb-result-foot"><span>STANDALONE WRITE-UP</span><b>OPEN NOTES ↗</b></div></a>';
     const draw=()=>{
       const list=visible();
       results.innerHTML=list.length?list.map((x,i)=>card(x,i)).join(""):'<div class="kb-empty">No write-ups match this search. Try another title or category.</div>';
@@ -216,7 +216,7 @@
     }
     return {html:html.join("\n"),headings,codeBlocks};
   }
-  function renderWriteup(manifest){
+  async function renderWriteup(manifest){
     const id=document.body.dataset.writeupId,entry=(manifest.writeups||[]).find(x=>x.id===id);
     if(!entry){$("#kb-writeup-title").textContent="Write-up not found";$("#kb-markdown").innerHTML='<div class="kb-error">This write-up is not in the current manifest. <a href="/ctfs/">Return to the CTF explorer.</a></div>';return;}
     document.title=entry.title+" — "+entry.platformLabel+" / "+entry.category+" | humo8dy";
