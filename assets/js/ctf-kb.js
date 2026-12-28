@@ -185,7 +185,7 @@
       if(isHeading(line)){
         const m=line.match(/^(#{1,6})\s+(.+)$/),level=m[1].length,text=m[2].replace(/\s+#+\s*$/,""),id=slugFor(text),displayLevel=Math.max(2,level);
         html.push('<h'+displayLevel+' id="'+id+'">'+renderInline(text,entry)+'</h'+displayLevel+'>');
-        if(level>=2)headings.push({id,text:text.replace(/[*_\x60]/g,""),level:Math.min(level,4)});
+        headings.push({id,text:text.replace(/[*_\x60]/g,""),level:Math.min(Math.max(level,2),4)});
         i++;continue;
       }
       if(/^\s*(?:---+|___+|\*\*\*+)\s*$/.test(line)){html.push("<hr>");i++;continue;}
@@ -240,7 +240,45 @@
       const rendered=renderMarkdown(source,entry);
       markdown.innerHTML=rendered.html;
       const toc=$("#kb-toc-list");
-      toc.innerHTML=rendered.headings.length?rendered.headings.map(h=>'<a href="#'+h.id+'" data-level="'+h.level+'">'+escapeHTML(h.text)+'</a>').join(""):'<span class="kb-muted">No section headings</span>';
+      toc.innerHTML=rendered.headings.length?rendered.headings.map(h=>'<a href="#'+h.id+'" data-target-id="'+h.id+'" data-level="'+h.level+'">'+escapeHTML(h.text)+'</a>').join(""):'<span class="kb-muted">No section headings</span>';
+      const tocLinks=$("a[data-target-id]",toc);
+      const headingNodes=rendered.headings.map(h=>document.getElementById(h.id)).filter(Boolean);
+      const setActiveHeading=(id)=>{
+        tocLinks.forEach(link=>{
+          const active=link.dataset.targetId===id;
+          link.classList.toggle("is-active",active);
+          if(active)link.setAttribute("aria-current","location");
+          else link.removeAttribute("aria-current");
+        });
+      };
+      toc.addEventListener("click",(event)=>{
+        const link=event.target.closest("a[data-target-id]");
+        if(!link||!toc.contains(link))return;
+        const target=document.getElementById(link.dataset.targetId);
+        if(!target)return;
+        event.preventDefault();
+        target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+        window.history.replaceState(null,"",window.location.pathname+window.location.search+"#"+encodeURIComponent(target.id));
+        setActiveHeading(target.id);
+      });
+      let scrollSpyFrame=0;
+      const updateActiveHeading=()=>{
+        scrollSpyFrame=0;
+        if(!headingNodes.length)return;
+        let current=headingNodes[0];
+        for(const heading of headingNodes){
+          if(heading.getBoundingClientRect().top<=132)current=heading;
+          else break;
+        }
+        setActiveHeading(current.id);
+      };
+      const scheduleScrollSpy=()=>{
+        if(scrollSpyFrame)return;
+        scrollSpyFrame=window.requestAnimationFrame(updateActiveHeading);
+      };
+      window.addEventListener("scroll",scheduleScrollSpy,{passive:true});
+      window.addEventListener("resize",scheduleScrollSpy);
+      updateActiveHeading();
       markdown.addEventListener("click",(event)=>{
         const button=event.target.closest("[data-copy-code]");
         if(button){const index=Number(button.dataset.copyCode);if(Number.isInteger(index)&&rendered.codeBlocks[index]!=null)copyText(rendered.codeBlocks[index]);}
