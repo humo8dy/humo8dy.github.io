@@ -67,3 +67,5 @@
 .kb-markdown details[open]>summary{margin-bottom:10px;}
 .kb-markdown .highlight{max-width:100%;overflow:auto;}
 .kb-markdown .redacted-flag{white-space:normal;overflow-wrap:anywhere;}
+
+.kb-chip-tool{border-color:rgba(56,189,248,.2);color:#bae6fd;background:rgba(56,189,248,.035)}
