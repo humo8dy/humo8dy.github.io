@@ -54,7 +54,7 @@
     if($("#kb-stat-writeups"))$("#kb-stat-writeups").textContent=String(entries.length);
     if($("#kb-stat-categories"))$("#kb-stat-categories").textContent=String(categories.length);
     if($("#kb-stat-platforms"))$("#kb-stat-platforms").textContent=String(platforms.length);
-    platformSelect.innerHTML='<option value="">All platforms</option>'+platforms.map(x=>'<option value="'+escapeHTML(x)+'">'+escapeHTML(x)+'</option>').join("");
+    platformSelect.innerHTML='<option value="">All platforms</option>'+platforms.map(x=>'<option value="'+escapeHTML(x)+'">'+escapeHTML(x)+'</option>').join("");+(entry.tools||[]).slice(0,2).map(x=>'<span class="kb-chip kb-chip-tool">'+escapeHTML(x)+'</span>').join("")
     categorySelect.innerHTML='<option value="">All categories</option>'+categories.map(x=>'<option value="'+escapeHTML(x)+'">'+escapeHTML(x)+'</option>').join("");
     filters.innerHTML='<button type="button" class="kb-filter is-active" data-category="">All <span>'+entries.length+'</span></button>'+categories.map(x=>'<button type="button" class="kb-filter" data-category="'+escapeHTML(x)+'">'+escapeHTML(x)+' <span>'+byCategory[x]+'</span></button>').join("");
     let query="",selectedCategory="",selectedPlatform="";
