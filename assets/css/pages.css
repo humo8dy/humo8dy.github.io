@@ -598,3 +598,7 @@
  .experience-achievement strong{font-size:16px}
  .home-projects-grid .project-actions .project-action-button{flex-basis:100%}
 }
+
+/* Responsive page-title styles when secondary page headings use semantic H1 */
+.contact-copy-refined h1{font-size:clamp(47px,6.4vw,76px);}
+@media(max-width:720px){.contact-copy-refined h1{font-size:clamp(43px,12vw,62px);}}
