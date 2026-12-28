@@ -456,6 +456,60 @@ def sync_inline_manifest(manifest: dict, check: bool) -> None:
     else:
         EXPLORER_INDEX.write_text(updated, encoding="utf-8")
 
+def sync_static_explorer_cards(manifest: dict, check: bool) -> None:
+    current = EXPLORER_INDEX.read_text(encoding="utf-8")
+    cards: list[str] = []
+    for index, entry in enumerate(manifest.get("writeups", []), start=1):
+        route = html.escape(str(entry["route"]), quote=True)
+        title = html.escape(str(entry["title"]))
+        platform = html.escape(str(entry.get("platformLabel") or entry.get("platform") or "CTF"))
+        category = html.escape(str(entry.get("category") or "Challenge"))
+        summary = html.escape(str(entry.get("summary") or f"A {entry.get('category', 'CTF')} challenge write-up from the {entry.get('platformLabel', 'CTF')} collection."))
+        chips: list[str] = []
+        if entry.get("difficulty"):
+            chips.append('<span class="kb-chip kb-chip-difficulty">' + html.escape(str(entry["difficulty"])) + "</span>")
+        if entry.get("points"):
+            chips.append('<span class="kb-chip">' + html.escape(str(entry["points"])) + " points</span>")
+        seen = {
+            str(entry.get("platformLabel") or entry.get("platform") or "").casefold(),
+            str(entry.get("category") or "").casefold(),
+            str(entry.get("difficulty") or "").casefold(),
+        }
+        for tag in entry.get("tags", []):
+            if str(tag).casefold() not in seen and len([x for x in chips if 'class="kb-chip"' in x]) < 5:
+                chips.append('<span class="kb-chip">' + html.escape(str(tag)) + "</span>")
+        for tool in (entry.get("tools") or [])[:2]:
+            chips.append('<span class="kb-chip kb-chip-tool">' + html.escape(str(tool)) + "</span>")
+        cards.append(
+            '<a class="kb-result" href="' + route + '">'
+            '<div class="kb-result-top"><span>' + platform + " / " + category + "</span>"
+            '<span>' + str(index).zfill(2) + "</span></div>"
+            "<h3>" + title + "</h3>"
+            '<p class="kb-result-desc">' + summary + "</p>"
+            '<div class="kb-chips">' + "".join(chips) + "</div>"
+            '<div class="kb-result-foot"><span>STANDALONE WRITE-UP</span><b>OPEN NOTES ↗</b></div>'
+            "</a>"
+        )
+
+    marker = '<div class="kb-results" id="kb-results"'
+    start = current.find(marker)
+    if start < 0:
+        raise SystemExit("Could not locate the static CTF results container.")
+    content_start = current.find(">", start)
+    if content_start < 0:
+        raise SystemExit("The static CTF results container is malformed.")
+    content_start += 1
+    content_end = current.find("</div>\n      </div>\n    </section>", content_start)
+    if content_end < 0:
+        raise SystemExit("Could not locate the end of the static CTF results container.")
+    updated = current[:content_start] + "\n" + "\n".join(cards) + "\n        " + current[content_end:]
+    if check:
+        if updated != current:
+            raise SystemExit("The static CTF explorer cards are stale.")
+    else:
+        EXPLORER_INDEX.write_text(updated, encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check generated write-up routes and sitemap without writing files.")
@@ -499,6 +553,7 @@ def main() -> int:
         generated += 1
 
     sync_inline_manifest(manifest, args.check)
+    sync_static_explorer_cards(manifest, args.check)
 
     sitemap = ROOT / "sitemap.xml"
     sitemap_content = render_sitemap(writeups)
