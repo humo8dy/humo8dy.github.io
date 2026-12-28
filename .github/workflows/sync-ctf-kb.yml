@@ -6,9 +6,14 @@ on:
     branches: [main]
     paths:
       - "assets/data/ctf-manifest.json"
+      - "ctfs/content/**"
+      - "ctfs/index.html"
+      - "requirements-ctf.txt"
       - "scripts/sync_ctf_sources.py"
       - "scripts/build_ctf_kb.py"
+      - "scripts/test_ctf_kb.py"
       - "scripts/templates/ctf-writeup-page.html"
+      - ".github/workflows/sync-ctf-kb.yml"
 
 permissions:
   contents: write
@@ -20,6 +25,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out portfolio
         uses: actions/checkout@v4
@@ -31,20 +37,31 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Install Markdown rendering dependencies
+        run: python -m pip install -r requirements-ctf.txt
+
       - name: Mirror platform Markdown and relative images
         run: python scripts/sync_ctf_sources.py
 
-      - name: Regenerate standalone Pages routes
+      - name: Generate static write-up pages, explorer data and sitemap
         run: python scripts/build_ctf_kb.py
+
+      - name: Run CTF knowledge-base regression checks
+        run: python scripts/test_ctf_kb.py
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check assets/js/ctf-kb.js
+          node --check assets/js/ctf-writeup.js
 
       - name: Commit refreshed knowledge base
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/data/ctf-manifest.json ctfs
+          git add assets/data/ctf-manifest.json ctfs sitemap.xml
           if git diff --cached --quiet; then
-            echo "No CTF content changes to commit."
+            echo "No CTF content changes."
             exit 0
           fi
-          git commit -m "Sync CTF write-ups and knowledge base routes"
+          git commit -m "Build static CTF write-up pages"
           git push origin main
