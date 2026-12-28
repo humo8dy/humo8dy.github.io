@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf">
-  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf2">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf2">
+  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf2" defer></script>
   
 </head>
 <body class="kb-body" data-writeup-id="cybertalents-invisible">
@@ -73,100 +73,86 @@ Note: better to use Volatility 3.</p>
 <hr>
 <h2 id="1-initial-triage-extraction">1. Initial Triage &amp; Extraction</h2>
 <p>After downloading the challenge archive <code>Invisible.7z</code>, extracting it yields a raw memory dump named <code>memdump.mem</code> (~2.5 GB).</p>
-<div class="language-bash highlight">
-<span></span><code>wget<span class="w"> </span>https://dr-hubchallenges.s3.us-west-2.amazonaws.com/forensics/Invisible.7z
+<div class="language-bash highlight"><pre><span></span><code>wget<span class="w"> </span>https://dr-hubchallenges.s3.us-west-2.amazonaws.com/forensics/Invisible.7z
 7z<span class="w"> </span>x<span class="w"> </span>Invisible.7z
 ls<span class="w"> </span>-al
-</code></div>
+</code></pre></div>
 <hr>
 <h2 id="2-process-enumeration">2. Process Enumeration</h2>
 <p>We begin our memory analysis using Volatility 3 to enumerate active processes at the time the memory image was captured (<code>windows.pslist</code> and <code>windows.psscan</code>).</p>
-<div class="language-bash highlight">
-<span></span><code>python3<span class="w"> </span>vol.py<span class="w"> </span>-f<span class="w"> </span>../memdump.mem<span class="w"> </span>windows.pslist
-</code></div>
-<p>Looking at the bottom of the process list, several user-level processes stand out:
-- <code>cmd.exe</code> (PID: 728)
-- <code>SumatraPDF.exe</code> (PID: 2544)
-- <code>powershell.exe</code> (PID: 780)
-- <code>FTK Imager.exe</code> (PID: 3932) — used to acquire the memory dump.</p>
+<div class="language-bash highlight"><pre><span></span><code>python3<span class="w"> </span>vol.py<span class="w"> </span>-f<span class="w"> </span>../memdump.mem<span class="w"> </span>windows.pslist
+</code></pre></div>
+<p>Looking at the bottom of the process list, several user-level processes stand out:</p>
+<ul>
+<li><code>cmd.exe</code> (PID: 728)</li>
+<li><code>SumatraPDF.exe</code> (PID: 2544)</li>
+<li><code>powershell.exe</code> (PID: 780)</li>
+<li><code>FTK Imager.exe</code> (PID: 3932) — used to acquire the memory dump.</li>
+</ul>
 <p>Checking the command-line arguments via <code>windows.cmdline</code> confirms the execution paths under the user <code>chrollo</code>:</p>
-<div class="language-bash highlight">
-<span></span><code>python3<span class="w"> </span>vol.py<span class="w"> </span>-f<span class="w"> </span>../memdump.mem<span class="w"> </span>windows.cmdline
-</code></div>
-<div class="language-text highlight">
-<span></span><code>2664  OneDrive.exe    "C:\Users\chrollo\AppData\Local\Microsoft\OneDrive\OneDrive.exe" /background
+<div class="language-bash highlight"><pre><span></span><code>python3<span class="w"> </span>vol.py<span class="w"> </span>-f<span class="w"> </span>../memdump.mem<span class="w"> </span>windows.cmdline
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code>2664  OneDrive.exe    "C:\Users\chrollo\AppData\Local\Microsoft\OneDrive\OneDrive.exe" /background
 728   cmd.exe         "C:\Windows\system32\cmd.exe"
 2544  SumatraPDF.exe  "C:\Users\chrollo\AppData\Local\SumatraPDF\SumatraPDF.exe"
 780   powershell.exe  "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
-</code></div>
+</code></pre></div>
 <hr>
 <h2 id="3-investigating-string-file-artifacts">3. Investigating String &amp; File Artifacts</h2>
 <p>Running a direct <code>strings</code> search across the memory image for <code>flag{</code> or <code>cyber{</code> returns no direct matches, indicating the flag is not stored in plaintext in memory.</p>
 <p>Next, we enumerate cached file objects associated with the user <code>chrollo</code> using <code>windows.filescan</code>:</p>
-<div class="language-bash highlight">
-<span></span><code>python3<span class="w"> </span>vol.py<span class="w"> </span>-f<span class="w"> </span>../memdump.mem<span class="w"> </span>windows.filescan<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"chrollo"</span>
-</code></div>
+<div class="language-bash highlight"><pre><span></span><code>python3<span class="w"> </span>vol.py<span class="w"> </span>-f<span class="w"> </span>../memdump.mem<span class="w"> </span>windows.filescan<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"chrollo"</span>
+</code></pre></div>
 <p>Key files located on the user's Desktop include:
-</p><div class="language-text highlight">
-<span></span><code>0xe0005e750b50  \Users\chrollo\Desktop\SumatraPDF.lnk
+</p><div class="language-text highlight"><pre><span></span><code>0xe0005e750b50  \Users\chrollo\Desktop\SumatraPDF.lnk
 0xe00061a5dce0  \Users\chrollo\Desktop\Phisher.afd
 0xe0006242fe80  \Users\chrollo\Desktop\Rootkits and Bootkits Reversing Modern Malware and Next Generation Threats ( PDFDrive ).pdf
 0xe00062483840  \Users\chrollo\Desktop\SumatraPDF-3.4.6-64-install.exe
 0xe000627c11a0  \Users\chrollo\Desktop\298127.pdf
-</code></div><p></p>
+</code></pre></div><p></p>
 <p>Additionally, we see cached thumbnails created by <code>SumatraPDF</code>:
-</p><div class="language-text highlight">
-<span></span><code>0xe00062286090  \Users\chrollo\AppData\Local\SumatraPDF\sumatrapdfcache\40143672b9ac3024ed7ec6579d988fd0.png
+</p><div class="language-text highlight"><pre><span></span><code>0xe00062286090  \Users\chrollo\AppData\Local\SumatraPDF\sumatrapdfcache\40143672b9ac3024ed7ec6579d988fd0.png
 0xe00062497a30  \Users\chrollo\AppData\Local\SumatraPDF\sumatrapdfcache\0d1ef24fca123575b411f3eb0d3253ee.png
-</code></div><p></p>
+</code></pre></div><p></p>
 <p>Since <code>SumatraPDF.exe</code> (PID 2544) was actively running when the dump was taken, and the challenge prompt asks <em>"Can you see what I can see?"</em>, our primary focus shifts to the PDF document being viewed in <code>SumatraPDF.exe</code>.</p>
 <hr>
 <h2 id="4-process-memory-dump-file-carving">4. Process Memory Dump &amp; File Carving</h2>
 <p>We dump the memory space of <code>SumatraPDF.exe</code> (PID 2544) using <code>windows.memmap</code>:</p>
-<div class="language-bash highlight">
-<span></span><code>python3<span class="w"> </span>vol.py<span class="w"> </span>-f<span class="w"> </span>../memdump.mem<span class="w"> </span>-o<span class="w"> </span>.<span class="w"> </span>windows.memmap<span class="w"> </span>--pid<span class="w"> </span><span class="m">2544</span><span class="w"> </span>--dump
-</code></div>
+<div class="language-bash highlight"><pre><span></span><code>python3<span class="w"> </span>vol.py<span class="w"> </span>-f<span class="w"> </span>../memdump.mem<span class="w"> </span>-o<span class="w"> </span>.<span class="w"> </span>windows.memmap<span class="w"> </span>--pid<span class="w"> </span><span class="m">2544</span><span class="w"> </span>--dump
+</code></pre></div>
 <p>This outputs <code>pid.2544.dmp</code>. Next, we run <code>foremost</code> on the process dump to carve out any embedded files:</p>
-<div class="language-bash highlight">
-<span></span><code>foremost<span class="w"> </span>-i<span class="w"> </span>pid.2544.dmp<span class="w"> </span>-o<span class="w"> </span>extracted_sumatra
-</code></div>
+<div class="language-bash highlight"><pre><span></span><code>foremost<span class="w"> </span>-i<span class="w"> </span>pid.2544.dmp<span class="w"> </span>-o<span class="w"> </span>extracted_sumatra
+</code></pre></div>
 <p>Checking the carved <code>pdf</code> directory reveals a single 52 KB PDF document (<code>00002991.pdf</code>), which corresponds to <code>298127.pdf</code>:</p>
-<div class="language-bash highlight">
-<span></span><code><span class="nb">cd</span><span class="w"> </span>extracted_sumatra/pdf
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>extracted_sumatra/pdf
 ls<span class="w"> </span>-lh
-</code></div>
-<div class="language-text highlight">
-<span></span><code>total 52K
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code>total 52K
 -rw-rw-r-- 1 root root 52K Nov 17 05:41 00002991.pdf
-</code></div>
+</code></pre></div>
 <hr>
 <h2 id="5-pdf-stream-analysis-flag-extraction">5. PDF Stream Analysis &amp; Flag Extraction</h2>
 <p>Opening <code>00002991.pdf</code> in a standard PDF viewer displays a single page with a black box reading <em>"YOU HAVE BEEN HACKED !"</em>. However, inspecting the internal image objects inside the PDF using <code>pdfimages</code> shows that there are actually <strong>two</strong> images embedded on Page 1:</p>
-<div class="language-bash highlight">
-<span></span><code>pdfimages<span class="w"> </span>-list<span class="w"> </span><span class="m">00002991</span>.pdf
-</code></div>
-<div class="language-text highlight">
-<span></span><code>page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio
+<div class="language-bash highlight"><pre><span></span><code>pdfimages<span class="w"> </span>-list<span class="w"> </span><span class="m">00002991</span>.pdf
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code>page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio
 --------------------------------------------------------------------------------------------
    1     0 image     750   171  rgb     3   8  image  no         4  0   120   120 12.2K 3.3%
    1     1 image    1280   720  rgb     3   8  jpeg   no         5  0   204   204 38.1K 1.4%
-</code></div>
+</code></pre></div>
 <p>We extract all embedded images from the PDF file:</p>
-<div class="language-bash highlight">
-<span></span><code>pdfimages<span class="w"> </span>-all<span class="w"> </span><span class="m">00002991</span>.pdf<span class="w"> </span>extracted_images
+<div class="language-bash highlight"><pre><span></span><code>pdfimages<span class="w"> </span>-all<span class="w"> </span><span class="m">00002991</span>.pdf<span class="w"> </span>extracted_images
 ls<span class="w"> </span>-la
-</code></div>
-<div class="language-text highlight">
-<span></span><code>-rw-rw-r-- 1 root root 52815 Nov 17 05:41 00002991.pdf
+</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code>-rw-rw-r-- 1 root root 52815 Nov 17 05:41 00002991.pdf
 -rw-rw-r-- 1 root root 15275 Nov 17 05:42 extracted_images-000.png
 -rw-rw-r-- 1 root root 38986 Nov 17 05:42 extracted_images-001.jpg
-</code></div>
+</code></pre></div>
 <p>While <code>extracted_images-001.jpg</code> is the foreground cover image (<code>1280x720</code>), opening <code>extracted_images-000.png</code> (<code>750x171</code>) reveals the hidden image containing the flag.</p>
 <hr>
 <h2 id="flag">Flag</h2>
-<div class="language-text highlight">
-<span></span><code>flag{REDACTED}
-</code></div></div>
+<div class="language-text highlight"><pre><span></span><code>flag{REDACTED}
+</code></pre></div></div>
         <div class="kb-article-end"><a href="/ctfs/">← BACK TO CTF EXPLORER</a><a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a></div>
       </article>
     </section>

@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf">
-  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf2">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf2">
+  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf2" defer></script>
   
   <script>
     window.MathJax = {
@@ -85,17 +85,27 @@
 \]</div>
 <p>Because a 256-bit <code>mask</code> value was leaked from one peer, we can completely bypass cracking the Wi-Fi passphrase:</p>
 <ol>
-<li>Recover the secret <code>rand</code> value:
-   $<span class="arithmatex">\(\text{rand} = (\text{scalar}_{\text{own}} - \text{mask}) \bmod q\)</span>$</li>
-<li>Recover the Password Element (<span class="arithmatex">\(PWE\)</span>):
-   $<span class="arithmatex">\(PWE = (-\text{mask}^{-1} \bmod q) \cdot \text{element}_{\text{own}}\)</span>$</li>
-<li>Compute the Shared Secret (<span class="arithmatex">\(SS\)</span>):
-   $<span class="arithmatex">\(SS = \text{rand} \cdot (\text{scalar}_{\text{peer}} \cdot PWE + \text{element}_{\text{peer}})\)</span>$</li>
-<li>Derive <code>keyseed</code>, <code>KCK</code>, and <code>PMK</code> using the x-coordinate of <span class="arithmatex">\(SS\)</span> (<span class="arithmatex">\(K = SS_x\)</span>):
+<li>
+<p>Recover the secret <code>rand</code> value:
+   $<span class="arithmatex">\(\text{rand} = (\text{scalar}_{\text{own}} - \text{mask}) \bmod q\)</span>$</p>
+</li>
+<li>
+<p>Recover the Password Element (<span class="arithmatex">\(PWE\)</span>):
+   $<span class="arithmatex">\(PWE = (-\text{mask}^{-1} \bmod q) \cdot \text{element}_{\text{own}}\)</span>$</p>
+</li>
+<li>
+<p>Compute the Shared Secret (<span class="arithmatex">\(SS\)</span>):
+   $<span class="arithmatex">\(SS = \text{rand} \cdot (\text{scalar}_{\text{peer}} \cdot PWE + \text{element}_{\text{peer}})\)</span>$</p>
+</li>
+<li>
+<p>Derive <code>keyseed</code>, <code>KCK</code>, and <code>PMK</code> using the x-coordinate of <span class="arithmatex">\(SS\)</span> (<span class="arithmatex">\(K = SS_x\)</span>):
    $<span class="arithmatex">\(\text{keyseed} = \text{HMAC-SHA256}(\text{salt}, K)\)</span>$
    $<span class="arithmatex">\(KCK \parallel PMK = \text{KDF-SHA256}\big(\text{keyseed},\ \text{"SAE KCK and PMK"},\ (\text{scalar}_{\text{own}} + \text{scalar}_{\text{peer}}) \bmod q,\ 512\big)\)</span>$
-   <em>(Since the capture uses Hunting-and-Pecking with <code>Status code: 0x0000</code>, <code>salt</code> is 32 zero bytes.)</em></li>
-<li>Verify <code>KCK</code> against both peers' <strong>SAE Confirm</strong> frames (<code>HMAC-SHA256(KCK, send_confirm || s_a || e_a || s_b || e_b)</code>).</li>
+   <em>(Since the capture uses Hunting-and-Pecking with <code>Status code: 0x0000</code>, <code>salt</code> is 32 zero bytes.)</em></p>
+</li>
+<li>
+<p>Verify <code>KCK</code> against both peers' <strong>SAE Confirm</strong> frames (<code>HMAC-SHA256(KCK, send_confirm || s_a || e_a || s_b || e_b)</code>).</p>
+</li>
 <li>Derive <code>PTK</code> (<code>KCK</code>, <code>KEK</code>, <code>TK</code>) from the <code>PMK</code> and the <strong>EAPOL 4-way handshake</strong> (<code>ANonce</code>, <code>SNonce</code>, <code>MAC_AP</code>, <code>MAC_STA</code>).</li>
 <li>Decrypt the PCAP with <code>tshark</code> using the recovered <code>PMK</code>.</li>
 </ol>

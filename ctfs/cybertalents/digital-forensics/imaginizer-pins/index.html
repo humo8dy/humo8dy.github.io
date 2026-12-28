@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf">
-  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf2">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf2">
+  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf2" defer></script>
   
 </head>
 <body class="kb-body" data-writeup-id="cybertalents-imaginizer-pins">
@@ -72,29 +72,24 @@
 </ul>
 <h2 id="1-identify-the-executable">1. Identify the executable</h2>
 <p>I started by checking the file type and calculating its SHA-256 hash:</p>
-<div class="language-bash highlight">
-<span></span><code>file<span class="w"> </span>Imaginizer.exe
+<div class="language-bash highlight"><pre><span></span><code>file<span class="w"> </span>Imaginizer.exe
 sha256sum<span class="w"> </span>Imaginizer.exe
-</code></div>
+</code></pre></div>
 <p>The file is a 32-bit Windows PE executable containing a Mono/.NET assembly. Its SHA-256 hash is:</p>
-<div class="language-text highlight">
-<span></span><code>32e2552bb94dd11ba440308bc46fce8d1ad5bde33e4c417d648d7165f48395fd
-</code></div>
+<div class="language-text highlight"><pre><span></span><code>32e2552bb94dd11ba440308bc46fce8d1ad5bde33e4c417d648d7165f48395fd
+</code></pre></div>
 <p>I then inspected the PE sections:</p>
-<div class="language-bash highlight">
-<span></span><code>objdump<span class="w"> </span>-h<span class="w"> </span>Imaginizer.exe
-</code></div>
+<div class="language-bash highlight"><pre><span></span><code>objdump<span class="w"> </span>-h<span class="w"> </span>Imaginizer.exe
+</code></pre></div>
 <p>The first section has an unusual, non-standard name, while the remaining sections include <code>.text</code>, <code>.rsrc</code>, and <code>.reloc</code>. This is a useful early clue that the executable has been packed or protected.</p>
 <p>I also checked the PE headers:</p>
-<div class="language-bash highlight">
-<span></span><code>objdump<span class="w"> </span>-p<span class="w"> </span>Imaginizer.exe
-</code></div>
+<div class="language-bash highlight"><pre><span></span><code>objdump<span class="w"> </span>-p<span class="w"> </span>Imaginizer.exe
+</code></pre></div>
 <p>The headers contain a CLR Runtime Header, confirming that the file is a managed .NET executable rather than a normal native Windows program.</p>
 <h2 id="2-recognize-the-obfuscation">2. Recognize the obfuscation</h2>
 <p>A quick strings pass does not reveal the important application strings:</p>
-<div class="language-bash highlight">
-<span></span><code>strings<span class="w"> </span>-a<span class="w"> </span>Imaginizer.exe
-</code></div>
+<div class="language-bash highlight"><pre><span></span><code>strings<span class="w"> </span>-a<span class="w"> </span>Imaginizer.exe
+</code></pre></div>
 <p>The result contains mostly unreadable data. Looking more closely at the managed metadata reveals several signs of obfuscation:</p>
 <ul>
 <li>The assembly contains a <code>ConfusedByAttribute</code> marker, which is consistent with ConfuserEx-protected .NET assemblies.</li>
@@ -108,13 +103,11 @@ sha256sum<span class="w"> </span>Imaginizer.exe
 <p>The key point in this stage is that the decoder receives a compact binary buffer. That buffer is the input for the helper script in this repository.</p>
 <h3 id="dump-the-lzma-input-buffer">Dump the LZMA input buffer</h3>
 <p>Using the debugger, locate the LZMA decoding call inside the recovered string-loader path. Dump the complete input buffer passed to the decoder and save it as:</p>
-<div class="language-text highlight">
-<span></span><code>lzma_input.bin
-</code></div>
+<div class="language-text highlight"><pre><span></span><code>lzma_input.bin
+</code></pre></div>
 <p>For this challenge, the buffer is <strong>320 bytes</strong> long. Its first 13 bytes form an LZMA-Alone-style header:</p>
-<div class="language-text highlight">
-<span></span><code>5D 00 00 80 00 54 01 00 00 00 00 00 00
-</code></div>
+<div class="language-text highlight"><pre><span></span><code>5D 00 00 80 00 54 01 00 00 00 00 00 00
+</code></pre></div>
 <p>The header gives the decoder properties, dictionary size, and uncompressed size. The declared output size is <code>0x154</code> bytes, or <strong>340 bytes</strong>.</p>
 <p>The compressed stream is zero-padded and does not contain a normal end-of-stream marker. That is why the helper uses the raw LZMA1 decoder with the output size from the header instead of relying on a regular one-line <code>lzma.decompress()</code> call.</p>
 <h2 id="4-decompress-and-parse-the-string-table">4. Decompress and parse the string table</h2>
@@ -124,14 +117,12 @@ sha256sum<span class="w"> </span>Imaginizer.exe
 <li>Parses the decompressed data as a sequence of UTF-8 strings. Each entry has a four-byte little-endian length field, followed by the string bytes. Entries are aligned to four-byte boundaries.</li>
 </ol>
 <p>Run it with:</p>
-<div class="language-bash highlight">
-<span></span><code>python<span class="w"> </span>extract_key.py<span class="w"> </span>lzma_input.bin
-</code></div>
+<div class="language-bash highlight"><pre><span></span><code>python<span class="w"> </span>extract_key.py<span class="w"> </span>lzma_input.bin
+</code></pre></div>
 <p>The script searches the parsed entries for a unique value containing exactly 32 lowercase hexadecimal characters. It prints the recovered value to the terminal. The value is intentionally omitted from this document.</p>
 <p>If the decompressed 340-byte table has already been saved, the script can parse it directly:</p>
-<div class="language-bash highlight">
-<span></span><code>python<span class="w"> </span>extract_key.py<span class="w"> </span>decoded_strings.bin<span class="w"> </span>--raw-table
-</code></div>
+<div class="language-bash highlight"><pre><span></span><code>python<span class="w"> </span>extract_key.py<span class="w"> </span>decoded_strings.bin<span class="w"> </span>--raw-table
+</code></pre></div>
 <p>No third-party Python packages are required.</p>
 <h2 id="5-connect-the-result-to-the-image-functionality">5. Connect the result to the image functionality</h2>
 <p>The managed metadata also reveals the image-processing APIs used by the application, including:</p>

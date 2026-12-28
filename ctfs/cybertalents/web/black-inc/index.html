@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf">
-  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf2">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf2">
+  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf2" defer></script>
   
 </head>
 <body class="kb-body" data-writeup-id="cybertalents-black-inc">
@@ -67,9 +67,8 @@
 <h2 id="1-initial-reconnaissance">1. Initial Reconnaissance</h2>
 <p>I opened the challenge website and reviewed the main page, its visible functionality, and the available navigation links.</p>
 <p>The site displayed a message indicating that uploading was disabled:</p>
-<div class="language-text highlight">
-<span></span><code>Sorry, File uploading has been disabled by the administrator!
-</code></div>
+<div class="language-text highlight"><pre><span></span><code>Sorry, File uploading has been disabled by the administrator!
+</code></pre></div>
 <p>This message suggested that the upload feature was restricted. However, a message displayed by the front end does not necessarily prove that the server rejects upload requests.</p>
 <h2 id="2-inspect-the-page-and-source">2. Inspect the Page and Source</h2>
 <p>I checked the page source and browser developer tools for:</p>
@@ -91,9 +90,8 @@
 <p>The test file was not intended to execute server-side code.</p>
 <h2 id="6-send-a-direct-upload-request">6. Send a Direct Upload Request</h2>
 <p>I used <code>curl</code> to submit the file directly to the site's root endpoint. In the authorized challenge environment, the request was:</p>
-<div class="language-bash highlight">
-<span></span><code>curl<span class="w"> </span>-F<span class="w"> </span><span class="s2">"file=@upload.html"</span><span class="w"> </span><span class="s2">"http://&lt;CHALLENGE_HOST&gt;/"</span>
-</code></div>
+<div class="language-bash highlight"><pre><span></span><code>curl<span class="w"> </span>-F<span class="w"> </span><span class="s2">"file=@upload.html"</span><span class="w"> </span><span class="s2">"http://&lt;CHALLENGE_HOST&gt;/"</span>
+</code></pre></div>
 <p>Replace <code>&lt;CHALLENGE_HOST&gt;</code> with the hostname assigned to the active CyberTalents challenge instance.</p>
 <h3 id="command-breakdown">Command breakdown</h3>
 <ul>

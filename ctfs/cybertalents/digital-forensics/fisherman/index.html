@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf">
-  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf2">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf2">
+  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf2" defer></script>
   
 </head>
 <body class="kb-body" data-writeup-id="cybertalents-fisherman">
@@ -69,28 +69,24 @@
 <h2 id="step-by-step-solution">Step-by-Step Solution</h2>
 <h3 id="step-1-extracting-and-preparing-the-memory-dump">Step 1: Extracting and Preparing the Memory Dump</h3>
 <p>First, we downloaded the challenge archive file (<code>mem.tar.7z</code>) and extracted its contents using the archive utilities and <code>tar</code> command to retrieve the raw memory dump file (<code>mem</code>).</p>
-<div class="language-bash highlight">
-<span></span><code>7z<span class="w"> </span>x<span class="w"> </span>mem.tar.7z
+<div class="language-bash highlight"><pre><span></span><code>7z<span class="w"> </span>x<span class="w"> </span>mem.tar.7z
 tar<span class="w"> </span>-xvf<span class="w"> </span>mem.tar
-</code></div>
+</code></pre></div>
 <p><em>Result:</em> We successfully obtained the raw memory dump file named <code>mem</code> ready for string and forensic analysis.</p>
 <hr>
 <h3 id="step-2-searching-for-strings-and-artifacts">Step 2: Searching for Strings and Artifacts</h3>
 <p>Since the challenge description hinted at a phishing scenario involving Facebook and a fake bank lottery scheme, we used the <code>strings</code> command combined with <code>grep</code> to look for relevant keywords and URLs within the memory image:</p>
-<div class="language-bash highlight">
-<span></span><code>strings<span class="w"> </span>mem<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"facebook"</span>
-</code></div>
+<div class="language-bash highlight"><pre><span></span><code>strings<span class="w"> </span>mem<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"facebook"</span>
+</code></pre></div>
 <p><em>Result:</em> The search revealed multiple references to a local phishing URL and SMS templates related to a fake bank lottery campaign:
-</p><div class="language-text highlight">
-<span></span><code>http://192.168.1.2/bank%20lottery/?facebook/this_is_mr_jack_fb_account
+</p><div class="language-text highlight"><pre><span></span><code>http://192.168.1.2/bank%20lottery/?facebook/this_is_mr_jack_fb_account
 by default the sms is base64 encoded, but the flag is (base64 encoded * 2) and xored with number
-</code></div><p></p>
+</code></pre></div><p></p>
 <hr>
 <h3 id="step-3-extracting-the-encoded-flag-payload">Step 3: Extracting the Encoded Flag Payload</h3>
 <p>Further deep inspection of the memory strings (<code>strings mem | grep -i "base64"</code>) uncovered a specific Base64-encoded string associated with the SMS content and verification steps:</p>
-<div class="language-text highlight">
-<span></span><code>XlR4X0MNTFlWfGdISghNXGdBV21nDEpdZ0tMandWX2dBV01nTwtKfWdZWgldZ0wIZ1xdbF1bTGdMUAkcZ0hQUQ1QUVYBRQ==
-</code></div>
+<div class="language-text highlight"><pre><span></span><code>XlR4X0MNTFlWfGdISghNXGdBV21nDEpdZ0tMandWX2dBV01nTwtKfWdZWgldZ0wIZ1xdbF1bTGdMUAkcZ0hQUQ1QUVYBRQ==
+</code></pre></div>
 <p>According to the challenge hint discovered in the memory dump:</p>
 <blockquote>
 <p><em>"by default the sms is base64 encoded, but the flag is (base64 encoded * 2) and xored with number"</em></p>
@@ -98,8 +94,7 @@ by default the sms is base64 encoded, but the flag is (base64 encoded * 2) and x
 <hr>
 <h3 id="step-4-decoding-and-decrypting-with-python">Step 4: Decoding and Decrypting with Python</h3>
 <p>To decode the payload, we wrote a Python script to perform the Base64 decoding step followed by a byte-level XOR brute-force across standard numeric keys found in the device logs:</p>
-<div class="language-python highlight">
-<span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<div class="language-python highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
 
 <span class="n">encoded_str</span> <span class="o">=</span> <span class="s2">"XlR4X0MNTFlWfGdISghNXGdBV21nDEpdZ0tMandWX2dBV01nTwtKfWdZWgldZ0wIZ1xdbF1bTGdMUAkcZ0hQUQ1QUVYBRQ=="</span>
 <span class="n">decoded</span> <span class="o">=</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">encoded_str</span><span class="p">)</span>
@@ -109,7 +104,7 @@ by default the sms is base64 encoded, but the flag is (base64 encoded * 2) and x
     <span class="n">xored</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">([</span><span class="n">b</span> <span class="o">^</span> <span class="n">key</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">decoded</span><span class="p">])</span>
     <span class="k">if</span> <span class="sa">b</span><span class="s2">"5tanD"</span> <span class="ow">in</span> <span class="n">xored</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">"flag"</span> <span class="ow">in</span> <span class="n">xored</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">"{"</span> <span class="ow">in</span> <span class="n">xored</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Key </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">xored</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</code></div>
+</code></pre></div>
 <p><em>Result:</em> Running the script with <strong>Key 56</strong> successfully decrypted the payload into the plaintext flag:</p>
 <p>`[REDACTED]``text
 flag{REDACTED}

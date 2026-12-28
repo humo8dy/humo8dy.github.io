@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf">
-  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf2">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf2">
+  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf2" defer></script>
   
 </head>
 <body class="kb-body" data-writeup-id="cybertalents-game-zone">
@@ -71,9 +71,8 @@
 <p>When I opened the challenge website, I found a simple profile page displaying a user account. The page appeared to maintain the profile through a client-side cookie.</p>
 <p>I inspected the HTTP request for <code>profile.php</code> using an intercepting proxy and found a cookie named <code>profile_info</code>. Its value was Base64-encoded.</p>
 <p>I decoded the value:</p>
-<div class="language-bash highlight">
-<span></span><code><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s1">'BASE64_COOKIE_VALUE'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
-</code></div>
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s1">'BASE64_COOKIE_VALUE'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
+</code></pre></div>
 <p>The decoded data had the structure of a PHP serialized object. It contained a <code>User</code> object with three properties:</p>
 <ul>
 <li><code>username</code></li>
@@ -93,9 +92,8 @@
 <p>I then examined the <code>active</code> property. The original value looked like a timestamp.</p>
 <p>A timestamp is normally processed as data. However, if an application inserts that value into a shell command without safe argument handling, shell metacharacters can change the meaning of the command.</p>
 <p>For this challenge, the relevant test value used a command separator and <code>${IFS}</code> as a substitute for a space:</p>
-<div class="language-text highlight">
-<span></span><code>;cat${IFS}/etc/passwd
-</code></div>
+<div class="language-text highlight"><pre><span></span><code>;cat${IFS}/etc/passwd
+</code></pre></div>
 <p><code>${IFS}</code> is expanded by a Unix shell to its field-separator whitespace. This can be useful in a controlled test when ordinary spaces are not accepted by the input path.</p>
 <p>The serialized string length must match the exact byte length of the value. A wrong length can make the entire serialized object invalid.</p>
 <h2 id="5-sending-the-request">5. Sending the Request</h2>
@@ -108,17 +106,15 @@
 <li>Searches the HTTP response for a flag-shaped string.</li>
 </ol>
 <p>Run it only against the authorized challenge instance:</p>
-<div class="language-bash highlight">
-<span></span><code>chmod<span class="w"> </span>+x<span class="w"> </span>exploit.sh
+<div class="language-bash highlight"><pre><span></span><code>chmod<span class="w"> </span>+x<span class="w"> </span>exploit.sh
 ./exploit.sh<span class="w"> </span><span class="s1">'http://CHALLENGE-HOST'</span>
-</code></div>
+</code></pre></div>
 <p>The script expects the base URL and appends <code>/profile.php</code>. If the challenge uses a different path, update the request URL in the script.</p>
 <h2 id="6-interpreting-the-result">6. Interpreting the Result</h2>
 <p>The response included output from the injected command in the profile page. This confirmed that user-controlled serialized data reached an unsafe command-execution path.</p>
 <p>In the challenge, the relevant file output contained a specially formatted entry associated with the flag. The actual flag is deliberately omitted from this document:</p>
-<div class="language-text highlight">
-<span></span><code>flag{REDACTED}
-</code></div>
+<div class="language-text highlight"><pre><span></span><code>flag{REDACTED}
+</code></pre></div>
 <p><strong>Final answer:</strong> <code>[REDACTED — intentionally hidden]</code></p>
 <h2 id="technical-analysis">Technical Analysis</h2>
 <h3 id="a-insecure-deserialization">A. Insecure deserialization</h3>
