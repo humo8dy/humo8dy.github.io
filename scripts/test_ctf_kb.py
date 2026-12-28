@@ -165,7 +165,7 @@ def main() -> int:
             raise SystemExit(f"No rendered article headings: {page_path}")
         if inspector.article_scripts:
             raise SystemExit(f"Script element found inside article body: {page_path}")
-        if re.search(r"(?m)^\\s*(?:```|~~~)", source) and inspector.article_pre == 0:
+        if re.search(r"(?m)^\s*(?:```|~~~)", source) and inspector.article_pre == 0:
             raise SystemExit(f"Fenced code blocks were not rendered: {page_path}")
         missing_targets = sorted(set(inspector.toc_targets) - inspector.ids)
         if missing_targets:
