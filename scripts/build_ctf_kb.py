@@ -29,7 +29,7 @@ EXPLORER_INDEX = ROOT / "ctfs" / "index.html"
 ALLOWED_TAGS = {
     "a", "abbr", "b", "blockquote", "br", "caption", "code", "del", "details",
     "div", "em", "figcaption", "figure", "h1", "h2", "h3", "h4", "h5", "h6",
-    "hr", "i", "img", "input", "kbd", "li", "ol", "p", "s", "small",
+    "hr", "i", "img", "input", "kbd", "li", "ol", "p", "pre", "s", "small",
     "span", "strong", "sub", "summary", "sup", "table", "tbody", "td", "th",
     "thead", "tfoot", "tr", "ul",
 }
@@ -103,6 +103,32 @@ def redact_flags(source: str) -> str:
         flags=re.I,
     )
     return source
+
+
+def normalize_list_spacing(source: str) -> str:
+    """Allow list blocks to interrupt paragraphs consistently across Markdown sources."""
+    output: list[str] = []
+    in_fence = False
+    fence_marker = ""
+    list_marker = re.compile(r"^\\s{0,3}(?:[-*+]\\s+|\\d+[.)]\\s+)")
+    for line in source.splitlines():
+        fence = re.match(r"^\\s*(\\x60{3,}|~{3,})", line)
+        if fence:
+            marker = fence.group(1)[0]
+            if not in_fence:
+                in_fence = True
+                fence_marker = marker
+            elif marker == fence_marker:
+                in_fence = False
+                fence_marker = ""
+            output.append(line)
+            continue
+        if not in_fence and list_marker.match(line) and output and output[-1].strip():
+            previous = output[-1].lstrip()
+            if not list_marker.match(output[-1]) and not previous.startswith((">", "|")):
+                output.append("")
+        output.append(line)
+    return "\\n".join(output)
 
 
 def demote_top_level_headings(source: str) -> str:
@@ -290,7 +316,7 @@ def render_markdown(source: str, entry: dict) -> tuple[str, str, bool]:
     )
     rendered = rewrite_rendered_html(parser.convert(source), entry)
     toc_html = toc_nodes_to_html(parser.toc_tokens)
-    return rendered, toc_html or '<span class="kb-muted">No section headings</span>', bool(MATH_PATTERN.search(source))
+    math_source = re.sub(r"(?ms)^\\s*(?:\\x60{3,}|~{3,}).*?^\\s*(?:\\x60{3,}|~{3,})\\s*$", "", source)\n    math_source = re.sub(r"\\x60[^\\x60]*\\x60", "", math_source)\n    return rendered, toc_html or '<span class="kb-muted">No section headings</span>', bool(MATH_PATTERN.search(math_source))
 
 
 def render_meta(entry: dict) -> str:
