@@ -12,6 +12,11 @@ on:
       - "ctfs/index.html"
       - "scripts/**"
       - "requirements-ctf.txt"
+      - "projects/index.html"
+      - "assets/js/data.js"
+      - "assets/js/projects.js"
+      - "assets/css/pages.css"
+      - "scripts/test_portfolio_fallbacks.py"
       - ".github/workflows/validate-ctf-kb.yml"
   pull_request:
     paths:
@@ -23,6 +28,11 @@ on:
       - "ctfs/index.html"
       - "scripts/**"
       - "requirements-ctf.txt"
+      - "projects/index.html"
+      - "assets/js/data.js"
+      - "assets/js/projects.js"
+      - "assets/css/pages.css"
+      - "scripts/test_portfolio_fallbacks.py"
       - ".github/workflows/validate-ctf-kb.yml"
 
 permissions:
@@ -60,4 +70,6 @@ jobs:
           node --check assets/js/ctf-writeup.js
 
       - name: Compile Python sources
-        run: python -m py_compile scripts/build_ctf_kb.py scripts/sync_ctf_sources.py scripts/test_ctf_kb.py
+        run: |
+          python -m py_compile scripts/build_ctf_kb.py scripts/sync_ctf_sources.py scripts/test_ctf_kb.py scripts/test_portfolio_fallbacks.py
+          python scripts/test_portfolio_fallbacks.py
