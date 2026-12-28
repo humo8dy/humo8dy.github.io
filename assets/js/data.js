@@ -4,8 +4,8 @@ window.PORTFOLIO_DATA = {
     core: {
       label: "[01] PRIMARY DOMAIN",
       title: "CS / IMS Voice Core",
-      body: "Multi-vendor Voice Core engineering across node integration, Tier-2/3 operations, end-to-end VoLTE and CS voice troubleshooting, deep signaling analysis and KPI optimization.",
-      tags: ["CS / IMS", "VoLTE / eSRVCC", "SIP / Diameter", "Multi-Vendor"]
+      body: "Engineering toward Solution Architecture through end-to-end CS Core, IMS and PS design, multi-vendor integration, change governance and service assurance across Ericsson and Huawei.",
+      tags: ["CS Core / IMS / PS", "VoLTE / VoNR", "5G NSA / SA", "Ericsson × Huawei"]
     },
     security: {
       label: "[02] SECURITY RESEARCH",
