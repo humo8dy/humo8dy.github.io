@@ -236,12 +236,43 @@
     $("#kb-previous").innerHTML=previous?'<a href="'+escapeHTML(previous.route)+'">← '+escapeHTML(previous.title)+'</a>':"";
     $("#kb-next").innerHTML=next?'<a href="'+escapeHTML(next.route)+'">'+escapeHTML(next.title)+' →</a>':"";
     const markdown=$("#kb-markdown");
-    fetch("/"+entry.contentPath,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Markdown file not found");return r.text();}).then(source=>{
-      const rendered=renderMarkdown(source,entry);
+    let source;
+    try {
+      const response=await fetch("/"+entry.contentPath,{cache:"no-cache"});
+      if(!response.ok)throw new Error("Markdown file not found (HTTP "+response.status+")");
+      source=await response.text();
+    } catch(error) {
+      markdown.innerHTML='<div class="kb-error">The write-up could not be fetched — <a href="'+escapeHTML(entry.rawUrl)+'">Open the source Markdown</a>.</div>';
+      console.error("[CTF KB] Markdown fetch failed:",error);
+      return;
+    }
+
+    let rendered;
+    try {
+      rendered=renderMarkdown(source,entry);
       markdown.innerHTML=rendered.html;
+    } catch(error) {
+      console.error("[CTF KB] Markdown rendering failed:",error);
+      markdown.innerHTML='<div class="kb-error">The Markdown was fetched, but could not be rendered. Please check the browser console.</div>';
+      return;
+    }
+
+    // Bind code-copy controls independently; UI failures must not affect article rendering.
+    try {
+      markdown.addEventListener("click",(event)=>{
+        const button=event.target.closest("[data-copy-code]");
+        if(button){const index=Number(button.dataset.copyCode);if(Number.isInteger(index)&&rendered.codeBlocks[index]!=null)copyText(rendered.codeBlocks[index]);}
+      });
+    } catch(error) {
+      console.warn("[CTF KB] Code-copy controls could not be initialized:",error);
+    }
+
+    // TOC and scroll-spy are deliberately isolated from Markdown rendering.
+    try {
       const toc=$("#kb-toc-list");
+      if(!toc)throw new Error("TOC container #kb-toc-list was not found");
       toc.innerHTML=rendered.headings.length?rendered.headings.map(h=>'<a href="#'+h.id+'" data-target-id="'+h.id+'" data-level="'+h.level+'">'+escapeHTML(h.text)+'</a>').join(""):'<span class="kb-muted">No section headings</span>';
-      const tocLinks=$("a[data-target-id]",toc);
+      const tocLinks=$$('a[data-target-id]',toc);
       const headingNodes=rendered.headings.map(h=>document.getElementById(h.id)).filter(Boolean);
       const setActiveHeading=(id)=>{
         tocLinks.forEach(link=>{
@@ -257,7 +288,7 @@
         const target=document.getElementById(link.dataset.targetId);
         if(!target)return;
         event.preventDefault();
-        target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+        target.scrollIntoView({behavior:"smooth",block:"start"});
         window.history.replaceState(null,"",window.location.pathname+window.location.search+"#"+encodeURIComponent(target.id));
         setActiveHeading(target.id);
       });
@@ -279,11 +310,9 @@
       window.addEventListener("scroll",scheduleScrollSpy,{passive:true});
       window.addEventListener("resize",scheduleScrollSpy);
       updateActiveHeading();
-      markdown.addEventListener("click",(event)=>{
-        const button=event.target.closest("[data-copy-code]");
-        if(button){const index=Number(button.dataset.copyCode);if(Number.isInteger(index)&&rendered.codeBlocks[index]!=null)copyText(rendered.codeBlocks[index]);}
-      });
-    }).catch(error=>{markdown.innerHTML='<div class="kb-error">'+escapeHTML(error.message)+' — <a href="'+escapeHTML(entry.rawUrl)+'">Open the source Markdown</a>.</div>';});
+    } catch(error) {
+      console.warn("[CTF KB] TOC/scroll-spy initialization failed; article remains available:",error);
+    }
   }
   document.addEventListener("DOMContentLoaded",()=>{
     const isWriteup=document.body.hasAttribute("data-writeup-id");
