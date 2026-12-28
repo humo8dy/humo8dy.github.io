@@ -2,6 +2,8 @@
 
 Personal portfolio: **https://humo8dy.github.io**
 
+The portfolio uses static GitHub Pages routes: `/`, `/experience/`, `/projects/`, and `/contact/`. Each route is a directory-level `index.html`, so direct navigation and browser refresh work without an SPA fallback. The CTF Knowledge Base and engineering case study remain separate routes.
+
 A zero-build static website designed for GitHub Pages. It uses HTML, CSS and vanilla JavaScript; no package installation or compilation step is required.
 
 ## Project structure
@@ -9,14 +11,24 @@ A zero-build static website designed for GitHub Pages. It uses HTML, CSS and van
 ```text
 .
 ├── index.html
+├── experience/
+│   └── index.html
+├── projects/
+│   └── index.html
+├── contact/
+│   └── index.html
 ├── assets/
 │   ├── css/
 │   │   ├── style.css
-│   │   └── phase-two.css
+│   │   ├── phase-two.css
+│   │   └── pages.css
 │   ├── js/
 │   │   ├── data.js
 │   │   ├── canvas.js
-│   │   ├── main.js
+│   │   ├── main.js (legacy controller)
+│   │   ├── site.js
+│   │   ├── home.js
+│   │   └── projects.js
 │   │   ├── github-dashboard.js
 │   │   └── terminal.js
 │   └── data/
@@ -36,7 +48,9 @@ A zero-build static website designed for GitHub Pages. It uses HTML, CSS and van
 - Update page structure and section copy in `index.html`.
 - Update the established visual system in `assets/css/style.css`; additive phase-two component styles are in `assets/css/phase-two.css`.
 - Update the animated signal canvas in `assets/js/canvas.js`.
-- Update navigation, filters, project dialogs and keyboard behavior in `assets/js/main.js`.
+- Shared navigation, mobile menu, reveal effects and command palette live in `assets/js/site.js`.
+- Homepage focus tabs and featured project cards are rendered by `assets/js/home.js`.
+- Project filters and project detail dialogs are handled by `assets/js/projects.js`.
 - Update the public GitHub dashboard renderer in `assets/js/github-dashboard.js` and the safe command simulator in `assets/js/terminal.js`.
 
 ## Local preview
