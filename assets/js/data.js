@@ -82,21 +82,21 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "etisalat-cs-ims-support",
-      title: "Etisalat — CS / IMS Support",
+      title: "Etisalat Tunisia — CS / IMS Support",
       eyebrow: "OPERATOR SUPPORT / VOICE CORE",
       type: "CS / IMS / CUSTOMER SUPPORT",
       category: "telecom-delivery",
       categories: ["telecom-delivery"],
-      summary: "Customer-support scope covering CS / IMS voice services, service issues and technical follow-up across the voice core.",
+      summary: "CS / IMS customer support focused on voice services, service issues and technical follow-up in the Tunisian operator environment.",
       tags: ["CS / IMS", "Voice Services", "Customer Support", "Issue Follow-up"],
-      detail: "A CS / IMS customer-support engagement. The currently documented scope is kept intentionally high-level; operator-specific nodes, delivery milestones and detailed support cases can be added as those project records are supplied.",
+      detail: "Customer Support Engineer scope for Etisalat Tunisia, focused on CS / IMS voice services, service issue triage and technical follow-up across the voice core.",
       architecture: "Customer issue → service triage → CS / IMS investigation → technical follow-up and coordination.",
       takeaways: [
         "CS / IMS voice-service customer support.",
         "Service issue triage and technical follow-up.",
         "Detailed delivery and support cases will be added as they are documented."
       ],
-      author: "Operator engagement / Etisalat",
+      author: "Operator engagement / Etisalat Tunisia",
       link: "/experience/",
       linkLabel: "View role context",
       symbol: "ET"
