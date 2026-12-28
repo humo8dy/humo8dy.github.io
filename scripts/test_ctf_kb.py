@@ -107,7 +107,7 @@ print("renderer works")
         raise SystemExit("MathJax detection did not recognize inline math.")
     if "<script" in rendered.lower():
         raise SystemExit("Untrusted script markup survived the HTML sanitizer.")
-    if not toc or "overview" not in toc:
+    if not toc or "renderer-fixture" not in toc:
         raise SystemExit("Markdown renderer fixture did not generate a TOC.")
 
 
