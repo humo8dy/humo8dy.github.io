@@ -4,14 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07090d">
-  <meta name="description" content="CTF challenge write-up by Hussain Mohamed (humo8dy), with technical notes and investigation details.">
-  <title>CTF Write-up — humo8dy</title>
+  <meta name="description" content="Investigate a mobile-device memory dump, trace phishing and lottery-scam artifacts, and recover the hidden payload through Python-assisted decoding.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:title" content="fisherman — CyberTalents / Digital Forensics | humo8dy">
+  <meta property="og:description" content="Investigate a mobile-device memory dump, trace phishing and lottery-scam artifacts, and recover the hidden payload through Python-assisted decoding.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://humo8dy.github.io/ctfs/cybertalents/digital-forensics/fisherman/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://humo8dy.github.io/ctfs/cybertalents/digital-forensics/fisherman/">
+  <title>fisherman — CyberTalents / Digital Forensics | humo8dy</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261220-readable-arch">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-markdown-render-fix">
-  <script src="/assets/js/ctf-kb.js?v=20261229-markdown-render-fix" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf">
+  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf" defer></script>
+  
 </head>
 <body class="kb-body" data-writeup-id="cybertalents-fisherman">
   <a class="skip-link" href="#kb-main">Skip to content</a>
@@ -19,35 +28,100 @@
     <div class="kb-topbar-inner">
       <a class="kb-brand" href="/" aria-label="Hussain Mohamed home">HM<span>/</span>HUMO8DY</a>
       <nav class="kb-top-nav" aria-label="Write-up navigation">
-        <a class="kb-home-link" href="/">Home</a><a href="/experience/">Experience</a><a href="/projects/">Projects</a>
-        <a class="kb-nav-active" href="/ctfs/" aria-current="page">CTFs</a><a href="/contact/">Contact</a>
+        <a class="kb-home-link" href="/">Home</a>
+        <a href="/experience/">Experience</a>
+        <a href="/projects/">Projects</a>
+        <a class="kb-nav-active" href="/ctfs/" aria-current="page">CTFs</a>
+        <a href="/contact/">Contact</a>
         <a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">Source repository ↗</a>
       </nav>
     </div>
   </header>
   <main class="kb-shell" id="kb-main">
-    <nav class="kb-breadcrumbs" id="kb-breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a><span class="kb-crumb-sep">›</span><a href="/ctfs/">CTFs</a><span class="kb-crumb-sep">›</span><span>CyberTalents</span>
-    </nav>
+    <nav class="kb-breadcrumbs" id="kb-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="kb-crumb-sep">›</span><a href="/ctfs/">CTFs</a><span class="kb-crumb-sep">›</span><span>CyberTalents</span><span class="kb-crumb-sep">›</span><a href="/ctfs/?category=Digital Forensics">Digital Forensics</a><span class="kb-crumb-sep">›</span><span class="kb-breadcrumb-current">fisherman</span></nav>
     <section class="kb-writeup-top" aria-labelledby="kb-writeup-title">
-      <div class="kb-writeup-kicker" id="kb-writeup-kicker">CYBERTALENTS / CATEGORY</div>
-      <h1 id="kb-writeup-title">Loading write-up…</h1>
-      <p class="kb-writeup-summary" id="kb-writeup-summary">Loading the local Markdown source.</p>
-      <div class="kb-meta-bar" id="kb-meta-bar" aria-label="Write-up metadata"></div>
+      <div class="kb-writeup-kicker" id="kb-writeup-kicker">CYBERTALENTS / DIGITAL FORENSICS</div>
+      <h1 id="kb-writeup-title">fisherman</h1>
+      <p class="kb-writeup-summary" id="kb-writeup-summary">Investigate a mobile-device memory dump, trace phishing and lottery-scam artifacts, and recover the hidden payload through Python-assisted decoding.</p>
+      <div class="kb-meta-bar" id="kb-meta-bar" aria-label="Write-up metadata"><span class="kb-meta-item"><strong>PLATFORM</strong>CyberTalents</span><span class="kb-meta-item"><strong>CATEGORY</strong>Digital Forensics</span><span class="kb-meta-item"><strong>DIFFICULTY</strong>Medium</span></div>
       <div class="kb-writeup-actions">
-        <a class="kb-raw-link" id="kb-raw-link" href="#" target="_blank" rel="noopener noreferrer">VIEW RAW MARKDOWN ON GITHUB</a>
-        <div class="kb-prev-next" aria-label="Previous and next write-ups"><span id="kb-previous"></span><span id="kb-next"></span></div>
+        <a class="kb-raw-link" id="kb-raw-link" href="https://github.com/humo8dy/CTF/blob/main/Cybertalents/Digital%20Forensics/fisherman/fisherman_ctf_writeup.md" target="_blank" rel="noopener noreferrer">VIEW SOURCE MARKDOWN ON GITHUB</a>
+        <div class="kb-prev-next" aria-label="Previous and next write-ups"><span id="kb-previous"></span><span id="kb-next"><a href="/ctfs/cybertalents/digital-forensics/imaginizer-pins/">Imaginizer Pins →</a></span></div>
       </div>
     </section>
     <section class="kb-article-layout" aria-label="Write-up contents">
-      <aside class="kb-toc"><h2>On this page / Contents</h2><nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><span>Generating table of contents…</span></nav></aside>
-      <article class="kb-article">
-        <div class="kb-markdown" id="kb-markdown"><div class="kb-loading">Loading the write-up…</div></div>
+      <aside class="kb-toc">
+        <h2>On this page / Contents</h2>
+        <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#cybertalents-fisherman-ctf-writeup" data-target-id="cybertalents-fisherman-ctf-writeup" data-level="2">CyberTalents - Fisherman CTF Writeup</a><a href="#overview" data-target-id="overview" data-level="2">Overview</a><a href="#step-by-step-solution" data-target-id="step-by-step-solution" data-level="2">Step-by-Step Solution</a><div class="kb-toc-children"><a href="#step-1-extracting-and-preparing-the-memory-dump" data-target-id="step-1-extracting-and-preparing-the-memory-dump" data-level="3">Step 1: Extracting and Preparing the Memory Dump</a><a href="#step-2-searching-for-strings-and-artifacts" data-target-id="step-2-searching-for-strings-and-artifacts" data-level="3">Step 2: Searching for Strings and Artifacts</a><a href="#step-3-extracting-the-encoded-flag-payload" data-target-id="step-3-extracting-the-encoded-flag-payload" data-level="3">Step 3: Extracting the Encoded Flag Payload</a><a href="#step-4-decoding-and-decrypting-with-python" data-target-id="step-4-decoding-and-decrypting-with-python" data-level="3">Step 4: Decoding and Decrypting with Python</a></div><a href="#conclusion" data-target-id="conclusion" data-level="2">Conclusion</a></nav>
+      </aside>
+      <article class="kb-article" aria-labelledby="kb-writeup-title">
+        <div class="kb-markdown" id="kb-markdown"><h2 id="cybertalents-fisherman-ctf-writeup">CyberTalents - Fisherman CTF Writeup</h2>
+<p><strong>Category:</strong> Digital Forensics<br>
+<strong>Difficulty:</strong> Medium<br>
+<strong>Platform:</strong> CyberTalents  </p>
+<hr>
+<blockquote>
+<p><strong>Media note:</strong> The original screenshot assets referenced by this write-up are absent from the public humo8dy/CTF source tree. Broken image embeds have been omitted; the written analysis and command output are preserved. No replacement screenshots have been fabricated.</p>
+</blockquote>
+<h2 id="overview">Overview</h2>
+<p><strong>Fisherman</strong> is a digital forensics challenge where we are presented with a memory dump (<code>mem.tar.7z</code>) extracted from a compromised mobile device belonging to a victim named Jack, who suddenly lost all his savings in a phishing/lottery scam. Our objective is to analyze the memory dump, trace the malicious phishing artifacts, and uncover the hidden flag.</p>
+<hr>
+<h2 id="step-by-step-solution">Step-by-Step Solution</h2>
+<h3 id="step-1-extracting-and-preparing-the-memory-dump">Step 1: Extracting and Preparing the Memory Dump</h3>
+<p>First, we downloaded the challenge archive file (<code>mem.tar.7z</code>) and extracted its contents using the archive utilities and <code>tar</code> command to retrieve the raw memory dump file (<code>mem</code>).</p>
+<div class="language-bash highlight">
+<span></span><code>7z<span class="w"> </span>x<span class="w"> </span>mem.tar.7z
+tar<span class="w"> </span>-xvf<span class="w"> </span>mem.tar
+</code></div>
+<p><em>Result:</em> We successfully obtained the raw memory dump file named <code>mem</code> ready for string and forensic analysis.</p>
+<hr>
+<h3 id="step-2-searching-for-strings-and-artifacts">Step 2: Searching for Strings and Artifacts</h3>
+<p>Since the challenge description hinted at a phishing scenario involving Facebook and a fake bank lottery scheme, we used the <code>strings</code> command combined with <code>grep</code> to look for relevant keywords and URLs within the memory image:</p>
+<div class="language-bash highlight">
+<span></span><code>strings<span class="w"> </span>mem<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"facebook"</span>
+</code></div>
+<p><em>Result:</em> The search revealed multiple references to a local phishing URL and SMS templates related to a fake bank lottery campaign:
+</p><div class="language-text highlight">
+<span></span><code>http://192.168.1.2/bank%20lottery/?facebook/this_is_mr_jack_fb_account
+by default the sms is base64 encoded, but the flag is (base64 encoded * 2) and xored with number
+</code></div><p></p>
+<hr>
+<h3 id="step-3-extracting-the-encoded-flag-payload">Step 3: Extracting the Encoded Flag Payload</h3>
+<p>Further deep inspection of the memory strings (<code>strings mem | grep -i "base64"</code>) uncovered a specific Base64-encoded string associated with the SMS content and verification steps:</p>
+<div class="language-text highlight">
+<span></span><code>XlR4X0MNTFlWfGdISghNXGdBV21nDEpdZ0tMandWX2dBV01nTwtKfWdZWgldZ0wIZ1xdbF1bTGdMUAkcZ0hQUQ1QUVYBRQ==
+</code></div>
+<p>According to the challenge hint discovered in the memory dump:</p>
+<blockquote>
+<p><em>"by default the sms is base64 encoded, but the flag is (base64 encoded * 2) and xored with number"</em></p>
+</blockquote>
+<hr>
+<h3 id="step-4-decoding-and-decrypting-with-python">Step 4: Decoding and Decrypting with Python</h3>
+<p>To decode the payload, we wrote a Python script to perform the Base64 decoding step followed by a byte-level XOR brute-force across standard numeric keys found in the device logs:</p>
+<div class="language-python highlight">
+<span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+
+<span class="n">encoded_str</span> <span class="o">=</span> <span class="s2">"XlR4X0MNTFlWfGdISghNXGdBV21nDEpdZ0tMandWX2dBV01nTwtKfWdZWgldZ0wIZ1xdbF1bTGdMUAkcZ0hQUQ1QUVYBRQ=="</span>
+<span class="n">decoded</span> <span class="o">=</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">encoded_str</span><span class="p">)</span>
+
+<span class="c1"># Iterating through possible keys to find the correct XOR offset</span>
+<span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">256</span><span class="p">):</span>
+    <span class="n">xored</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">([</span><span class="n">b</span> <span class="o">^</span> <span class="n">key</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">decoded</span><span class="p">])</span>
+    <span class="k">if</span> <span class="sa">b</span><span class="s2">"5tanD"</span> <span class="ow">in</span> <span class="n">xored</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">"flag"</span> <span class="ow">in</span> <span class="n">xored</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">"{"</span> <span class="ow">in</span> <span class="n">xored</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Key </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">xored</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></div>
+<p><em>Result:</em> Running the script with <strong>Key 56</strong> successfully decrypted the payload into the plaintext flag:</p>
+<p>`[REDACTED]``text
+flag{REDACTED}
+```</p>
+<hr>
+<h2 id="conclusion">Conclusion</h2>
+<p>By properly extracting the memory dump, tracking the phishing indicators via <code>strings</code>, and reversing the custom encoding rule (Base64 + XOR transformation), we successfully uncovered the flag and solved the challenge! 🎯🚀</p></div>
         <div class="kb-article-end"><a href="/ctfs/">← BACK TO CTF EXPLORER</a><a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a></div>
       </article>
     </section>
   </main>
-  <footer class="kb-footer"><div class="kb-shell kb-footer-inner"><span>HUMO8DY / CTF KNOWLEDGE BASE</span><span>CHALLENGE NOTES · TECHNICAL EVIDENCE · REDACTED FLAGS</span><a href="/ctfs/">ALL CTFs ↑</a></div></footer>
+  <footer class="kb-footer"><div class="kb-shell kb-footer-inner"><span>HUMO8DY / CTF KNOWLEDGE BASE</span><span>DOCUMENT THE PROCESS · UNDERSTAND THE WEAKNESS · LEARN THE DEFENSE</span><a href="/ctfs/">ALL CTFs ↑</a></div></footer>
   <div class="kb-toast" id="kb-toast" role="status" aria-live="polite"></div>
 </body>
 </html>

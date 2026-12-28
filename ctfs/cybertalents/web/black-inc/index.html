@@ -4,14 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07090d">
-  <meta name="description" content="CTF challenge write-up by Hussain Mohamed (humo8dy), with technical notes and investigation details.">
-  <title>CTF Write-up — humo8dy</title>
+  <meta name="description" content="Assess a file-sharing web application, investigate its disabled upload path, and verify server-side validation behavior.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:title" content="Black Inc. — CyberTalents / Web | humo8dy">
+  <meta property="og:description" content="Assess a file-sharing web application, investigate its disabled upload path, and verify server-side validation behavior.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://humo8dy.github.io/ctfs/cybertalents/web/black-inc/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://humo8dy.github.io/ctfs/cybertalents/web/black-inc/">
+  <title>Black Inc. — CyberTalents / Web | humo8dy</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261220-readable-arch">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-toc-fix">
-  <script src="/assets/js/ctf-kb.js?v=20261229-toc-fix" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf">
+  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf" defer></script>
+  
 </head>
 <body class="kb-body" data-writeup-id="cybertalents-black-inc">
   <a class="skip-link" href="#kb-main">Skip to content</a>
@@ -19,35 +28,108 @@
     <div class="kb-topbar-inner">
       <a class="kb-brand" href="/" aria-label="Hussain Mohamed home">HM<span>/</span>HUMO8DY</a>
       <nav class="kb-top-nav" aria-label="Write-up navigation">
-        <a class="kb-home-link" href="/">Home</a><a href="/experience/">Experience</a><a href="/projects/">Projects</a>
-        <a class="kb-nav-active" href="/ctfs/" aria-current="page">CTFs</a><a href="/contact/">Contact</a>
+        <a class="kb-home-link" href="/">Home</a>
+        <a href="/experience/">Experience</a>
+        <a href="/projects/">Projects</a>
+        <a class="kb-nav-active" href="/ctfs/" aria-current="page">CTFs</a>
+        <a href="/contact/">Contact</a>
         <a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">Source repository ↗</a>
       </nav>
     </div>
   </header>
   <main class="kb-shell" id="kb-main">
-    <nav class="kb-breadcrumbs" id="kb-breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a><span class="kb-crumb-sep">›</span><a href="/ctfs/">CTFs</a><span class="kb-crumb-sep">›</span><span>CyberTalents</span>
-    </nav>
+    <nav class="kb-breadcrumbs" id="kb-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="kb-crumb-sep">›</span><a href="/ctfs/">CTFs</a><span class="kb-crumb-sep">›</span><span>CyberTalents</span><span class="kb-crumb-sep">›</span><a href="/ctfs/?category=Web">Web</a><span class="kb-crumb-sep">›</span><span class="kb-breadcrumb-current">Black Inc.</span></nav>
     <section class="kb-writeup-top" aria-labelledby="kb-writeup-title">
-      <div class="kb-writeup-kicker" id="kb-writeup-kicker">CYBERTALENTS / CATEGORY</div>
-      <h1 id="kb-writeup-title">Loading write-up…</h1>
-      <p class="kb-writeup-summary" id="kb-writeup-summary">Loading the local Markdown source.</p>
-      <div class="kb-meta-bar" id="kb-meta-bar" aria-label="Write-up metadata"></div>
+      <div class="kb-writeup-kicker" id="kb-writeup-kicker">CYBERTALENTS / WEB</div>
+      <h1 id="kb-writeup-title">Black Inc.</h1>
+      <p class="kb-writeup-summary" id="kb-writeup-summary">Assess a file-sharing web application, investigate its disabled upload path, and verify server-side validation behavior.</p>
+      <div class="kb-meta-bar" id="kb-meta-bar" aria-label="Write-up metadata"><span class="kb-meta-item"><strong>PLATFORM</strong>CyberTalents</span><span class="kb-meta-item"><strong>CATEGORY</strong>Web</span><span class="kb-meta-item"><strong>DIFFICULTY</strong>Medium</span></div>
       <div class="kb-writeup-actions">
-        <a class="kb-raw-link" id="kb-raw-link" href="#" target="_blank" rel="noopener noreferrer">VIEW RAW MARKDOWN ON GITHUB</a>
-        <div class="kb-prev-next" aria-label="Previous and next write-ups"><span id="kb-previous"></span><span id="kb-next"></span></div>
+        <a class="kb-raw-link" id="kb-raw-link" href="https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/Black%20Inc./Black%20Inc.md" target="_blank" rel="noopener noreferrer">VIEW SOURCE MARKDOWN ON GITHUB</a>
+        <div class="kb-prev-next" aria-label="Previous and next write-ups"><span id="kb-previous"><a href="/ctfs/cybertalents/threat-hunting/safe-stage-2-retrieval-script/">← Safe Stage 2 Retrieval Script</a></span><span id="kb-next"><a href="/ctfs/cybertalents/web/book-lover/">Book Lover →</a></span></div>
       </div>
     </section>
     <section class="kb-article-layout" aria-label="Write-up contents">
-      <aside class="kb-toc"><h2>On this page / Contents</h2><nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><span>Generating table of contents…</span></nav></aside>
-      <article class="kb-article">
-        <div class="kb-markdown" id="kb-markdown"><div class="kb-loading">Loading the write-up…</div></div>
+      <aside class="kb-toc">
+        <h2>On this page / Contents</h2>
+        <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#black-inc-cybertalents-web-security-write-up" data-target-id="black-inc-cybertalents-web-security-write-up" data-level="2">Black Inc. — CyberTalents Web Security Write-up</a><a href="#challenge-overview" data-target-id="challenge-overview" data-level="2">Challenge Overview</a><a href="#1-initial-reconnaissance" data-target-id="1-initial-reconnaissance" data-level="2">1. Initial Reconnaissance</a><a href="#2-inspect-the-page-and-source" data-target-id="2-inspect-the-page-and-source" data-level="2">2. Inspect the Page and Source</a><a href="#3-inspect-the-login-page" data-target-id="3-inspect-the-login-page" data-level="2">3. Inspect the Login Page</a><a href="#4-understand-the-upload-restriction" data-target-id="4-understand-the-upload-restriction" data-level="2">4. Understand the Upload Restriction</a><a href="#5-prepare-a-test-upload" data-target-id="5-prepare-a-test-upload" data-level="2">5. Prepare a Test Upload</a><a href="#6-send-a-direct-upload-request" data-target-id="6-send-a-direct-upload-request" data-level="2">6. Send a Direct Upload Request</a><div class="kb-toc-children"><a href="#command-breakdown" data-target-id="command-breakdown" data-level="3">Command breakdown</a></div><a href="#7-analyze-the-response" data-target-id="7-analyze-the-response" data-level="2">7. Analyze the Response</a><a href="#8-root-cause" data-target-id="8-root-cause" data-level="2">8. Root Cause</a><a href="#9-security-recommendations" data-target-id="9-security-recommendations" data-level="2">9. Security Recommendations</a><a href="#10-conclusion" data-target-id="10-conclusion" data-level="2">10. Conclusion</a></nav>
+      </aside>
+      <article class="kb-article" aria-labelledby="kb-writeup-title">
+        <div class="kb-markdown" id="kb-markdown"><h2 id="black-inc-cybertalents-web-security-write-up">Black Inc. — CyberTalents Web Security Write-up</h2>
+<p><strong>Category:</strong> Web Security<br>
+<strong>Difficulty:</strong> Medium<br>
+<strong>Challenge:</strong> Black Inc.</p>
+<h2 id="challenge-overview">Challenge Overview</h2>
+<p>Black Inc. is a file-sharing web application. The challenge description hints that file uploading has been disabled by the administrator. The goal is to investigate how that restriction is enforced and determine whether the upload functionality can still be reached through a direct HTTP request.</p>
+<blockquote>
+<p><strong>Spoiler warning:</strong> This write-up documents the solution path. The flag and final answer are intentionally omitted.</p>
+</blockquote>
+<h2 id="1-initial-reconnaissance">1. Initial Reconnaissance</h2>
+<p>I opened the challenge website and reviewed the main page, its visible functionality, and the available navigation links.</p>
+<p>The site displayed a message indicating that uploading was disabled:</p>
+<div class="language-text highlight">
+<span></span><code>Sorry, File uploading has been disabled by the administrator!
+</code></div>
+<p>This message suggested that the upload feature was restricted. However, a message displayed by the front end does not necessarily prove that the server rejects upload requests.</p>
+<h2 id="2-inspect-the-page-and-source">2. Inspect the Page and Source</h2>
+<p>I checked the page source and browser developer tools for:</p>
+<ul>
+<li>HTML comments or hidden elements.</li>
+<li>JavaScript responsible for displaying or enforcing the upload restriction.</li>
+<li>The upload form's action URL and field names.</li>
+<li>Requests made while loading or navigating the website.</li>
+</ul>
+<p>I did not find anything useful in the basic page source, so I continued exploring the site.</p>
+<h2 id="3-inspect-the-login-page">3. Inspect the Login Page</h2>
+<p>I visited the login page and inspected its source code and form behavior. No obvious clue was found during this initial inspection.</p>
+<p>A login page is worth examining during web challenges, but I did not need to bypass authentication to solve this challenge.</p>
+<h2 id="4-understand-the-upload-restriction">4. Understand the Upload Restriction</h2>
+<p>The key observation was that the website showed a disabled-upload message on the page, but this alone did not establish whether the upload endpoint enforced the restriction server-side.</p>
+<p>I therefore tested whether the server would accept a direct multipart/form-data request rather than relying on the website's visible upload interface.</p>
+<h2 id="5-prepare-a-test-upload">5. Prepare a Test Upload</h2>
+<p>I created a small HTML file named <code>upload.html</code> as a harmless test file. This was used to check whether the server accepted a file-upload request.</p>
+<p>The test file was not intended to execute server-side code.</p>
+<h2 id="6-send-a-direct-upload-request">6. Send a Direct Upload Request</h2>
+<p>I used <code>curl</code> to submit the file directly to the site's root endpoint. In the authorized challenge environment, the request was:</p>
+<div class="language-bash highlight">
+<span></span><code>curl<span class="w"> </span>-F<span class="w"> </span><span class="s2">"file=@upload.html"</span><span class="w"> </span><span class="s2">"http://&lt;CHALLENGE_HOST&gt;/"</span>
+</code></div>
+<p>Replace <code>&lt;CHALLENGE_HOST&gt;</code> with the hostname assigned to the active CyberTalents challenge instance.</p>
+<h3 id="command-breakdown">Command breakdown</h3>
+<ul>
+<li><code>curl</code>: sends an HTTP request from the command line.</li>
+<li><code>-F</code>: submits a multipart/form-data field.</li>
+<li><code>file=@upload.html</code>: attaches the local file using the form field named <code>file</code>.</li>
+<li><code>http://&lt;CHALLENGE_HOST&gt;/</code>: the target endpoint used in the test.</li>
+</ul>
+<p>This request bypassed the disabled upload interface by interacting directly with the endpoint instead of relying on the front-end controls.</p>
+<h2 id="7-analyze-the-response">7. Analyze the Response</h2>
+<p>The server responded with a success message and revealed the challenge flag.</p>
+<p>The result demonstrated that the upload restriction presented by the website was not effectively enforced for this direct request.</p>
+<p><strong>Flag:</strong> <code>REDACTED</code></p>
+<h2 id="8-root-cause">8. Root Cause</h2>
+<p>The issue was a discrepancy between the user interface and the server-side handling of the upload request.</p>
+<p>The front end displayed a disabled-upload message, but the server still accepted a direct upload request. A security restriction should not rely solely on hiding or disabling a feature in the browser.</p>
+<h2 id="9-security-recommendations">9. Security Recommendations</h2>
+<p>To prevent this type of issue:</p>
+<ul>
+<li>Enforce authorization and upload restrictions on the server for every request.</li>
+<li>Do not rely on hidden HTML elements, JavaScript, or interface messages as security controls.</li>
+<li>Validate uploaded files using allow-listed extensions, content checks, and appropriate size limits.</li>
+<li>Store uploaded files outside executable web directories when possible.</li>
+<li>Use safe filenames and avoid trusting client-supplied MIME types.</li>
+<li>Log and monitor upload attempts.</li>
+</ul>
+<h2 id="10-conclusion">10. Conclusion</h2>
+<p>The challenge was solved by inspecting the application, recognizing that the visible upload restriction might not be enforced at the server, and testing the upload endpoint directly with a multipart request.</p>
+<p>The important lesson is to verify security controls at the server-side request boundary rather than assuming a front-end restriction is effective.</p>
+<hr>
+<p><em>This write-up is intended for the authorized CyberTalents challenge environment.</em></p></div>
         <div class="kb-article-end"><a href="/ctfs/">← BACK TO CTF EXPLORER</a><a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a></div>
       </article>
     </section>
   </main>
-  <footer class="kb-footer"><div class="kb-shell kb-footer-inner"><span>HUMO8DY / CTF KNOWLEDGE BASE</span><span>CHALLENGE NOTES · TECHNICAL EVIDENCE · REDACTED FLAGS</span><a href="/ctfs/">ALL CTFs ↑</a></div></footer>
+  <footer class="kb-footer"><div class="kb-shell kb-footer-inner"><span>HUMO8DY / CTF KNOWLEDGE BASE</span><span>DOCUMENT THE PROCESS · UNDERSTAND THE WEAKNESS · LEARN THE DEFENSE</span><a href="/ctfs/">ALL CTFs ↑</a></div></footer>
   <div class="kb-toast" id="kb-toast" role="status" aria-live="polite"></div>
 </body>
 </html>

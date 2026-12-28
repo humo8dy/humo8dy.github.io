@@ -4,14 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07090d">
-  <meta name="description" content="CTF challenge write-up by Hussain Mohamed (humo8dy), with technical notes and investigation details.">
-  <title>CTF Write-up — humo8dy</title>
+  <meta name="description" content="Analyze an IBM i Communications Trace, isolate the FTP control session from a Telnet decoy, and inspect the authentication exchange.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:title" content="FTP - authentication — Root-Me / Network | humo8dy">
+  <meta property="og:description" content="Analyze an IBM i Communications Trace, isolate the FTP control session from a Telnet decoy, and inspect the authentication exchange.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://humo8dy.github.io/ctfs/root-me/network/ftp-authentication/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://humo8dy.github.io/ctfs/root-me/network/ftp-authentication/">
+  <title>FTP - authentication — Root-Me / Network | humo8dy</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261220-readable-arch">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-toc-fix">
-  <script src="/assets/js/ctf-kb.js?v=20261229-toc-fix" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf">
+  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf" defer></script>
+  
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body class="kb-body" data-writeup-id="root-me-ftp-authentication">
   <a class="skip-link" href="#kb-main">Skip to content</a>
@@ -19,35 +39,92 @@
     <div class="kb-topbar-inner">
       <a class="kb-brand" href="/" aria-label="Hussain Mohamed home">HM<span>/</span>HUMO8DY</a>
       <nav class="kb-top-nav" aria-label="Write-up navigation">
-        <a class="kb-home-link" href="/">Home</a><a href="/experience/">Experience</a><a href="/projects/">Projects</a>
-        <a class="kb-nav-active" href="/ctfs/" aria-current="page">CTFs</a><a href="/contact/">Contact</a>
+        <a class="kb-home-link" href="/">Home</a>
+        <a href="/experience/">Experience</a>
+        <a href="/projects/">Projects</a>
+        <a class="kb-nav-active" href="/ctfs/" aria-current="page">CTFs</a>
+        <a href="/contact/">Contact</a>
         <a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">Source repository ↗</a>
       </nav>
     </div>
   </header>
   <main class="kb-shell" id="kb-main">
-    <nav class="kb-breadcrumbs" id="kb-breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a><span class="kb-crumb-sep">›</span><a href="/ctfs/">CTFs</a><span class="kb-crumb-sep">›</span><span>CyberTalents</span>
-    </nav>
+    <nav class="kb-breadcrumbs" id="kb-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="kb-crumb-sep">›</span><a href="/ctfs/">CTFs</a><span class="kb-crumb-sep">›</span><span>Root-Me</span><span class="kb-crumb-sep">›</span><a href="/ctfs/?category=Network">Network</a><span class="kb-crumb-sep">›</span><span class="kb-breadcrumb-current">FTP - authentication</span></nav>
     <section class="kb-writeup-top" aria-labelledby="kb-writeup-title">
-      <div class="kb-writeup-kicker" id="kb-writeup-kicker">CYBERTALENTS / CATEGORY</div>
-      <h1 id="kb-writeup-title">Loading write-up…</h1>
-      <p class="kb-writeup-summary" id="kb-writeup-summary">Loading the local Markdown source.</p>
-      <div class="kb-meta-bar" id="kb-meta-bar" aria-label="Write-up metadata"></div>
+      <div class="kb-writeup-kicker" id="kb-writeup-kicker">ROOT-ME / NETWORK</div>
+      <h1 id="kb-writeup-title">FTP - authentication</h1>
+      <p class="kb-writeup-summary" id="kb-writeup-summary">Analyze an IBM i Communications Trace, isolate the FTP control session from a Telnet decoy, and inspect the authentication exchange.</p>
+      <div class="kb-meta-bar" id="kb-meta-bar" aria-label="Write-up metadata"><span class="kb-meta-item"><strong>PLATFORM</strong>Root-Me</span><span class="kb-meta-item"><strong>CATEGORY</strong>Network</span><span class="kb-meta-item"><strong>POINTS</strong>5</span><span class="kb-meta-item"><strong>TAG</strong>FTP</span><span class="kb-meta-item"><strong>TAG</strong>Packet Analysis</span><span class="kb-meta-item"><strong>TAG</strong>PCAP</span></div>
       <div class="kb-writeup-actions">
-        <a class="kb-raw-link" id="kb-raw-link" href="#" target="_blank" rel="noopener noreferrer">VIEW RAW MARKDOWN ON GITHUB</a>
-        <div class="kb-prev-next" aria-label="Previous and next write-ups"><span id="kb-previous"></span><span id="kb-next"></span></div>
+        <a class="kb-raw-link" id="kb-raw-link" href="https://github.com/humo8dy/CTF/blob/main/Root-me/Network/FTP%20-%20authentication/ftp_authentication_writeup.md" target="_blank" rel="noopener noreferrer">VIEW SOURCE MARKDOWN ON GITHUB</a>
+        <div class="kb-prev-next" aria-label="Previous and next write-ups"><span id="kb-previous"><a href="/ctfs/cybertalents/malware-reverse-engineering/w1tch3r5/">← W1tch3r5</a></span><span id="kb-next"><a href="/ctfs/root-me/network/wpa3-sae/">WPA3 - SAE →</a></span></div>
       </div>
     </section>
     <section class="kb-article-layout" aria-label="Write-up contents">
-      <aside class="kb-toc"><h2>On this page / Contents</h2><nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><span>Generating table of contents…</span></nav></aside>
-      <article class="kb-article">
-        <div class="kb-markdown" id="kb-markdown"><div class="kb-loading">Loading the write-up…</div></div>
+      <aside class="kb-toc">
+        <h2>On this page / Contents</h2>
+        <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#ftp-authentication-root-me" data-target-id="ftp-authentication-root-me" data-level="2">FTP - authentication (Root-Me)</a><a href="#challenge-info" data-target-id="challenge-info" data-level="2">Challenge Info</a><a href="#analysis" data-target-id="analysis" data-level="2">Analysis</a><div class="kb-toc-children"><a href="#the-trap-ebcdic-vs-ascii" data-target-id="the-trap-ebcdic-vs-ascii" data-level="3">The Trap: EBCDIC vs. ASCII</a><a href="#following-the-ftp-stream-port-21" data-target-id="following-the-ftp-stream-port-21" data-level="3">Following the FTP Stream (Port 21)</a><a href="#quick-verification-python" data-target-id="quick-verification-python" data-level="3">Quick Verification (Python)</a></div><a href="#flag-password" data-target-id="flag-password" data-level="2">Flag / Password</a></nav>
+      </aside>
+      <article class="kb-article" aria-labelledby="kb-writeup-title">
+        <div class="kb-markdown" id="kb-markdown"><h2 id="ftp-authentication-root-me">FTP - authentication (Root-Me)</h2>
+<h2 id="challenge-info">Challenge Info</h2>
+<ul>
+<li><strong>Category:</strong> Network / Packet capture analysis</li>
+<li><strong>Points:</strong> 5</li>
+<li><strong>Goal:</strong> Recover the password used by the user in an authenticated FTP session.</li>
+</ul>
+<hr>
+<h2 id="analysis">Analysis</h2>
+<p>At first glance, opening <code>ch1.pcap</code> in a text editor shows that it is <strong>not</strong> a standard binary PCAP file—it is a plain-text <strong>Communications Trace</strong> exported from an <strong>IBM OS/400 (AS/400)</strong> system.</p>
+<h3 id="the-trap-ebcdic-vs-ascii">The Trap: EBCDIC vs. ASCII</h3>
+<p>In the trace output, the right-hand column attempts to decode the payload bytes as <strong>EBCDIC</strong> instead of <strong>ASCII</strong>. Because of this:
+* The <strong>Telnet</strong> session on port <code>23</code> (starting at Record 53) appears human-readable and exposes credentials (<code>SFLAN1</code> / <code>SF05SAF</code> in Record 72), which is a decoy since the challenge specifically asks for the <strong>FTP</strong> password.
+* The <strong>FTP</strong> control session on port <code>21</code> appears as garbled characters in the right-hand column, so we must read the <strong>Hex</strong> bytes directly and decode them as <strong>ASCII</strong>.</p>
+<h3 id="following-the-ftp-stream-port-21">Following the FTP Stream (Port 21)</h3>
+<p>Filtering for traffic between <code>10.20.144.150:35974</code> (client) and <code>10.20.144.151:21</code> (FTP server):</p>
+<ol>
+<li>
+<p><strong>Record 8 (Client <span class="arithmatex">\(\rightarrow\)</span> Server)</strong>
+   * <strong>Hex:</strong> <code>55 53 45 52 20 63 64 74 73 33 35 30 30 0D 0A</code>
+   * <strong>ASCII:</strong> <code>USER cdts3500\r\n</code></p>
+</li>
+<li>
+<p><strong>Record 9 (Server <span class="arithmatex">\(\rightarrow\)</span> Client)</strong>
+   * <strong>Hex:</strong> <code>33 33 31 20 45 6E 74 65 72 20 70 61 73 73 77 6F 72 64 2E 0D 0A</code>
+   * <strong>ASCII:</strong> <code>331 Enter password.\r\n</code></p>
+</li>
+<li>
+<p><strong>Record 11 (Client <span class="arithmatex">\(\rightarrow\)</span> Server)</strong>
+   * <strong>Hex:</strong> <code>50 41 53 53 20 63 64 74 73 33 35 30 30 0D 0A</code>
+   * <strong>ASCII:</strong> <code>PASS cdts3500\r\n</code></p>
+</li>
+<li>
+<p><strong>Record 13 (Server <span class="arithmatex">\(\rightarrow\)</span> Client)</strong>
+   * <strong>Hex:</strong> <code>32 33 30 20 43 44 54 53 33 35 30 30 20 6C 6F 67 67 65 64 20 6F 6E 2E 0D 0A</code>
+   * <strong>ASCII:</strong> <code>230 CDTS3500 logged on.\r\n</code></p>
+</li>
+</ol>
+<h3 id="quick-verification-python">Quick Verification (Python)</h3>
+<div class="language-python highlight">
+<span></span><code><span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Record 8"</span><span class="p">:</span> <span class="s2">"555345522063647473333530300D0A"</span><span class="p">,</span>
+    <span class="s2">"Record 9"</span><span class="p">:</span> <span class="s2">"33333120456E7465722070617373776F72642E0D0A"</span><span class="p">,</span>
+    <span class="s2">"Record 11"</span><span class="p">:</span> <span class="s2">"504153532063647473333530300D0A"</span><span class="p">,</span>
+    <span class="s2">"Record 13"</span><span class="p">:</span> <span class="s2">"323330204344545333353030206C6F67676564206F6E2E0D0A"</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">for</span> <span class="n">rec</span><span class="p">,</span> <span class="n">hex_str</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rec</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">hex_str</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'ascii'</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></div>
+<hr>
+<h2 id="flag-password">Flag / Password</h2>
+<p>Note that while the server echoes the username in uppercase (<code>CDTS3500</code>), the actual password sent by the client in the <code>PASS</code> command is lowercase:</p>
+<p><strong><code>cdts3500</code></strong></p></div>
         <div class="kb-article-end"><a href="/ctfs/">← BACK TO CTF EXPLORER</a><a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a></div>
       </article>
     </section>
   </main>
-  <footer class="kb-footer"><div class="kb-shell kb-footer-inner"><span>HUMO8DY / CTF KNOWLEDGE BASE</span><span>CHALLENGE NOTES · TECHNICAL EVIDENCE · REDACTED FLAGS</span><a href="/ctfs/">ALL CTFs ↑</a></div></footer>
+  <footer class="kb-footer"><div class="kb-shell kb-footer-inner"><span>HUMO8DY / CTF KNOWLEDGE BASE</span><span>DOCUMENT THE PROCESS · UNDERSTAND THE WEAKNESS · LEARN THE DEFENSE</span><a href="/ctfs/">ALL CTFs ↑</a></div></footer>
   <div class="kb-toast" id="kb-toast" role="status" aria-live="polite"></div>
 </body>
 </html>

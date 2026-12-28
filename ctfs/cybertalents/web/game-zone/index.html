@@ -4,14 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07090d">
-  <meta name="description" content="CTF challenge write-up by Hussain Mohamed (humo8dy), with technical notes and investigation details.">
-  <title>CTF Write-up — humo8dy</title>
+  <meta name="description" content="Analyze a PHP web challenge involving insecure deserialization and command injection, then document the exploitation path.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:title" content="Game Zone — CyberTalents / Web | humo8dy">
+  <meta property="og:description" content="Analyze a PHP web challenge involving insecure deserialization and command injection, then document the exploitation path.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://humo8dy.github.io/ctfs/cybertalents/web/game-zone/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://humo8dy.github.io/ctfs/cybertalents/web/game-zone/">
+  <title>Game Zone — CyberTalents / Web | humo8dy</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261220-readable-arch">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-toc-fix">
-  <script src="/assets/js/ctf-kb.js?v=20261229-toc-fix" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf">
+  <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf" defer></script>
+  
 </head>
 <body class="kb-body" data-writeup-id="cybertalents-game-zone">
   <a class="skip-link" href="#kb-main">Skip to content</a>
@@ -19,35 +28,136 @@
     <div class="kb-topbar-inner">
       <a class="kb-brand" href="/" aria-label="Hussain Mohamed home">HM<span>/</span>HUMO8DY</a>
       <nav class="kb-top-nav" aria-label="Write-up navigation">
-        <a class="kb-home-link" href="/">Home</a><a href="/experience/">Experience</a><a href="/projects/">Projects</a>
-        <a class="kb-nav-active" href="/ctfs/" aria-current="page">CTFs</a><a href="/contact/">Contact</a>
+        <a class="kb-home-link" href="/">Home</a>
+        <a href="/experience/">Experience</a>
+        <a href="/projects/">Projects</a>
+        <a class="kb-nav-active" href="/ctfs/" aria-current="page">CTFs</a>
+        <a href="/contact/">Contact</a>
         <a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">Source repository ↗</a>
       </nav>
     </div>
   </header>
   <main class="kb-shell" id="kb-main">
-    <nav class="kb-breadcrumbs" id="kb-breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a><span class="kb-crumb-sep">›</span><a href="/ctfs/">CTFs</a><span class="kb-crumb-sep">›</span><span>CyberTalents</span>
-    </nav>
+    <nav class="kb-breadcrumbs" id="kb-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="kb-crumb-sep">›</span><a href="/ctfs/">CTFs</a><span class="kb-crumb-sep">›</span><span>CyberTalents</span><span class="kb-crumb-sep">›</span><a href="/ctfs/?category=Web">Web</a><span class="kb-crumb-sep">›</span><span class="kb-breadcrumb-current">Game Zone</span></nav>
     <section class="kb-writeup-top" aria-labelledby="kb-writeup-title">
-      <div class="kb-writeup-kicker" id="kb-writeup-kicker">CYBERTALENTS / CATEGORY</div>
-      <h1 id="kb-writeup-title">Loading write-up…</h1>
-      <p class="kb-writeup-summary" id="kb-writeup-summary">Loading the local Markdown source.</p>
-      <div class="kb-meta-bar" id="kb-meta-bar" aria-label="Write-up metadata"></div>
+      <div class="kb-writeup-kicker" id="kb-writeup-kicker">CYBERTALENTS / WEB</div>
+      <h1 id="kb-writeup-title">Game Zone</h1>
+      <p class="kb-writeup-summary" id="kb-writeup-summary">Analyze a PHP web challenge involving insecure deserialization and command injection, then document the exploitation path.</p>
+      <div class="kb-meta-bar" id="kb-meta-bar" aria-label="Write-up metadata"><span class="kb-meta-item"><strong>PLATFORM</strong>CyberTalents</span><span class="kb-meta-item"><strong>CATEGORY</strong>Web</span><span class="kb-meta-item"><strong>DIFFICULTY</strong>Medium</span></div>
       <div class="kb-writeup-actions">
-        <a class="kb-raw-link" id="kb-raw-link" href="#" target="_blank" rel="noopener noreferrer">VIEW RAW MARKDOWN ON GITHUB</a>
-        <div class="kb-prev-next" aria-label="Previous and next write-ups"><span id="kb-previous"></span><span id="kb-next"></span></div>
+        <a class="kb-raw-link" id="kb-raw-link" href="https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/Game%20Zone/Game%20Zone.md" target="_blank" rel="noopener noreferrer">VIEW SOURCE MARKDOWN ON GITHUB</a>
+        <div class="kb-prev-next" aria-label="Previous and next write-ups"><span id="kb-previous"><a href="/ctfs/cybertalents/web/f2up/">← F2Up</a></span><span id="kb-next"><a href="/ctfs/cybertalents/web/haixrf/">haixrf →</a></span></div>
       </div>
     </section>
     <section class="kb-article-layout" aria-label="Write-up contents">
-      <aside class="kb-toc"><h2>On this page / Contents</h2><nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><span>Generating table of contents…</span></nav></aside>
-      <article class="kb-article">
-        <div class="kb-markdown" id="kb-markdown"><div class="kb-loading">Loading the write-up…</div></div>
+      <aside class="kb-toc">
+        <h2>On this page / Contents</h2>
+        <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#game-zone-web-security-challenge-write-up" data-target-id="game-zone-web-security-challenge-write-up" data-level="2">Game Zone — Web Security Challenge Write-up</a><a href="#challenge-overview" data-target-id="challenge-overview" data-level="2">Challenge Overview</a><a href="#1-initial-reconnaissance" data-target-id="1-initial-reconnaissance" data-level="2">1. Initial Reconnaissance</a><a href="#2-understanding-the-serialized-object" data-target-id="2-understanding-the-serialized-object" data-level="2">2. Understanding the Serialized Object</a><a href="#3-testing-the-privilege-property" data-target-id="3-testing-the-privilege-property" data-level="2">3. Testing the Privilege Property</a><a href="#4-tracing-the-active-property" data-target-id="4-tracing-the-active-property" data-level="2">4. Tracing the active Property</a><a href="#5-sending-the-request" data-target-id="5-sending-the-request" data-level="2">5. Sending the Request</a><a href="#6-interpreting-the-result" data-target-id="6-interpreting-the-result" data-level="2">6. Interpreting the Result</a><a href="#technical-analysis" data-target-id="technical-analysis" data-level="2">Technical Analysis</a><div class="kb-toc-children"><a href="#a-insecure-deserialization" data-target-id="a-insecure-deserialization" data-level="3">A. Insecure deserialization</a><a href="#b-trusting-client-controlled-authorization-data" data-target-id="b-trusting-client-controlled-authorization-data" data-level="3">B. Trusting client-controlled authorization data</a><a href="#c-command-injection" data-target-id="c-command-injection" data-level="3">C. Command injection</a><a href="#d-the-exploitation-chain" data-target-id="d-the-exploitation-chain" data-level="3">D. The exploitation chain</a></div><a href="#defensive-recommendations" data-target-id="defensive-recommendations" data-level="2">Defensive Recommendations</a><a href="#conclusion" data-target-id="conclusion" data-level="2">Conclusion</a></nav>
+      </aside>
+      <article class="kb-article" aria-labelledby="kb-writeup-title">
+        <div class="kb-markdown" id="kb-markdown"><h2 id="game-zone-web-security-challenge-write-up">Game Zone — Web Security Challenge Write-up</h2>
+<h2 id="challenge-overview">Challenge Overview</h2>
+<ul>
+<li><strong>Challenge:</strong> Game Zone</li>
+<li><strong>Category:</strong> Web Security</li>
+<li><strong>Difficulty:</strong> Medium</li>
+<li><strong>Core vulnerabilities:</strong> PHP insecure deserialization and command injection</li>
+<li><strong>Objective:</strong> Identify the weakness in the profile mechanism and use it to demonstrate the impact of unsafe command execution.</li>
+</ul>
+<blockquote>
+<p><strong>Disclosure note:</strong> The flag and the final challenge-specific answer are intentionally redacted. Replace neither placeholder with the real value if this write-up is intended to remain spoiler-free.</p>
+</blockquote>
+<h2 id="1-initial-reconnaissance">1. Initial Reconnaissance</h2>
+<p>When I opened the challenge website, I found a simple profile page displaying a user account. The page appeared to maintain the profile through a client-side cookie.</p>
+<p>I inspected the HTTP request for <code>profile.php</code> using an intercepting proxy and found a cookie named <code>profile_info</code>. Its value was Base64-encoded.</p>
+<p>I decoded the value:</p>
+<div class="language-bash highlight">
+<span></span><code><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s1">'BASE64_COOKIE_VALUE'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
+</code></div>
+<p>The decoded data had the structure of a PHP serialized object. It contained a <code>User</code> object with three properties:</p>
+<ul>
+<li><code>username</code></li>
+<li><code>isAdmin</code></li>
+<li><code>active</code></li>
+</ul>
+<p>The serialized representation also showed PHP's visibility encoding for private properties. A private property name includes null-byte delimiters and the declaring class name. These bytes, as well as the string lengths in the serialized data, must be preserved exactly.</p>
+<h2 id="2-understanding-the-serialized-object">2. Understanding the Serialized Object</h2>
+<p>The original cookie represented a user whose administrative property was false. In PHP serialization, <code>b:0;</code> represents Boolean false, while <code>b:1;</code> represents Boolean true.</p>
+<p>This suggested that the application was trusting object data supplied by the browser. If the server deserialized this cookie without validating its integrity, a user could potentially modify the object's properties.</p>
+<p>I treated this as a hypothesis to test rather than assuming that changing the role alone would reveal the flag.</p>
+<h2 id="3-testing-the-privilege-property">3. Testing the Privilege Property</h2>
+<p>I created a modified serialized object in which the user properties were changed to represent an administrator. I then Base64-encoded the object and supplied it as the <code>profile_info</code> cookie.</p>
+<p>The page displayed the administrator profile after the modified cookie was submitted. This confirmed that the application accepted the altered object state.</p>
+<p>However, this step did not reveal the flag. It demonstrated that the cookie could be tampered with and that the application trusted the deserialized properties.</p>
+<h2 id="4-tracing-the-active-property">4. Tracing the <code>active</code> Property</h2>
+<p>I then examined the <code>active</code> property. The original value looked like a timestamp.</p>
+<p>A timestamp is normally processed as data. However, if an application inserts that value into a shell command without safe argument handling, shell metacharacters can change the meaning of the command.</p>
+<p>For this challenge, the relevant test value used a command separator and <code>${IFS}</code> as a substitute for a space:</p>
+<div class="language-text highlight">
+<span></span><code>;cat${IFS}/etc/passwd
+</code></div>
+<p><code>${IFS}</code> is expanded by a Unix shell to its field-separator whitespace. This can be useful in a controlled test when ordinary spaces are not accepted by the input path.</p>
+<p>The serialized string length must match the exact byte length of the value. A wrong length can make the entire serialized object invalid.</p>
+<h2 id="5-sending-the-request">5. Sending the Request</h2>
+<p>I automated the request with the companion <code>exploit.sh</code> script in this repository. The script:</p>
+<ol>
+<li>Builds a serialized <code>User</code> object using the private property names.</li>
+<li>Includes the controlled <code>active</code> value.</li>
+<li>Base64-encodes the serialized object.</li>
+<li>Sends it as the <code>profile_info</code> cookie.</li>
+<li>Searches the HTTP response for a flag-shaped string.</li>
+</ol>
+<p>Run it only against the authorized challenge instance:</p>
+<div class="language-bash highlight">
+<span></span><code>chmod<span class="w"> </span>+x<span class="w"> </span>exploit.sh
+./exploit.sh<span class="w"> </span><span class="s1">'http://CHALLENGE-HOST'</span>
+</code></div>
+<p>The script expects the base URL and appends <code>/profile.php</code>. If the challenge uses a different path, update the request URL in the script.</p>
+<h2 id="6-interpreting-the-result">6. Interpreting the Result</h2>
+<p>The response included output from the injected command in the profile page. This confirmed that user-controlled serialized data reached an unsafe command-execution path.</p>
+<p>In the challenge, the relevant file output contained a specially formatted entry associated with the flag. The actual flag is deliberately omitted from this document:</p>
+<div class="language-text highlight">
+<span></span><code>flag{REDACTED}
+</code></div>
+<p><strong>Final answer:</strong> <code>[REDACTED — intentionally hidden]</code></p>
+<h2 id="technical-analysis">Technical Analysis</h2>
+<h3 id="a-insecure-deserialization">A. Insecure deserialization</h3>
+<p>The application appears to deserialize data supplied by the client. PHP's <code>unserialize()</code> should not be used on untrusted input because an attacker may be able to construct objects with attacker-controlled property values.</p>
+<p>A safer design is to keep session state on the server. If client-side data is necessary, use a narrowly defined data format such as JSON and validate every field. A signature can detect tampering, but it does not make unsafe deserialization safe.</p>
+<h3 id="b-trusting-client-controlled-authorization-data">B. Trusting client-controlled authorization data</h3>
+<p>The application accepted a client-supplied administrative property. Authorization decisions should never depend on an unsigned role value stored in a browser cookie.</p>
+<p>The server should derive the user's identity and permissions from trusted server-side session state and enforce authorization on every protected operation.</p>
+<h3 id="c-command-injection">C. Command injection</h3>
+<p>The <code>active</code> value appears to have reached a shell command. Concatenating untrusted data into a command string is dangerous because shell syntax can interpret parts of the input as control operators or additional commands.</p>
+<p>The best defense is to avoid invoking a shell. Use native language functions for date and time handling. If a subprocess is genuinely required, pass arguments through an API that does not invoke a shell, and validate values against a strict expected format.</p>
+<h3 id="d-the-exploitation-chain">D. The exploitation chain</h3>
+<p>The issue can be understood as a sequence:</p>
+<ol>
+<li><strong>Untrusted cookie:</strong> The application accepts serialized data from the browser.</li>
+<li><strong>Object manipulation:</strong> The serialized properties can be modified.</li>
+<li><strong>Tainted value:</strong> The <code>active</code> property is controlled by the requester.</li>
+<li><strong>Unsafe command construction:</strong> The value reaches a shell command without safe handling.</li>
+<li><strong>Impact:</strong> The application executes an unintended command and discloses file contents.</li>
+</ol>
+<p>Fixing any of these trust boundaries can prevent this chain.</p>
+<h2 id="defensive-recommendations">Defensive Recommendations</h2>
+<ul>
+<li>Do not call <code>unserialize()</code> on untrusted client input.</li>
+<li>Keep session and authorization state on the server.</li>
+<li>Never trust a client-supplied <code>isAdmin</code> or role property.</li>
+<li>Avoid shell commands when a native PHP function can perform the task.</li>
+<li>Do not concatenate user input into shell command strings.</li>
+<li>Validate timestamps using a strict format and reject unexpected characters.</li>
+<li>Return generic errors and avoid exposing command output to users.</li>
+<li>Add security tests for cookie tampering and command-injection payloads.</li>
+</ul>
+<h2 id="conclusion">Conclusion</h2>
+<p>This challenge demonstrates how two weaknesses can combine into a serious security issue. The editable cookie exposed insecure object deserialization, while unsafe use of the <code>active</code> property created a command-injection path. The important lesson is to treat all client-controlled data as untrusted and to keep authorization decisions and sensitive processing on the server.</p></div>
         <div class="kb-article-end"><a href="/ctfs/">← BACK TO CTF EXPLORER</a><a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a></div>
       </article>
     </section>
   </main>
-  <footer class="kb-footer"><div class="kb-shell kb-footer-inner"><span>HUMO8DY / CTF KNOWLEDGE BASE</span><span>CHALLENGE NOTES · TECHNICAL EVIDENCE · REDACTED FLAGS</span><a href="/ctfs/">ALL CTFs ↑</a></div></footer>
+  <footer class="kb-footer"><div class="kb-shell kb-footer-inner"><span>HUMO8DY / CTF KNOWLEDGE BASE</span><span>DOCUMENT THE PROCESS · UNDERSTAND THE WEAKNESS · LEARN THE DEFENSE</span><a href="/ctfs/">ALL CTFs ↑</a></div></footer>
   <div class="kb-toast" id="kb-toast" role="status" aria-live="polite"></div>
 </body>
 </html>
