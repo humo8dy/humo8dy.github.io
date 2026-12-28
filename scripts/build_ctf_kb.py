@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets" / "data" / "ctf-manifest.json"
 TEMPLATE = ROOT / "scripts" / "templates" / "ctf-writeup-page.html"
 SITE_URL = "https://humo8dy.github.io"
+EXPLORER_INDEX = ROOT / "ctfs" / "index.html"
 
 ALLOWED_TAGS = {
     "a", "abbr", "b", "blockquote", "br", "caption", "code", "del", "details",
@@ -34,7 +35,7 @@ ALLOWED_TAGS = {
 }
 ALLOWED_PROTOCOLS = {"http", "https", "mailto", "tel"}
 BASE_ATTRIBUTES = {
-    "a": {"href", "title"},
+    "a": {"href", "title", "id"},
     "abbr": {"title"},
     "code": {"class"},
     "div": {"class", "id"},
@@ -392,6 +393,22 @@ def render_sitemap(writeups: list[dict]) -> str:
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + locations + "</urlset>\n"
 
 
+
+def sync_inline_manifest(manifest: dict, check: bool) -> None:
+    current = EXPLORER_INDEX.read_text(encoding="utf-8")
+    pattern = re.compile(
+        r'(<script id="kb-inline-manifest" type="application/json">)[\\s\\S]*?(</script>)'
+    )
+    payload = json.dumps(manifest, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    updated, count = pattern.subn(lambda match: match.group(1) + payload + match.group(2), current, count=1)
+    if count != 1:
+        raise SystemExit("Could not locate the inline CTF manifest in ctfs/index.html.")
+    if check:
+        if updated != current:
+            raise SystemExit("The inline CTF explorer manifest is stale.")
+    else:
+        EXPLORER_INDEX.write_text(updated, encoding="utf-8")
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check generated write-up routes and sitemap without writing files.")
@@ -433,6 +450,8 @@ def main() -> int:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(page, encoding="utf-8")
         generated += 1
+
+    sync_inline_manifest(manifest, args.check)
 
     sitemap = ROOT / "sitemap.xml"
     sitemap_content = render_sitemap(writeups)
