@@ -270,7 +270,7 @@ def toc_nodes_to_html(nodes: list[dict]) -> str:
     pieces: list[str] = []
     for node in nodes:
         node_id = html.escape(str(node.get("id", "")), quote=True)
-        name = html.escape(str(node.get("name", "")))
+        name = html.escape(html.unescape(str(node.get("name", ""))))
         level = int(node.get("level", 2))
         pieces.append(
             f'<a href="#{node_id}" data-target-id="{node_id}" data-level="{level}">{name}</a>'
