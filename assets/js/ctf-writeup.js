@@ -56,7 +56,7 @@
     }
 
     const code = pre.querySelector("code") || pre;
-    const languageClass = Array.from(code.classList).find((name) => name.startsWith("language-"));
+    const languageClass = [...code.classList, ...block.classList].find((name) => name.startsWith("language-"));
     const language = languageClass ? languageClass.slice("language-".length).toUpperCase() : "CODE";
     const header = document.createElement("div");
     header.className = "kb-code-head";
