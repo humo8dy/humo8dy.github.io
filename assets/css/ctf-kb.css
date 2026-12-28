@@ -39,3 +39,31 @@
 
 .kb-toc-list a.is-active{background:rgba(16,185,129,.12);color:#a7f3d0;border-left:2px solid var(--kb-emerald);}
 .kb-markdown h2,.kb-markdown h3,.kb-markdown h4,.kb-markdown h5,.kb-markdown h6{scroll-margin-top:104px;}
+
+/* Static Markdown renderer enhancements */
+.kb-toc-children{display:grid;gap:4px;margin-left:10px;padding-left:9px;border-left:1px solid var(--kb-border);}
+.kb-code-block.highlight{margin:1.35em 0 1.6em;background:#050a10;}
+.kb-code-block.highlight pre{margin:0;padding:15px 16px;overflow:auto;background:transparent;color:#f8f8f2;font:12px/1.7 var(--kb-mono);tab-size:4;}
+.kb-code-block.highlight pre code{font:inherit;white-space:pre;}
+.kb-code-block .highlight{margin:0;background:transparent;}
+.kb-code-block .k,.kb-code-block .kc,.kb-code-block .kd,.kb-code-block .kn,.kb-code-block .kp,.kb-code-block .kr{color:#66d9ef;}
+.kb-code-block .s,.kb-code-block .s1,.kb-code-block .s2,.kb-code-block .sa,.kb-code-block .sb{color:#e6db74;}
+.kb-code-block .c,.kb-code-block .c1,.kb-code-block .cm,.kb-code-block .ch{color:#8b949e;font-style:italic;}
+.kb-code-block .m,.kb-code-block .mi,.kb-code-block .mf,.kb-code-block .mh{color:#ae81ff;}
+.kb-code-block .nf,.kb-code-block .fm{color:#a6e22e;}
+.kb-code-block .nc,.kb-code-block .nn{color:#a6e22e;}
+.kb-code-block .o,.kb-code-block .p{color:#f8f8f2;}
+.kb-markdown .task-list-item{list-style:none;padding-left:0;}
+.kb-markdown .task-list-item input{margin-right:8px;accent-color:var(--kb-emerald);}
+.kb-markdown .arithmatex{max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.kb-markdown .arithmatex[display="true"]{display:block;margin:1.35em 0;padding:10px 0;text-align:center;}
+.kb-markdown figure{margin:1.4em 0;}
+.kb-markdown figcaption{color:var(--kb-muted);font-size:12px;text-align:center;}
+.kb-markdown .footnote{font-size:.9em;}
+.kb-markdown .footnote-ref,.kb-markdown .footnote-backref{font-family:var(--kb-mono);}
+.kb-markdown .footnote hr{margin:1.5em 0;}
+.kb-markdown details{margin:1em 0;padding:12px 15px;border:1px solid var(--kb-border);border-radius:8px;background:rgba(148,163,184,.035);}
+.kb-markdown details>summary{color:#a7f3d0;cursor:pointer;font-weight:600;}
+.kb-markdown details[open]>summary{margin-bottom:10px;}
+.kb-markdown .highlight{max-width:100%;overflow:auto;}
+.kb-markdown .redacted-flag{white-space:normal;overflow-wrap:anywhere;}
