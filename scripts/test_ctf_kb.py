@@ -8,6 +8,11 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+
+def html_escape_for_test(value: str) -> str:
+    import html
+    return html.escape(value)
+
 from build_ctf_kb import render_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,6 +133,14 @@ def main() -> int:
     inline_manifest = json.loads(inline.group(1))
     if inline_manifest != manifest:
         raise SystemExit("The CTF explorer inline manifest is out of sync.")
+    static_cards = re.findall(r'<a class="kb-result" href="([^"]+)">', explorer_html)
+    if len(static_cards) != len(writeups):
+        raise SystemExit(f"Expected {len(writeups)} static CTF cards; found {len(static_cards)}.")
+    for entry in writeups:
+        if entry["route"] not in static_cards:
+            raise SystemExit(f"Static CTF card is missing: {entry['id']}")
+        if entry.get("summary") and html_escape_for_test(entry["summary"]) not in explorer_html:
+            raise SystemExit(f"Static CTF card summary is stale: {entry['id']}")
     if "<base " in explorer_html.lower():
         raise SystemExit("The CTF explorer must not use a root base URL.")
 
