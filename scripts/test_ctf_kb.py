@@ -70,6 +70,8 @@ class PageInspector(HTMLParser):
 def test_markdown_features() -> None:
     source = """# Renderer fixture
 
+## Analysis & output
+
 A paragraph followed immediately by a list:
 - first item
   - nested item
@@ -114,6 +116,8 @@ print("renderer works")
         raise SystemExit("Untrusted script markup survived the HTML sanitizer.")
     if not toc or "renderer-fixture" not in toc:
         raise SystemExit("Markdown renderer fixture did not generate a TOC.")
+    if "&amp;amp;" in toc or "Analysis &amp; output" not in toc:
+        raise SystemExit("Markdown TOC labels are incorrectly escaped.")
 
 
 def main() -> int:
