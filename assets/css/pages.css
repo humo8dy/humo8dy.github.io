@@ -557,3 +557,24 @@
   .independent-practice { grid-template-columns:1fr; }
   .independent-practice>.text-link { grid-column:1; margin-left:0; }
 }
+
+
+/* Experience lifecycle — summarize end-to-end delivery before the detailed timeline. */
+.experience-lifecycle{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);align-items:center;gap:8px;margin:17px 0 34px;padding:14px 16px;border:1px solid rgba(148,163,184,.14);border-radius:10px;background:linear-gradient(100deg,rgba(16,185,129,.055),rgba(15,23,42,.26) 55%,rgba(245,158,11,.025))}
+.experience-lifecycle-step{display:flex;min-width:0;flex-direction:column;gap:6px}
+.experience-lifecycle-step span{color:#94a79c;font:8px var(--mono);letter-spacing:.1em}
+.experience-lifecycle-step strong{color:#e1ebe4;font:500 11px/1.4 var(--display)}
+.experience-lifecycle>i{color:var(--emerald);font:12px var(--mono);font-style:normal;text-align:center}
+#focus .focus-bento{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;align-items:stretch;gap:16px}
+#focus .focus-card,#focus .focus-card-core{min-height:430px}
+#focus .focus-card-copy h3{min-height:2.5em}
+@media(min-width:1200px){#focus .focus-bento{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto}}
+@media(min-width:768px) and (max-width:1199px){#focus .focus-bento{grid-template-columns:repeat(2,minmax(0,1fr))}#focus .focus-card,#focus .focus-card-core{min-height:410px}}
+@media(max-width:767px){
+ .experience-lifecycle{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 27px;padding:13px}
+ .experience-lifecycle>i{display:none}
+ .experience-lifecycle-step{min-height:62px;justify-content:center;padding:8px 9px;border:1px solid rgba(148,163,184,.1);border-radius:7px;background:rgba(148,163,184,.025)}
+ .experience-lifecycle-step:last-child{grid-column:1/-1}
+ #focus .focus-bento{grid-template-columns:minmax(0,1fr)}
+ #focus .focus-card,#focus .focus-card-core{min-height:0}
+}
