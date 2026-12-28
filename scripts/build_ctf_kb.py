@@ -475,9 +475,11 @@ def sync_static_explorer_cards(manifest: dict, check: bool) -> None:
             str(entry.get("category") or "").casefold(),
             str(entry.get("difficulty") or "").casefold(),
         }
+        tag_count = 0
         for tag in entry.get("tags", []):
-            if str(tag).casefold() not in seen and len([x for x in chips if 'class="kb-chip"' in x]) < 5:
+            if str(tag).casefold() not in seen and tag_count < 3:
                 chips.append('<span class="kb-chip">' + html.escape(str(tag)) + "</span>")
+                tag_count += 1
         for tool in (entry.get("tools") or [])[:2]:
             chips.append('<span class="kb-chip kb-chip-tool">' + html.escape(str(tool)) + "</span>")
         cards.append(
