@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (selector, root = document) => root.querySelector(selector);
-  const $ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   function initKbNavigation() {
     const nav = document.querySelector(".kb-top-nav");
     const container = document.querySelector(".kb-topbar-inner");
