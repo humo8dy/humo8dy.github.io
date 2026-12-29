@@ -7,7 +7,9 @@ the GitHub API. Any challenge flags are redacted before files are written.
 from __future__ import annotations
 
 import argparse
+import base64
 import html
+import os
 import json
 import re
 import sys
@@ -81,35 +83,45 @@ def remove_known_missing_images(markdown: str, source_url: str) -> str:
     return markdown
 
 def request_bytes(url: str, max_attempts: int = 5) -> bytes:
-    """Fetch only the public CTF source, retrying transient GitHub/CDN failures."""
+    """Fetch source bytes through GitHub's Contents API with transient retries."""
     parsed = urllib.parse.urlparse(url)
+    source_prefix = "/humo8dy/CTF/main/"
     if (
         parsed.scheme != "https"
         or parsed.netloc.lower() != "raw.githubusercontent.com"
-        or not parsed.path.startswith("/humo8dy/CTF/main/")
+        or not parsed.path.startswith(source_prefix)
     ):
         raise ValueError(f"Refusing to fetch a non-source URL: {url}")
 
-    # Raw GitHub is CDN-backed; a cache-buster avoids stale Markdown immediately
-    # after a source commit while Cache-Control asks intermediaries to revalidate.
-    cache_key = str(time.time_ns())
-    request_url = url + ("&" if parsed.query else "?") + "sync=" + cache_key
-    request = urllib.request.Request(
-        request_url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "text/plain,application/octet-stream;q=0.9,*/*;q=0.1",
-            "Cache-Control": "no-cache, no-store, max-age=0",
-            "Pragma": "no-cache",
-        },
+    source_path = urllib.parse.unquote(parsed.path[len(source_prefix):])
+    api_path = urllib.parse.quote(source_path, safe="/")
+    api_url = (
+        "https://api.github.com/repos/humo8dy/CTF/contents/"
+        + api_path
+        + "?ref=main&sync="
+        + str(time.time_ns())
     )
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Cache-Control": "no-cache, no-store, max-age=0",
+        "Pragma": "no-cache",
+    }
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    request = urllib.request.Request(api_url, headers=headers)
     retryable_statuses = {408, 425, 429, 500, 502, 503, 504}
     last_error: Exception | None = None
 
     for attempt in range(1, max_attempts + 1):
         try:
             with urllib.request.urlopen(request, timeout=25) as response:
-                return response.read()
+                payload = json.loads(response.read().decode("utf-8"))
+            if payload.get("encoding") != "base64" or not isinstance(payload.get("content"), str):
+                raise ValueError(f"Unexpected GitHub Contents API response for {source_path}")
+            return base64.b64decode(payload["content"], validate=False)
         except HTTPError as error:
             last_error = error
             if error.code not in retryable_statuses or attempt == max_attempts:
@@ -126,13 +138,13 @@ def request_bytes(url: str, max_attempts: int = 5) -> bytes:
             delay = min(16.0, 2.0 ** (attempt - 1))
 
         print(
-            f"Transient source fetch failure ({attempt}/{max_attempts}) for "
-            f"{url}: {last_error}. Retrying in {delay:g}s.",
+            f"Transient GitHub source fetch failure ({attempt}/{max_attempts}) for "
+            f"{source_path}: {last_error}. Retrying in {delay:g}s.",
             file=sys.stderr,
         )
         time.sleep(delay)
 
-    raise RuntimeError(f"Source fetch failed after {max_attempts} attempts: {url}") from last_error
+    raise RuntimeError(f"Source fetch failed after {max_attempts} attempts: {source_path}") from last_error
 
 
 def redact_flags(markdown: str) -> str:
