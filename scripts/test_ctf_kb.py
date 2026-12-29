@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import html
 """Structural and rendering regression checks for the CTF Knowledge Base."""
 from __future__ import annotations
 
