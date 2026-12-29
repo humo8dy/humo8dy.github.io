@@ -175,7 +175,7 @@ def main() -> int:
     for card_html in re.findall(r'<a class="kb-result"[^>]*>.*?</a>', explorer_html, flags=re.S):
         chip_labels = [
             html.unescape(label).strip().casefold()
-            for label in re.findall(r'<span class="kb-chip(?:\\s+[^"]+)?">([^<]*)</span>', card_html)
+            for label in re.findall(r'<span class="kb-chip(?:\s+[^"]+)?">([^<]*)</span>', card_html)
         ]
         if len(chip_labels) != len(set(chip_labels)):
             raise SystemExit("A static CTF card contains duplicate metadata chips.")
