@@ -57,11 +57,14 @@ def main() -> int:
     track_numbers = re.findall(r'class="track-code">(\d+)</span>', tracks.group(1) if tracks else "")
     if track_numbers != [f"{index:02d}" for index in range(1, 7)]:
         raise SystemExit(f"Education and training card numbering is not sequential: {track_numbers}")
-    if "Universal Advanced Solutions (UAS)" not in experience or "Oct 2024 – Dec 2024" not in experience:
-        raise SystemExit("The documented UAS role is missing from the Experience timeline.")
+    transition = "Career Transition &amp; Professional Development"
+    if transition not in experience or "Oct 2024 – Mar 2025" not in experience:
+        raise SystemExit("The approved career-transition entry is missing from the Experience timeline.")
     home = (ROOT / "index.html").read_text(encoding="utf-8")
-    if "Universal Advanced Solutions (UAS)" not in home:
-        raise SystemExit("The UAS role is missing from the homepage career snapshot.")
+    if transition not in home or "Oct 2024 – Mar 2025" not in home:
+        raise SystemExit("The approved career-transition entry is missing from the homepage snapshot.")
+    if "Universal Advanced Solutions" in experience or "Universal Advanced Solutions" in home:
+        raise SystemExit("A former employer name remains in the public career timeline.")
     if "ARCHITECTURE EVIDENCE" not in home:
         raise SystemExit("The homepage architecture evidence section is missing.")
     if experience.count("DUAL DEGREE") != 2:
