@@ -82,8 +82,70 @@ def remove_known_missing_images(markdown: str, source_url: str) -> str:
             markdown = markdown.rstrip() + "\n\n" + note
     return markdown
 
+_SOURCE_REF: str | None = None
+
+
+def resolve_source_ref(max_attempts: int = 5) -> str:
+    """Resolve main once and pin all files in a sync run to one immutable commit."""
+    global _SOURCE_REF
+    if _SOURCE_REF:
+        return _SOURCE_REF
+
+    api_url = (
+        "https://api.github.com/repos/humo8dy/CTF/branches/main?sync="
+        + str(time.time_ns())
+    )
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Cache-Control": "no-cache, no-store, max-age=0",
+        "Pragma": "no-cache",
+    }
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    request = urllib.request.Request(api_url, headers=headers)
+    retryable_statuses = {408, 425, 429, 500, 502, 503, 504}
+    last_error: Exception | None = None
+
+    for attempt in range(1, max_attempts + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=25) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            commit_sha = payload.get("commit", {}).get("sha")
+            if not isinstance(commit_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_sha):
+                raise ValueError("GitHub did not return a valid CTF main commit SHA.")
+            _SOURCE_REF = commit_sha
+            print(f"Syncing humo8dy/CTF at immutable commit {_SOURCE_REF}.")
+            return _SOURCE_REF
+        except HTTPError as error:
+            last_error = error
+            if error.code not in retryable_statuses or attempt == max_attempts:
+                raise
+            retry_after = error.headers.get("Retry-After", "") if error.headers else ""
+            try:
+                delay = min(30.0, max(1.0, float(retry_after)))
+            except (TypeError, ValueError):
+                delay = min(16.0, 2.0 ** (attempt - 1))
+        except (URLError, TimeoutError) as error:
+            last_error = error
+            if attempt == max_attempts:
+                raise
+            delay = min(16.0, 2.0 ** (attempt - 1))
+
+        print(
+            f"Transient source-ref lookup failure ({attempt}/{max_attempts}): "
+            f"{last_error}. Retrying in {delay:g}s.",
+            file=sys.stderr,
+        )
+        time.sleep(delay)
+
+    raise RuntimeError("Could not resolve the CTF source commit.") from last_error
+
+
 def request_bytes(url: str, max_attempts: int = 5) -> bytes:
-    """Fetch source bytes through GitHub's Contents API with transient retries."""
+    """Fetch source bytes from GitHub's Contents API at one immutable commit."""
     parsed = urllib.parse.urlparse(url)
     source_prefix = "/humo8dy/CTF/main/"
     if (
@@ -98,15 +160,13 @@ def request_bytes(url: str, max_attempts: int = 5) -> bytes:
     api_url = (
         "https://api.github.com/repos/humo8dy/CTF/contents/"
         + api_path
-        + "?ref=main&sync="
-        + str(time.time_ns())
+        + "?ref="
+        + resolve_source_ref()
     )
     headers = {
         "User-Agent": USER_AGENT,
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "Cache-Control": "no-cache, no-store, max-age=0",
-        "Pragma": "no-cache",
     }
     token = os.environ.get("GITHUB_TOKEN")
     if token:
