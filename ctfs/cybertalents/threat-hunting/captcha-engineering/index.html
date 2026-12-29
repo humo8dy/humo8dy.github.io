@@ -112,7 +112,7 @@
 <p>I first checked the PowerShell ConsoleHost history folder at:
    </p><div class="language-text highlight"><pre><span></span><code>C:\Users\kill\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\
 </code></pre></div>
-   The folder was not present, which strongly indicated that the victim did not type the command into a PowerShell window directly—instead, they likely used the Windows <strong>Run</strong> dialog (<code>Win + R</code>), which is the signature technique of a <strong>ClickFix</strong> attack.<p></p>
+   The folder was not present, so there was no PSReadLine history to confirm interactive PowerShell input. This absence alone did not identify where the command was entered; the <code>RunMRU</code> check below provides direct evidence for a Run-dialog entry.<p></p>
 </li>
 <li>
 <p>To verify this, I navigated to <code>C:\Users\kill\</code> in FTK Imager and exported <strong><code>NTUSER.DAT</code></strong> (the user's registry hive).</p>
