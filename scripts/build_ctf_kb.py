@@ -536,7 +536,8 @@ def main() -> int:
     seen_routes: set[str] = set()
     ordered = sorted(writeups, key=lambda item: (str(item.get("category", "")).casefold(), str(item.get("title", "")).casefold()))
     previous_next: dict[str, tuple[dict | None, dict | None]] = {}
-    for index, entry in enumerate(ordered):
+    platform_groups: dict[str, list[dict]] = {}
+    for entry in ordered:
         writeup_id = str(entry["id"])
         if writeup_id in seen_ids:
             raise SystemExit(f"Duplicate write-up id: {writeup_id}")
@@ -547,7 +548,16 @@ def main() -> int:
             raise SystemExit(f"Duplicate route in manifest: {route_key}")
         seen_routes.add(route_key)
         safe_relative_content_path(str(entry["contentPath"]))
-        previous_next[writeup_id] = (ordered[index - 1] if index else None, ordered[index + 1] if index + 1 < len(ordered) else None)
+        platform_key = str(entry.get("platformLabel") or entry.get("platform") or "").casefold()
+        platform_groups.setdefault(platform_key, []).append(entry)
+
+    for platform_entries in platform_groups.values():
+        for index, entry in enumerate(platform_entries):
+            writeup_id = str(entry["id"])
+            previous_next[writeup_id] = (
+                platform_entries[index - 1] if index else None,
+                platform_entries[index + 1] if index + 1 < len(platform_entries) else None,
+            )
 
     generated = 0
     for entry in writeups:
