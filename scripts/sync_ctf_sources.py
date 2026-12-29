@@ -207,6 +207,24 @@ def request_bytes(url: str, max_attempts: int = 5) -> bytes:
     raise RuntimeError(f"Source fetch failed after {max_attempts} attempts: {source_path}") from last_error
 
 
+def repair_legacy_captcha_markdown(markdown: str, writeup_id: str) -> str:
+    """Normalize a malformed legacy flag-code suffix in the CAPTCHA mirror."""
+    if writeup_id != "cybertalents-captcha-engineering":
+        return markdown
+    pattern = re.compile(
+        r"\\n`\\[REDACTED\\]``text\\s*\\nflag\\{REDACTED\\}\\s*```\\s*$",
+        re.I,
+    )
+    repaired, count = pattern.subn(
+        "\\n```text\\nflag{REDACTED}\\n```",
+        markdown,
+        count=1,
+    )
+    if count:
+        print("Repaired legacy CAPTCHA Engineering final code block.")
+    return repaired
+
+
 def redact_flags(markdown: str) -> str:
     markdown = FLAG_BRACES.sub("flag{REDACTED}", markdown)
 
@@ -283,6 +301,7 @@ def main() -> int:
             continue
         raw = request_bytes(source_url).decode("utf-8-sig")
         safe = redact_flags(raw)
+        safe = repair_legacy_captcha_markdown(safe, entry["id"])
         safe = remove_known_missing_images(safe, source_url)
         safe = mirror_relative_images(safe, source_url, target.parent, args.dry_run)
         target.parent.mkdir(parents=True, exist_ok=True)
