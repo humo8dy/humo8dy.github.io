@@ -74,10 +74,10 @@ def test_markdown_features() -> None:
     # Flag redaction must never consume the opening backticks of a following
     # fenced block when "flag:" is followed by a blank line.
     flag_fence = (
-        "The plaintext flag:\\n\\n"
-        "```text\\n"
-        "flag{example-value}\\n"
-        "```\\n"
+        "The plaintext flag:\n\n"
+        "```text\n"
+        "flag{example-value}\n"
+        "```\n"
     )
     redacted_flag_fence = sync_ctf_sources.redact_flags(flag_fence)
     if redacted_flag_fence.count("```") != 2 or "```text" not in redacted_flag_fence:
