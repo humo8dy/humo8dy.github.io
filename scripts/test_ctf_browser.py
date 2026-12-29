@@ -294,6 +294,23 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
               }
             }
           }
+          const overflowNodes = [...document.querySelectorAll("body *")]
+            .filter(element => element.getClientRects().length)
+            .map(element => {
+              const rect = element.getBoundingClientRect();
+              return {element, rect, style: getComputedStyle(element)};
+            })
+            .filter(item => item.rect.left < -1 || item.rect.right > window.innerWidth + 1)
+            .slice(0, 20)
+            .map(item => ({
+              tag: item.element.tagName,
+              id: item.element.id,
+              className: typeof item.element.className === "string" ? item.element.className : "",
+              left: Math.round(item.rect.left * 10) / 10,
+              right: Math.round(item.rect.right * 10) / 10,
+              position: item.style.position,
+              overflowX: item.style.overflowX
+            }));
           const heading = document.querySelector("main h1");
           const headingStyle = heading ? getComputedStyle(heading) : null;
           return {
@@ -301,6 +318,7 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
             documentWidth: document.documentElement.scrollWidth,
             bodyWidth: document.body.scrollWidth,
             offenders,
+            overflowNodes,
             headingSize: headingStyle ? parseFloat(headingStyle.fontSize) : 0,
             headingOpacity: headingStyle ? parseFloat(headingStyle.opacity) : 0
           };
