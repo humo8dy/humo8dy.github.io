@@ -470,18 +470,27 @@ def sync_static_explorer_cards(manifest: dict, check: bool) -> None:
             chips.append('<span class="kb-chip kb-chip-difficulty">' + html.escape(str(entry["difficulty"])) + "</span>")
         if entry.get("points"):
             chips.append('<span class="kb-chip">' + html.escape(str(entry["points"])) + " points</span>")
+        tools = list(dict.fromkeys(
+            str(tool).strip() for tool in (entry.get("tools") or []) if str(tool).strip()
+        ))[:2]
         seen = {
             str(entry.get("platformLabel") or entry.get("platform") or "").casefold(),
             str(entry.get("category") or "").casefold(),
             str(entry.get("difficulty") or "").casefold(),
+            *(tool.casefold() for tool in tools),
         }
         tag_count = 0
         for tag in entry.get("tags", []):
-            if str(tag).casefold() not in seen and tag_count < 3:
+            normalized_tag = str(tag).casefold()
+            if normalized_tag not in seen and tag_count < 3:
                 chips.append('<span class="kb-chip">' + html.escape(str(tag)) + "</span>")
+                seen.add(normalized_tag)
                 tag_count += 1
-        for tool in (entry.get("tools") or [])[:2]:
-            chips.append('<span class="kb-chip kb-chip-tool">' + html.escape(str(tool)) + "</span>")
+        for tool in tools:
+            normalized_tool = tool.casefold()
+            if normalized_tool not in seen:
+                chips.append('<span class="kb-chip kb-chip-tool">' + html.escape(tool) + "</span>")
+                seen.add(normalized_tool)
         cards.append(
             '<a class="kb-result" href="' + route + '">'
             '<div class="kb-result-top"><span>' + platform + " / " + category + "</span>"
