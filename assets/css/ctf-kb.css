@@ -97,6 +97,7 @@
 .kb-markdown,.kb-markdown p,.kb-markdown li{color:#d0dae4}
 .kb-markdown pre,.kb-code-block pre{max-width:100%;white-space:pre;overflow-x:auto}
 .kb-filter[hidden]{display:none!important}
+body[data-writeup-id] .kb-home-link{border-color:transparent;color:var(--kb-muted)!important;background:transparent}
 .kb-body :focus-visible{outline:2px solid #f5b942!important;outline-offset:3px!important;box-shadow:0 0 0 3px rgba(245,185,66,.16)}
 @media(max-width:390px){.kb-shell,.kb-topbar-inner{width:calc(100% - 24px)}.kb-top-nav a{font-size:10px}.kb-writeup-top h1{font-size:clamp(32px,10vw,38px)}.kb-article{padding-inline:12px}.kb-markdown{font-size:13px}.kb-meta-bar{overflow-wrap:anywhere}.kb-filter{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.kb-body *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
