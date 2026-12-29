@@ -109,9 +109,8 @@ by default the sms is base64 encoded, but the flag is (base64 encoded * 2) and x
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Key </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">xored</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <p><em>Result:</em> Running the script with <strong>Key 56</strong> successfully decrypted the payload into the plaintext flag:</p>
-<p>`[REDACTED]``text
-flag{REDACTED}
-```</p>
+<div class="language-text highlight"><pre><span></span><code>flag{REDACTED}
+</code></pre></div>
 <hr>
 <h2 id="conclusion">Conclusion</h2>
 <p>By properly extracting the memory dump, tracking the phishing indicators via <code>strings</code>, and reversing the custom encoding rule (Base64 + XOR transformation), we successfully uncovered the flag and solved the challenge! 🎯🚀</p></div>

@@ -24,17 +24,6 @@
   <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261229-static-ctf4">
   <script src="/assets/js/ctf-writeup.js?v=20261229-static-ctf4" defer></script>
   
-  <script>
-    window.MathJax = {
-      tex: {
-        inlineMath: [['\\(', '\\)'], ['$', '$']],
-        displayMath: [['\\[', '\\]'], ['$$', '$$']],
-        processEscapes: true
-      },
-      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
-    };
-  </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body class="kb-body" data-writeup-id="cybertalents-book-lover">
   <a class="skip-link" href="#kb-main">Skip to content</a>
@@ -225,42 +214,40 @@ grep<span class="w"> </span>-oE<span class="w"> </span><span class="s1">'[A-Za-z
 <div class="language-bash highlight"><pre><span></span><code>python3<span class="w"> </span>decode_source.py<span class="w"> </span>xxe_response.html
 </code></pre></div>
 <p>By default, it writes the redacted source to <code>index.php.redacted</code>. I can inspect the relevant section without exposing the flag:</p>
-<p>`[REDACTED]``bash
-sed -n '1,30p' index.php.redacted
-</p><div class="language-text highlight"><pre><span></span><code>**Relevant recovered source (flag assignment redacted):**
+<div class="language-bash highlight"><pre><span></span><code>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">'1,30p'</span><span class="w"> </span>index.php.redacted
+</code></pre></div>
+<p><strong>Relevant recovered source (flag assignment redacted):</strong></p>
+<div class="language-php highlight"><pre><span></span><code><span class="cp">&lt;?php</span>
+<span class="nv">$flag</span> <span class="o">=</span> <span class="sb">`[REDACTED]`</span><span class="p">;</span>
 
-```php
-&lt;?php
-$flag = `[REDACTED]`;
+<span class="nb">libxml_disable_entity_loader</span><span class="p">(</span><span class="k">false</span><span class="p">);</span>
 
-libxml_disable_entity_loader(false);
+<span class="k">if</span><span class="p">(</span><span class="nv">$_FILES</span><span class="p">){</span>
+  <span class="nv">$books</span> <span class="o">=</span> <span class="nv">$_FILES</span><span class="p">[</span><span class="s1">'books'</span><span class="p">];</span>
+  <span class="c1">// print_r($books);exit;</span>
+  <span class="k">if</span><span class="p">(</span><span class="nv">$books</span><span class="p">[</span><span class="s1">'type'</span><span class="p">]</span> <span class="o">!=</span> <span class="s1">'text/xml'</span><span class="p">){</span>
+    <span class="k">echo</span> <span class="s1">'Only xml Document Allowed'</span><span class="p">;</span>
+    <span class="k">exit</span><span class="p">;</span>
+  <span class="p">}</span>
 
-if($_FILES){
-  $books = $_FILES['books'];
-  // print_r($books);exit;
-  if($books['type'] != 'text/xml'){
-    echo 'Only xml Document Allowed';
-    exit;
-  }
+  <span class="c1">//check extention</span>
+  <span class="nv">$ext</span> <span class="o">=</span> <span class="nb">pathinfo</span><span class="p">(</span><span class="nv">$books</span><span class="p">[</span><span class="s1">'name'</span><span class="p">],</span> <span class="nx">PATHINFO_EXTENSION</span><span class="p">);</span>
+  <span class="k">if</span><span class="p">(</span><span class="nv">$ext</span> <span class="o">!=</span> <span class="s1">'xml'</span><span class="p">){</span>
+    <span class="k">echo</span> <span class="s1">'Only xml Extention Are Allowed'</span><span class="p">;</span>
+    <span class="k">exit</span><span class="p">;</span>
+  <span class="p">}</span>
 
-  //check extention
-  $ext = pathinfo($books['name'], PATHINFO_EXTENSION);
-  if($ext != 'xml'){
-    echo 'Only xml Extention Are Allowed';
-    exit;
-  }
+  <span class="nv">$xmlstr</span> <span class="o">=</span> <span class="nb">file_get_contents</span><span class="p">(</span><span class="nv">$books</span><span class="p">[</span><span class="s1">'tmp_name'</span><span class="p">]);</span>
+  <span class="nv">$doc</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">DOMDocument</span><span class="p">();</span>
 
-  $xmlstr = file_get_contents($books['tmp_name']);
-  $doc = new DOMDocument();
+  <span class="nv">$doc</span><span class="o">-&gt;</span><span class="na">loadXML</span><span class="p">(</span><span class="nv">$xmlstr</span><span class="p">,</span> <span class="nx">LIBXML_NOENT</span><span class="p">);</span>
+  <span class="nv">$items</span> <span class="o">=</span> <span class="nv">$doc</span><span class="o">-&gt;</span><span class="na">getElementsByTagName</span><span class="p">(</span><span class="s1">'book'</span><span class="p">);</span>
 
-  $doc-&gt;loadXML($xmlstr, LIBXML_NOENT);
-  $items = $doc-&gt;getElementsByTagName('book');
-
-  $name = $_POST['name'];
-  $content = nl2br($doc-&gt;textContent);
-}
-?&gt;
-</code></pre></div><p></p>
+  <span class="nv">$name</span> <span class="o">=</span> <span class="nv">$_POST</span><span class="p">[</span><span class="s1">'name'</span><span class="p">];</span>
+  <span class="nv">$content</span> <span class="o">=</span> <span class="nb">nl2br</span><span class="p">(</span><span class="nv">$doc</span><span class="o">-&gt;</span><span class="na">textContent</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="cp">?&gt;</span>
+</code></pre></div>
 <h3 id="analysis-of-the-vulnerable-code">Analysis of the Vulnerable Code</h3>
 <p>Two lines explain the vulnerability:</p>
 <div class="language-php highlight"><pre><span></span><code><span class="x">libxml_disable_entity_loader(false);</span>
