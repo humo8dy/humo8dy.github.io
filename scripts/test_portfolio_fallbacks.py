@@ -84,26 +84,26 @@ def main() -> int:
     for html_path in html_pages:
         source_html = html_path.read_text(encoding="utf-8")
         linkedin_hrefs.extend(
-            re.findall(r'href=["\\']([^"\\']*linkedin\\.com/in/[^"\\']*)["\\']', source_html, flags=re.I)
+            re.findall(r"""href=["']([^"']*linkedin\.com/in/[^"']*)["']""", source_html, flags=re.I)
         )
-        for image_match in re.finditer(r"<img\\b([^>]*)>", source_html, flags=re.S | re.I):
+        for image_match in re.finditer(r"<img\b([^>]*)>", source_html, flags=re.S | re.I):
             attributes = image_match.group(1)
-            alt_match = re.search(r'\\balt=["\\']([^"\\']*)["\\']', attributes, flags=re.I)
+            alt_match = re.search(r"""\balt=["']([^"']*)["']""", attributes, flags=re.I)
             if alt_match is None:
                 raise SystemExit(f"Image is missing an alt attribute: {html_path.relative_to(ROOT)}")
             if not alt_match.group(1).strip() and not re.search(
-                r'(?:aria-hidden=["\\']true["\\']|role=["\\']presentation["\\'])',
+                r"""(?:aria-hidden=["']true["']|role=["']presentation["'])""",
                 attributes,
                 flags=re.I,
             ):
                 raise SystemExit(f"Non-decorative image has empty alt text: {html_path.relative_to(ROOT)}")
-        for anchor_match in re.finditer(r"<a\\b([^>]*)>(.*?)</a>", source_html, flags=re.S | re.I):
+        for anchor_match in re.finditer(r"<a\b([^>]*)>(.*?)</a>", source_html, flags=re.S | re.I):
             attributes, contents = anchor_match.groups()
             if "<svg" not in contents.lower():
                 continue
-            text_contents = re.sub(r"<svg\\b.*?</svg>", "", contents, flags=re.S | re.I)
+            text_contents = re.sub(r"<svg\b.*?</svg>", "", contents, flags=re.S | re.I)
             text_contents = re.sub(r"<[^>]+>", "", text_contents).strip()
-            accessible_name = re.search(r'(?:aria-label|title)=["\\'][^"\\']+["\\']', attributes, flags=re.I)
+            accessible_name = re.search(r"""(?:aria-label|title)=["'][^"']+["']""", attributes, flags=re.I)
             if not text_contents and not accessible_name:
                 raise SystemExit(f"Icon-only link lacks an accessible name: {html_path.relative_to(ROOT)}")
         head = re.search(r"<head>(.*?)</head>", source_html, flags=re.S | re.I)
