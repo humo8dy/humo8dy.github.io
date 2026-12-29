@@ -64,15 +64,17 @@ def main() -> int:
         raise SystemExit("The UAS role is missing from the homepage career snapshot.")
     if "ARCHITECTURE EVIDENCE" not in home:
         raise SystemExit("The homepage architecture evidence section is missing.")
-    if "Download CV (PDF)" not in home or "Download CV (PDF)" not in not_found if False else False:
-        pass
     if experience.count("DUAL DEGREE") != 2:
         raise SystemExit("Both July 2021 B.Sc. cards must be labelled as a dual degree.")
 
     not_found = (ROOT / "404.html").read_text(encoding="utf-8")
-    for route in ("/", "/experience/", "/projects/", "/ctfs/"):
+    for route in ("/", "/experience/", "/projects/", "/ctfs/", "/contact/"):
         if f'href="{route}"' not in not_found:
             raise SystemExit(f"The custom 404 page is missing its {route} navigation link.")
+    if "Download CV (PDF)" not in home or "Download CV (PDF)" not in not_found:
+        raise SystemExit("Direct CV PDF links are missing from the homepage hero/footer or 404 page.")
+    if "[TODO: confirm" not in home or "[TODO: confirm" not in (ROOT / "contact/index.html").read_text(encoding="utf-8"):
+        raise SystemExit("Unconfirmed notice period must remain visibly marked as a TODO.")
 
     descriptions: dict[str, str] = {}
     required_meta = {
