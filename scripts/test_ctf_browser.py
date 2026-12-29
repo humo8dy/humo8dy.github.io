@@ -230,11 +230,13 @@ def check_explorer(browser, base_url: str) -> None:
         timeout=5000,
     )
     assert_category_chip_counts()
-    result_category = page.locator("#kb-results a.kb-result .kb-result-top span").first.inner_text().split(" / ")[-1]
     chips = page.locator("#kb-filters .kb-filter").evaluate_all(
         "buttons => buttons.map(button => ({category: button.dataset.category, count: Number(button.querySelector('span')?.textContent || 0)}))"
     )
-    selected_index = next(index for index, chip in enumerate(chips) if chip["category"] == result_category)
+    selected_index = next(
+        index for index, chip in enumerate(chips)
+        if chip["category"] and chip["count"] > 0
+    )
     selected_count = chips[selected_index]["count"]
     page.locator("#kb-filters .kb-filter").nth(selected_index).click()
     page.wait_for_function(
