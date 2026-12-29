@@ -255,6 +255,16 @@ def main() -> int:
                 raise SystemExit("Root-Me FTP trace details contain malformed nested Markdown list items.")
             if "[REDACTED_PASSWORD]" not in source or "[REDACTED_PASSWORD]" not in page:
                 raise SystemExit("Root-Me FTP must use the standard redacted-password placeholder.")
+            for incomplete in (
+                "the challenge specifically asks for the **FTP** password.",
+                "Credential-bearing endpoint details are omitted.",
+            ):
+                if incomplete in source + page:
+                    raise SystemExit("Root-Me FTP still contains the clipped redaction wording.")
+            if "Its credentials are redacted because they are unrelated to the FTP authentication question." not in source:
+                raise SystemExit("Root-Me FTP decoy explanation is not complete and grammatical.")
+            if "I filtered the capture to the FTP control session and omitted endpoint details that could expose authentication data." not in source:
+                raise SystemExit("Root-Me FTP endpoint explanation is not complete and grammatical.")
             code_sample = re.search(r"\x60\x60\x60python\s*(.*?)\x60\x60\x60", source, flags=re.S)
             code_records = re.findall(r'"Record (\d+)"', code_sample.group(1) if code_sample else "")
             if code_records != ["9"]:
@@ -264,6 +274,10 @@ def main() -> int:
                 raise SystemExit("CAPTCHA Engineering still overstates what the missing PSReadLine folder proves.")
             if "This absence alone did not identify where the command was entered" not in source:
                 raise SystemExit("CAPTCHA Engineering must distinguish missing PSReadLine history from RunMRU evidence.")
+            if "   * **File** ->" in source or "* <strong>File</strong> -&gt;" in page:
+                raise SystemExit("CAPTCHA Engineering still has a raw asterisk before the FTK Imager menu path.")
+            if "   - **File** -> **Add Evidence Item**" not in source:
+                raise SystemExit("CAPTCHA Engineering FTK Imager menu path is not formatted as a nested list item.")
         if "{{WRITEUP_" in page:
             raise SystemExit(f"Unresolved template placeholder: {page_path}")
         if "Loading the write-up" in page or "Open the source Markdown" in page:
