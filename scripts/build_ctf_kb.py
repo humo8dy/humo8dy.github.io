@@ -477,12 +477,12 @@ def sync_static_explorer_cards(manifest: dict, check: bool) -> None:
             str(entry.get("platformLabel") or entry.get("platform") or "").casefold(),
             str(entry.get("category") or "").casefold(),
             str(entry.get("difficulty") or "").casefold(),
-            *(tool.casefold() for tool in tools),
         }
+        tool_keys = {tool.casefold() for tool in tools}
         tag_count = 0
         for tag in entry.get("tags", []):
             normalized_tag = str(tag).casefold()
-            if normalized_tag not in seen and tag_count < 3:
+            if normalized_tag not in seen and normalized_tag not in tool_keys and tag_count < 3:
                 chips.append('<span class="kb-chip">' + html.escape(str(tag)) + "</span>")
                 seen.add(normalized_tag)
                 tag_count += 1
