@@ -212,11 +212,11 @@ def repair_legacy_captcha_markdown(markdown: str, writeup_id: str) -> str:
     if writeup_id != "cybertalents-captcha-engineering":
         return markdown
     pattern = re.compile(
-        r"\\n`\\[REDACTED\\]``text\\s*\\nflag\\{REDACTED\\}\\s*```\\s*$",
+        r"\n\x60\[REDACTED\]\x60\x60text\s*\nflag\{REDACTED\}\s*\x60{3}\s*$",
         re.I,
     )
     repaired, count = pattern.subn(
-        "\\n```text\\nflag{REDACTED}\\n```",
+        "\n\x60\x60\x60text\nflag{REDACTED}\n\x60\x60\x60",
         markdown,
         count=1,
     )
