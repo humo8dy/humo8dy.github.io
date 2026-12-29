@@ -7,6 +7,12 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
   const formatNumber = (value) => Number(value || 0).toLocaleString();
+  const formatDate = (value) => {
+    const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return "—";
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return match[3] + " " + months[Number(match[2]) - 1] + " " + match[1];
+  };
   const setStat = (key, value) => {
     const node = root.querySelector('[data-github-stat="' + key + '"]');
     if (node) node.textContent = value == null ? "N/A" : formatNumber(value);
@@ -30,15 +36,17 @@
     setStat("forks", summary.forks);
     setStat("publicCommits", summary.publicCommits);
 
-    const period = $("#github-period");
-    if (period && data.periodStart && data.periodEnd) period.textContent = data.periodStart + " — " + data.periodEnd;
-
     const heatmap = $("#github-heatmap");
     const contributions = Array.isArray(data.contributions) ? data.contributions : [];
-    if (heatmap && data.periodStart && data.periodEnd) {
+    const firstDate = contributions[0]?.date || data.periodStart;
+    const lastDate = contributions[contributions.length - 1]?.date || data.periodEnd;
+    const period = $("#github-period");
+    if (period && firstDate && lastDate) period.textContent = formatDate(firstDate) + " — " + formatDate(lastDate);
+
+    if (heatmap && firstDate && lastDate) {
       const counts = new Map(contributions.map((item) => [item.date, Number(item.count || 0)]));
-      const startParts = data.periodStart.split("-").map(Number);
-      const endParts = data.periodEnd.split("-").map(Number);
+      const startParts = firstDate.split("-").map(Number);
+      const endParts = lastDate.split("-").map(Number);
       const cursor = new Date(Date.UTC(startParts[0], startParts[1] - 1, startParts[2]));
       const end = new Date(Date.UTC(endParts[0], endParts[1] - 1, endParts[2]));
       cursor.setUTCDate(cursor.getUTCDate() - cursor.getUTCDay());
@@ -57,15 +65,19 @@
         const date = cursor.toISOString().slice(0, 10);
         const monthKey = date.slice(0, 7);
         const column = Math.floor((cursor.getTime() - gridStart.getTime()) / (7 * 24 * 60 * 60 * 1000));
-        if (date >= data.periodStart && date.slice(8, 10) === "01" && monthKey !== previousMonth) {
+        if (date >= firstDate && date.slice(8, 10) === "01" && monthKey !== previousMonth) {
           const markerDate = new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, 1));
           monthMarkers.push({ column, label: monthFormatter.format(markerDate) });
           previousMonth = monthKey;
         }
-        const count = counts.get(date) || 0;
-        const level = count === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((count / max) * 4)));
-        const label = date + ": " + count + " public commit" + (count === 1 ? "" : "s");
-        cells.push('<span class="contribution-cell level-' + level + '" title="' + escapeHTML(label) + '" aria-label="' + escapeHTML(label) + '"></span>');
+        if (date < firstDate || date > lastDate) {
+          cells.push('<span class="contribution-cell is-outside-range" aria-hidden="true"></span>');
+        } else {
+          const count = counts.get(date) || 0;
+          const level = count === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((count / max) * 4)));
+          const label = formatDate(date) + ": " + count + " public commit" + (count === 1 ? "" : "s");
+          cells.push('<span class="contribution-cell level-' + level + '" title="' + escapeHTML(label) + '" aria-label="' + escapeHTML(label) + '"></span>');
+        }
         cursor.setUTCDate(cursor.getUTCDate() + 1);
       }
       heatmap.innerHTML = cells.join("");
@@ -96,7 +108,7 @@
         const url = validUrl ? repo.url : "https://github.com/humo8dy";
         const name = escapeHTML(repo.name || "Repository");
         const description = escapeHTML(repo.description || (repo.name === "humo8dy.github.io" ? "Personal portfolio website." : "Public repository without a description."));
-        return '<article class="github-repo"><a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' + name + ' ↗</a><p>' + description + '</p><div class="github-repo-meta">' + (repo.language ? '<span>' + escapeHTML(repo.language) + '</span>' : '') + '<span>' + formatNumber(repo.stars) + (Number(repo.stars) === 1 ? ' star' : ' stars') + '</span><span>Updated ' + escapeHTML((repo.updatedAt || "").slice(0, 10) || "—") + '</span></div></article>';
+        return '<article class="github-repo"><a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' + name + ' ↗</a><p>' + description + '</p><div class="github-repo-meta">' + (repo.language ? '<span>' + escapeHTML(repo.language) + '</span>' : '') + '<span>' + formatNumber(repo.stars) + (Number(repo.stars) === 1 ? ' star' : ' stars') + '</span><span>Updated ' + escapeHTML(formatDate(repo.updatedAt) || "—") + '</span></div></article>';
       }).join("") : '<p class="github-empty">No public repositories were returned.</p>';
     }
 
@@ -106,7 +118,7 @@
       coverage.textContent = "Public commits authored in owned, non-fork public repositories only. Private repositories and non-commit contribution types are not included. Language bars show GitHub-reported source-code byte share." + (truncated ? " " + truncated + " repository history reached the collector's page limit." : "");
     }
     const updated = $("#github-updated");
-    if (updated) updated.textContent = "SNAPSHOT / UPDATED " + new Date(data.generatedAt).toLocaleString();
+    if (updated) updated.textContent = "SNAPSHOT / UPDATED " + formatDate(data.generatedAt);
   };
   fetch("/assets/data/github-activity.json", { cache: "no-cache" })
     .then((response) => {
