@@ -38,8 +38,11 @@ def main() -> int:
         raise SystemExit(f"Expected {len(source_ids)} expandable static project details; found {details_count}.")
     if '<noscript>' not in page or "Interactive filters and project dialogs require JavaScript." not in page:
         raise SystemExit("The Projects page should explain its no-JavaScript fallback.")
-    if "Tunisie Telecom — CS / IMS Support" not in fallback_html or "Tunisie Telecom — CS / IMS Support" not in data:
-        raise SystemExit("Tunisie Telecom CS / IMS Support scope is not consistent between fallback and project data.")
+    if "Tunisie Telecom — CS / IMS Integration &amp; Support" not in fallback_html or "Tunisie Telecom — CS / IMS Integration & Support" not in data:
+        raise SystemExit("The merged Tunisie Telecom CS / IMS integration and support card is missing.")
+    tunisie_cards = re.findall(r'<article id="project-tunisie-telecom-[^"]+"', fallback_html)
+    if len(tunisie_cards) != 1 or "Regional Integration" not in fallback_html or "Customer Support" not in fallback_html:
+        raise SystemExit("Tunisie Telecom support and regional integration must appear together in one project card.")
     if "project-static-details" not in styles:
         raise SystemExit("Static project details do not have the dedicated fallback styles.")
     if 'src="/assets/js/data.js?' not in page or 'src="/assets/js/projects.js?' not in page:
