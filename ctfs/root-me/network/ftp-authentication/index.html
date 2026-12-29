@@ -89,39 +89,33 @@
 <h3 id="the-trap-ebcdic-vs-ascii">The Trap: EBCDIC vs. ASCII</h3>
 <p>In the trace output, the right-hand column attempts to decode the payload bytes as <strong>EBCDIC</strong> instead of <strong>ASCII</strong>. Because of this:</p>
 <ul>
-<li>The <strong>Telnet</strong> session on port <code>23</code> (starting at Record 53) appears human-readable and exposes credentials (<code>SFLAN1</code> / <code>SF05SAF</code> in Record 72), which is a decoy since the challenge specifically asks for the <strong>FTP</strong> password.</li>
+<li>The <strong>Telnet</strong> session on port <code>23</code> (starting at Record 53) appears human-readable and exposes credentials (<code>[REDACTED_TELNET_USERNAME]</code> / <code>[REDACTED_TELNET_PASSWORD]</code> in Record 72), which is a decoy since the challenge specifically asks for the <strong>FTP</strong> password.</li>
 <li>The <strong>FTP</strong> control session on port <code>21</code> appears as garbled characters in the right-hand column, so we must read the <strong>Hex</strong> bytes directly and decode them as <strong>ASCII</strong>.</li>
 </ul>
 <h3 id="following-the-ftp-stream-port-21">Following the FTP Stream (Port 21)</h3>
-<p>Filtering for traffic between <code>10.20.144.150:35974</code> (client) and <code>10.20.144.151:21</code> (FTP server):</p>
+<p>Filtering for the FTP control session between the client and server. Credential-bearing endpoint details are omitted.</p>
 <ol>
 <li>
-<p><strong>Record 8 (Client <span class="arithmatex">\(\rightarrow\)</span> Server)</strong>
-   * <strong>Hex:</strong> <code>55 53 45 52 20 63 64 74 73 33 35 30 30 0D 0A</code>
-   * <strong>ASCII:</strong> <code>USER cdts3500\r\n</code></p>
+<p><strong>Record 8 (Client → Server)</strong></p>
+<ul><li><strong>Hex:</strong> <code>[REDACTED_CREDENTIAL_BYTES]</code></li><li><strong>ASCII:</strong> <code>USER [REDACTED_CREDENTIAL]\r\n</code></li></ul>
 </li>
 <li>
-<p><strong>Record 9 (Server <span class="arithmatex">\(\rightarrow\)</span> Client)</strong>
-   * <strong>Hex:</strong> <code>33 33 31 20 45 6E 74 65 72 20 70 61 73 73 77 6F 72 64 2E 0D 0A</code>
-   * <strong>ASCII:</strong> <code>331 Enter password.\r\n</code></p>
+<p><strong>Record 9 (Server → Client)</strong></p>
+<ul><li><strong>Hex:</strong> <code>33 33 31 20 45 6E 74 65 72 20 70 61 73 73 77 6F 72 64 2E 0D 0A</code></li><li><strong>ASCII:</strong> <code>331 Enter password.\r\n</code></li></ul>
 </li>
 <li>
-<p><strong>Record 11 (Client <span class="arithmatex">\(\rightarrow\)</span> Server)</strong>
-   * <strong>Hex:</strong> <code>50 41 53 53 20 63 64 74 73 33 35 30 30 0D 0A</code>
-   * <strong>ASCII:</strong> <code>PASS cdts3500\r\n</code></p>
+<p><strong>Record 11 (Client → Server)</strong></p>
+<ul><li><strong>Hex:</strong> <code>[REDACTED_CREDENTIAL_BYTES]</code></li><li><strong>ASCII:</strong> <code>PASS [REDACTED_PASSWORD]\r\n</code></li></ul>
 </li>
 <li>
-<p><strong>Record 13 (Server <span class="arithmatex">\(\rightarrow\)</span> Client)</strong>
-   * <strong>Hex:</strong> <code>32 33 30 20 43 44 54 53 33 35 30 30 20 6C 6F 67 67 65 64 20 6F 6E 2E 0D 0A</code>
-   * <strong>ASCII:</strong> <code>230 CDTS3500 logged on.\r\n</code></p>
+<p><strong>Record 13 (Server → Client)</strong></p>
+<ul><li><strong>Hex:</strong> <code>[REDACTED_SERVER_RESPONSE_BYTES]</code></li><li><strong>ASCII:</strong> <code>230 [REDACTED_CREDENTIAL] logged on.\r\n</code></li></ul>
 </li>
 </ol>
 <h3 id="quick-verification-python">Quick Verification (Python)</h3>
 <div class="language-python highlight"><pre><span></span><code><span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"Record 8"</span><span class="p">:</span> <span class="s2">"555345522063647473333530300D0A"</span><span class="p">,</span>
+    <span class="c1"># Credential-bearing frames are intentionally omitted from this public example.</span>
     <span class="s2">"Record 9"</span><span class="p">:</span> <span class="s2">"33333120456E7465722070617373776F72642E0D0A"</span><span class="p">,</span>
-    <span class="s2">"Record 11"</span><span class="p">:</span> <span class="s2">"504153532063647473333530300D0A"</span><span class="p">,</span>
-    <span class="s2">"Record 13"</span><span class="p">:</span> <span class="s2">"323330204344545333353030206C6F67676564206F6E2E0D0A"</span><span class="p">,</span>
 <span class="p">}</span>
 
 <span class="k">for</span> <span class="n">rec</span><span class="p">,</span> <span class="n">hex_str</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -129,8 +123,8 @@
 </code></pre></div>
 <hr>
 <h2 id="flag-password">Flag / Password</h2>
-<p>Note that while the server echoes the username in uppercase (<code>CDTS3500</code>), the actual password sent by the client in the <code>PASS</code> command is lowercase:</p>
-<p><strong><code>cdts3500</code></strong></p></div>
+<p>The FTP password was recovered from the client&#39;s <code>PASS</code> command. The credential value and corresponding packet bytes are intentionally redacted:</p>
+<p><strong><code>[REDACTED_PASSWORD]</code></strong></p></div>
         <div class="kb-article-end"><a href="/ctfs/">← BACK TO CTF EXPLORER</a><a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a></div>
       </article>
     </section>
