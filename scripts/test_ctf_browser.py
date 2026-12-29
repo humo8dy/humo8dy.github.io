@@ -288,10 +288,10 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
             timeout=5000,
         )
         period = page.locator("#github-period").inner_text()
-        if not re.fullmatch(r"\\d{2} [A-Z][a-z]{2} \\d{4} — \\d{2} [A-Z][a-z]{2} \\d{4}", period):
+        if not re.fullmatch(r"\d{2} [A-Z][a-z]{2} \d{4} — \d{2} [A-Z][a-z]{2} \d{4}", period):
             raise AssertionError(f"Project heatmap range is not using the site date format: {period}")
         snapshot = page.locator("#github-updated").inner_text()
-        if not re.search(r"\\d{2} [A-Z][a-z]{2} \\d{4}$", snapshot):
+        if not re.search(r"\d{2} [A-Z][a-z]{2} \d{4}$", snapshot):
             raise AssertionError(f"Project snapshot date is not using the site date format: {snapshot}")
 
     metrics = page.evaluate(
