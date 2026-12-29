@@ -283,8 +283,8 @@ def correct_captcha_runmru_analysis(markdown: str) -> str:
     old = (
         "The folder was not present, which strongly indicated that the victim did not type "
         "the command into a PowerShell window directly—instead, they likely used the Windows "
-        + chr(96) + "Run" + chr(96) + " dialog (" + chr(96) + "Win + R" + chr(96)
-        + "), which is the signature technique of a " + chr(96) + "ClickFix" + chr(96) + " attack."
+        + "**Run** dialog (" + chr(96) + "Win + R" + chr(96)
+        + "), which is the signature technique of a **ClickFix** attack."
     )
     replacement = (
         "The folder was not present, so there was no PSReadLine history to confirm interactive "
