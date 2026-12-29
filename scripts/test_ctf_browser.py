@@ -182,6 +182,22 @@ def check_explorer(browser, base_url: str) -> None:
         "document.querySelectorAll('#kb-results a.kb-result').length === 31",
         timeout=5000,
     )
+    filtered_response = page.goto(
+        base_url.rstrip("/") + "/ctfs/?platform=CyberTalents",
+        wait_until="domcontentloaded",
+    )
+    if filtered_response is None or filtered_response.status != 200:
+        raise AssertionError("CyberTalents filter deep link did not return HTTP 200.")
+    page.wait_for_function(
+        "document.querySelectorAll('#kb-results a.kb-result').length === 28",
+        timeout=5000,
+    )
+    heading = page.locator("#kb-results-heading")
+    if heading.inner_text() != "CyberTalents write-ups":
+        raise AssertionError(f"Platform filter heading is incorrect: {heading.inner_text()}")
+    if page.locator("#kb-visible-count").inner_text() != "28 / 31 WRITE-UPS":
+        raise AssertionError("CyberTalents deep link count is incorrect.")
+
     search = page.locator("#kb-search")
     search.fill("FTK Imager")
     page.wait_for_function(
@@ -193,6 +209,8 @@ def check_explorer(browser, base_url: str) -> None:
         "Array.from(document.querySelectorAll('#kb-results a.kb-result')).some(card => card.textContent.includes('Silver ASM'))",
         timeout=5000,
     )
+    if not heading.inner_text().startswith("Search results / CyberTalents"):
+        raise AssertionError(f"Search/filter heading did not update: {heading.inner_text()}")
     if errors:
         raise AssertionError(f"Browser errors on the CTF explorer: {errors}")
     context.close()
@@ -243,6 +261,66 @@ def check_mobile_navigation(browser, base_url: str, route: str, ctf: bool = Fals
 
     if page_errors:
         raise AssertionError(f"Browser errors on mobile navigation route {route}: {page_errors}")
+    context.close()
+
+
+def check_responsive_layout(browser, base_url: str, route: str, width: int) -> None:
+    """Check primary content stays within the viewport at phone and tablet widths."""
+    context = browser.new_context(viewport={"width": width, "height": 900})
+    page = context.new_page()
+    mock_optional_cdn(page)
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    response = page.goto(base_url.rstrip("/") + route, wait_until="domcontentloaded")
+    if response is None or response.status != 200:
+        raise AssertionError(f"Responsive route did not return HTTP 200 at {width}px: {route}")
+
+    metrics = page.evaluate(
+        """() => {
+          const selectors = [
+            "main", "main h1", ".topbar", ".kb-topbar-inner", ".hero",
+            ".page-intro", ".home-experience-grid", ".projects-grid",
+            ".project-featured-grid", ".timeline", ".tracks-grid",
+            ".contact-layout-refined", ".kb-shell", ".kb-explorer",
+            ".kb-sidebar", ".kb-main-panel", ".kb-results", ".kb-article-layout"
+          ];
+          const offenders = [];
+          for (const selector of selectors) {
+            for (const element of document.querySelectorAll(selector)) {
+              if (!element.getClientRects().length) continue;
+              const rect = element.getBoundingClientRect();
+              if (rect.left < -1 || rect.right > window.innerWidth + 1) {
+                offenders.push({selector, left: rect.left, right: rect.right});
+              }
+            }
+          }
+          const heading = document.querySelector("main h1");
+          const headingStyle = heading ? getComputedStyle(heading) : null;
+          return {
+            viewport: window.innerWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            bodyWidth: document.body.scrollWidth,
+            offenders,
+            headingSize: headingStyle ? parseFloat(headingStyle.fontSize) : 0,
+            headingOpacity: headingStyle ? parseFloat(headingStyle.opacity) : 0
+          };
+        }"""
+    )
+    if metrics["documentWidth"] > width + 1 or metrics["bodyWidth"] > width + 1:
+        raise AssertionError(f"Horizontal page overflow at {width}px on {route}: {metrics}")
+    if metrics["offenders"]:
+        raise AssertionError(f"Primary content exceeds the viewport at {width}px on {route}: {metrics['offenders']}")
+    if metrics["headingSize"] < 28 or metrics["headingOpacity"] < 0.95:
+        raise AssertionError(f"Primary heading is not immediately readable at {width}px on {route}: {metrics}")
+    if route == "/contact/":
+        contact_heading = page.locator("#contact-title")
+        style = contact_heading.evaluate(
+            "element => ({opacity: getComputedStyle(element).opacity, filter: getComputedStyle(element).filter})"
+        )
+        if float(style["opacity"]) < 0.95 or style["filter"] not in ("none", "blur(0px)"):
+            raise AssertionError(f"Contact heading initially renders blurred at {width}px: {style}")
+    if errors:
+        raise AssertionError(f"Browser errors at {width}px on {route}: {errors}")
     context.close()
 
 
@@ -303,7 +381,11 @@ def main() -> int:
                     f"interactive headings={interactive_headings}, TOC={interactive_toc}"
                 )
             check_explorer(browser, args.base_url)
-            print("PASS /ctfs/: 31 static cards, FTK Imager search, x86-64 Assembly search.")
+            print("PASS /ctfs/: 31 static cards, CyberTalents=28 filter deep link and dynamic headings.")
+            for route in ["/", "/experience/", "/projects/", "/ctfs/", "/contact/"]:
+                for width in (375, 768):
+                    check_responsive_layout(browser, args.base_url, route, width)
+                    print(f"PASS responsive layout {width}px: {route}")
             for route in ["/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/"]:
                 check_mobile_navigation(browser, args.base_url, route)
                 print(f"PASS mobile portfolio navigation: {route}")
