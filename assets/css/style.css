@@ -821,3 +821,12 @@ body{
 /* Semantic H1 page-title equivalents for secondary routes */
 .section-heading-row h1,.contact-copy h1{font:600 clamp(42px,5.8vw,70px)/1.05 var(--display);letter-spacing:-.075em;margin:0;}
 .section-heading-row h1 em,.contact-copy h1 em{font-style:normal;color:var(--emerald);}
+
+
+/* Accessibility hardening: readable secondary copy, mono labels and reduced motion. */
+:root{--muted:#b0beb6;--muted-2:#9aa9a0}
+:where(.hero-kicker,.hero-role,.hero-status,.status-label,.section-marker,.marker-note,.eyebrow,.timeline-date,.timeline-role,.track-status,.case-study-kicker,.case-study-step span,.case-study-footer,.project-feature-label,.project-feature-stat span,.contact-bottom,.footer-availability,.console-live,.console-foot,.scroll-nudge){font-size:max(10px,1em)}
+:where(.timeline-date,.track-status,.case-study-kicker,.case-study-step span,.case-study-footer,.project-feature-label,.contact-bottom){color:#aab9b0}
+:where(.hero-intro,.timeline-content>p,.track-card p,.dialog-content p,.contact-copy-refined>p,.home-contact-copy>p:last-child){color:#c0ccc5}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #f5b942!important;outline-offset:3px!important;box-shadow:0 0 0 3px rgba(245,185,66,.16)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal{opacity:1!important;transform:none!important}.back-to-top{transition:none!important}}
