@@ -46,8 +46,65 @@ def main() -> int:
         raise SystemExit("The interactive project data/controller scripts are not connected.")
     if 'renderProjects("all")' not in controller:
         raise SystemExit("Project filters no longer initialize the interactive project cards.")
+    if "visibleProjects.indexOf(project)" not in controller:
+        raise SystemExit("Featured and regular project cards must share one sequential numbering source.")
+    project_numbers = re.findall(r'<span class="project-accent">(\\d+)</span>', fallback_html)
+    if project_numbers != [f"{index:02d}" for index in range(1, len(source_ids) + 1)]:
+        raise SystemExit(f"Project card numbering is not sequential and unique: {project_numbers}")
 
-    print(f"Validated {len(source_ids)} static project cards, expandable details, metadata and interactive enhancement hooks.")
+    experience = (ROOT / "experience/index.html").read_text(encoding="utf-8")
+    tracks = re.search(r'<div class="tracks-grid">(.*?)</div>\\s*<p class="tracks-note"', experience, flags=re.S)
+    track_numbers = re.findall(r'class="track-code">(\\d+)</span>', tracks.group(1) if tracks else "")
+    if track_numbers != [f"{index:02d}" for index in range(1, 7)]:
+        raise SystemExit(f"Education and training card numbering is not sequential: {track_numbers}")
+    if "Universal Advanced Solutions (UAS)" not in experience or "Oct 2024 – Dec 2024" not in experience:
+        raise SystemExit("The documented UAS role is missing from the Experience timeline.")
+    if experience.count("DUAL DEGREE") != 2:
+        raise SystemExit("Both July 2021 B.Sc. cards must be labelled as a dual degree.")
+
+    not_found = (ROOT / "404.html").read_text(encoding="utf-8")
+    for route in ("/", "/experience/", "/projects/", "/ctfs/"):
+        if f'href="{route}"' not in not_found:
+            raise SystemExit(f"The custom 404 page is missing its {route} navigation link.")
+
+    descriptions: dict[str, str] = {}
+    required_meta = {
+        "description": r'<meta name="description" content="([^"]+)"',
+        "og:title": r'<meta property="og:title" content="([^"]+)"',
+        "og:description": r'<meta property="og:description" content="([^"]+)"',
+        "og:type": r'<meta property="og:type" content="([^"]+)"',
+        "og:url": r'<meta property="og:url" content="([^"]+)"',
+        "og:image": r'<meta property="og:image" content="([^"]+)"',
+    }
+    html_pages = [
+        path for path in ROOT.rglob("*.html")
+        if "scripts/templates" not in path.as_posix()
+    ]
+    for html_path in html_pages:
+        source_html = html_path.read_text(encoding="utf-8")
+        head = re.search(r"<head>(.*?)</head>", source_html, flags=re.S | re.I)
+        if not head:
+            raise SystemExit(f"Page has no head metadata block: {html_path.relative_to(ROOT)}")
+        for name, pattern in required_meta.items():
+            match = re.search(pattern, head.group(1), flags=re.S | re.I)
+            if not match:
+                raise SystemExit(f"Missing {name} metadata: {html_path.relative_to(ROOT)}")
+            value = match.group(1).strip()
+            if not value:
+                raise SystemExit(f"Empty {name} metadata: {html_path.relative_to(ROOT)}")
+            if name == "og:image" and value != "https://humo8dy.github.io/assets/images/og-card.png":
+                raise SystemExit(f"Unexpected Open Graph image: {html_path.relative_to(ROOT)}")
+            if name == "description":
+                if value in descriptions:
+                    raise SystemExit(
+                        f"Meta descriptions are not unique: {descriptions[value]} and {html_path.relative_to(ROOT)}"
+                    )
+                descriptions[value] = html_path.relative_to(ROOT).as_posix()
+
+    print(
+        f"Validated {len(source_ids)} project cards, sequential experience numbering, "
+        f"UAS and dual-degree entries, custom 404 links, and metadata for {len(html_pages)} pages."
+    )
     return 0
 
 
