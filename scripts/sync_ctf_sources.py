@@ -298,17 +298,27 @@ def main() -> int:
             total += 1
             continue
         raw = request_bytes(source_url).decode("utf-8-sig")
-        if entry["id"] == "cybertalents-fisherman":
-            print(
-                "[sync-debug] fisherman source "
-                f"path={entry['sourcePath']!r} bytes={len(raw.encode('utf-8'))} "
-                f"fences={len(re.findall(r'(?m)^\\s*\x60\x60\x60', raw))} "
-                f"tail={raw[-180:]!r}"
-            )
         safe = redact_flags(raw)
         safe = repair_legacy_flag_fence(safe, entry["id"])
         safe = remove_known_missing_images(safe, source_url)
         safe = mirror_relative_images(safe, source_url, target.parent, args.dry_run)
+        if entry["id"] == "cybertalents-fisherman":
+            source_fences = [
+                f"{number}:{line!r}"
+                for number, line in enumerate(raw.splitlines(), start=1)
+                if "```" in line
+            ]
+            output_fences = [
+                f"{number}:{line!r}"
+                for number, line in enumerate(safe.splitlines(), start=1)
+                if "```" in line
+            ]
+            print(
+                f"[sync-debug] fisherman source path={entry['sourcePath']!r} "
+                f"source bytes={len(raw.encode('utf-8'))} output bytes={len(safe.encode('utf-8'))}"
+            )
+            print(f"[sync-debug] source fences={source_fences!r}")
+            print(f"[sync-debug] output fences={output_fences!r}")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(safe, encoding="utf-8")
         total += 1
