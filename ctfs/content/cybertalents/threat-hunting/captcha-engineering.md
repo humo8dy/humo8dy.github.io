@@ -137,6 +137,6 @@ Reconstructing the full kill chain from start to finish:
 
 After submitting all six verified answers to `http://127.0.0.1:5000`, I received the final flag:
 
-`[REDACTED]``text
+```text
 flag{REDACTED}
 ```
