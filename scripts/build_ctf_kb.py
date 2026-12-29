@@ -58,11 +58,11 @@ BASE_ATTRIBUTES = {
 }
 
 FLAG_BRACES = re.compile(
-    r"\b(?:flag|ctf|cybertalents|htb|thm|root[\s-]?me|sae)\s*\{[^}\r\n]{0,240}\}",
+    r"\b(?:flag|ctf|cybertalents|htb|thm|root[ \t-]?me|sae)[ \t]*\{[^}\r\n]{0,240}\}",
     re.I,
 )
 FLAG_ASSIGNMENT = re.compile(
-    r"(\b(?:flag|secret)\s*(?:is|:|=)\s*)(?:\x60[^\x60\r\n]*\x60|\"[^\"\r\n]*\"|'[^'\r\n]*')",
+    r"(\b(?:flag|secret)[ \t]*(?:is|:|=)[ \t]*)(?:\x60[^\x60\r\n]*\x60|\"[^\"\r\n]*\"|'[^'\r\n]*')",
     re.I,
 )
 MATH_PATTERN = re.compile(r"(\$\$[\s\S]+?\$\$|\$[^$\r\n]+\$|\\\(|\\\[)", re.M)
@@ -97,7 +97,7 @@ def redact_flags(source: str) -> str:
     source = FLAG_BRACES.sub("flag{REDACTED}", source)
     source = FLAG_ASSIGNMENT.sub(lambda match: match.group(1) + "\x60[REDACTED]\x60", source)
     source = re.sub(
-        r"(\bflag\s*:\s*)(?!intentionally hidden|not included|redacted)([A-Za-z0-9_{}-]{8,})",
+        r"(\bflag[ \t]*:[ \t]*)(?!intentionally hidden|not included|redacted)([A-Za-z0-9_{}-]{8,})",
         r"\1[REDACTED]",
         source,
         flags=re.I,
