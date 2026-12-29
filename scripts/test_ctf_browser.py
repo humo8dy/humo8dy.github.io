@@ -224,10 +224,8 @@ def check_explorer(browser, base_url: str) -> None:
                 raise AssertionError(
                     f"Category chip {chip['category']!r} shows {chip['count']}, expected {expected}."
                 )
-            if chip["category"] and chip["count"] == 0:
-                visible = page.locator("#kb-filters .kb-filter").filter(has=page.locator("span")).filter(has_text=chip["category"]).is_visible()
-                if visible:
-                    raise AssertionError(f"Zero-count category chip should be hidden under active filters: {chip['category']}")
+            if chip["category"] and chip["count"] == 0 and not chip["hidden"]:
+                raise AssertionError(f"Zero-count category chip should be hidden under active filters: {chip['category']}")
 
     assert_category_chip_counts()
     search = page.locator("#kb-search")
