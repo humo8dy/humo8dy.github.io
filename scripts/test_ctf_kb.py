@@ -120,6 +120,38 @@ print("renderer works")
         raise SystemExit("Markdown TOC labels are incorrectly escaped.")
 
 
+
+def validate_fenced_code_blocks(source: str, label: str) -> None:
+    """Fail fast when Markdown contains an unclosed or malformed fenced block."""
+    open_marker: str | None = None
+    open_length = 0
+    open_line = 0
+
+    for line_number, line in enumerate(source.splitlines(), start=1):
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if not marker:
+            continue
+
+        fence = marker.group(1)
+        remainder = marker.group(2)
+        if open_marker is None:
+            open_marker = fence[0]
+            open_length = len(fence)
+            open_line = line_number
+            continue
+
+        closing = re.fullmatch(r" {0,3}(" + re.escape(open_marker) + r"{"+str(open_length)+r",})[ \\t]*", line)
+        if closing:
+            open_marker = None
+            open_length = 0
+            open_line = 0
+
+    if open_marker is not None:
+        raise SystemExit(
+            f"Unclosed Markdown code fence in {label}; opened on line {open_line}."
+        )
+
+
 def main() -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     writeups = manifest.get("writeups", [])
@@ -164,6 +196,7 @@ def main() -> int:
             raise SystemExit(f"Missing generated page or Markdown source: {entry['id']}")
         page = page_path.read_text(encoding="utf-8")
         source = source_path.read_text(encoding="utf-8")
+        validate_fenced_code_blocks(source, entry["contentPath"])
         if "{{WRITEUP_" in page:
             raise SystemExit(f"Unresolved template placeholder: {page_path}")
         if "Loading the write-up" in page or "Open the source Markdown" in page:
