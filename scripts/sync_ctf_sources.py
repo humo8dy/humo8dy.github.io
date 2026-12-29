@@ -238,6 +238,45 @@ def redact_flags(markdown: str) -> str:
     return markdown
 
 
+
+def sanitize_root_me_ftp_authentication(markdown: str) -> str:
+    """Redact recovered FTP credentials and render trace details as nested Markdown."""
+    replacements = {
+        "SFLAN1": "[REDACTED_TELNET_USERNAME]",
+        "SF05SAF": "[REDACTED_TELNET_PASSWORD]",
+        "cdts3500": "[REDACTED_PASSWORD]",
+        "CDTS3500": "[REDACTED_PASSWORD]",
+        "10.20.144.150:35974": "[CLIENT_ENDPOINT]",
+        "10.20.144.151:21": "[FTP_SERVER_ENDPOINT]",
+        "55 53 45 52 20 63 64 74 73 33 35 30 30 0D 0A": "[REDACTED_CREDENTIAL_BYTES]",
+        "50 41 53 53 20 63 64 74 73 33 35 30 30 0D 0A": "[REDACTED_CREDENTIAL_BYTES]",
+        "32 33 30 20 43 44 54 53 33 35 30 30 20 6C 6F 67 67 65 64 20 6F 6E 2E 0D 0A": "[REDACTED_SERVER_RESPONSE_BYTES]",
+        "555345522063647473333530300D0A": "[REDACTED_CREDENTIAL_BYTES]",
+        "504153532063647473333530300D0A": "[REDACTED_CREDENTIAL_BYTES]",
+        "323330204344545333353030206C6F67676564206F6E2E0D0A": "[REDACTED_SERVER_RESPONSE_BYTES]",
+    }
+    for original, replacement in replacements.items():
+        markdown = markdown.replace(original, replacement)
+
+    markdown = markdown.replace(
+        "data = {",
+        "data = {\n    # Credential-bearing frames are intentionally omitted from this public example.",
+        1,
+    )
+    for line in (
+        '    "Record 8": "[REDACTED_CREDENTIAL_BYTES]",',
+        '    "Record 11": "[REDACTED_CREDENTIAL_BYTES]",',
+        '    "Record 13": "[REDACTED_SERVER_RESPONSE_BYTES]",',
+    ):
+        markdown = markdown.replace(line + "\n", "")
+
+    normalized = []
+    for line in markdown.splitlines():
+        if line.startswith("   * **Hex:**") or line.startswith("   * **ASCII:**"):
+            line = "    - " + line.strip()[2:]
+        normalized.append(line)
+    return "\n".join(normalized) + "\n"
+
 def mirror_relative_images(markdown: str, source_url: str, destination: Path, dry_run: bool) -> str:
     destination.mkdir(parents=True, exist_ok=True)
 
@@ -299,6 +338,8 @@ def main() -> int:
             continue
         raw = request_bytes(source_url).decode("utf-8-sig")
         safe = redact_flags(raw)
+        if entry["id"] == "root-me-ftp-authentication":
+            safe = sanitize_root_me_ftp_authentication(safe)
         safe = repair_legacy_flag_fence(safe, entry["id"])
         safe = remove_known_missing_images(safe, source_url)
         safe = mirror_relative_images(safe, source_url, target.parent, args.dry_run)
