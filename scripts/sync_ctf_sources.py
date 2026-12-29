@@ -90,11 +90,17 @@ def request_bytes(url: str, max_attempts: int = 5) -> bytes:
     ):
         raise ValueError(f"Refusing to fetch a non-source URL: {url}")
 
+    # Raw GitHub is CDN-backed; a cache-buster avoids stale Markdown immediately
+    # after a source commit while Cache-Control asks intermediaries to revalidate.
+    cache_key = str(time.time_ns())
+    request_url = url + ("&" if parsed.query else "?") + "sync=" + cache_key
     request = urllib.request.Request(
-        url,
+        request_url,
         headers={
             "User-Agent": USER_AGENT,
             "Accept": "text/plain,application/octet-stream;q=0.9,*/*;q=0.1",
+            "Cache-Control": "no-cache, no-store, max-age=0",
+            "Pragma": "no-cache",
         },
     )
     retryable_statuses = {408, 425, 429, 500, 502, 503, 504}
