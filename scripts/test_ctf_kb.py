@@ -16,6 +16,7 @@ def html_escape_for_test(value: str) -> str:
     return html.escape(value)
 
 from build_ctf_kb import render_markdown
+import sync_ctf_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets/data/ctf-manifest.json"
@@ -70,6 +71,19 @@ class PageInspector(HTMLParser):
 
 
 def test_markdown_features() -> None:
+    # Flag redaction must never consume the opening backticks of a following
+    # fenced block when "flag:" is followed by a blank line.
+    flag_fence = (
+        "The plaintext flag:\\n\\n"
+        "```text\\n"
+        "flag{example-value}\\n"
+        "```\\n"
+    )
+    redacted_flag_fence = sync_ctf_sources.redact_flags(flag_fence)
+    if redacted_flag_fence.count("```") != 2 or "```text" not in redacted_flag_fence:
+        raise SystemExit("Flag redaction damaged a following Markdown code fence.")
+    validate_fenced_code_blocks(redacted_flag_fence, "flag-redaction fixture")
+
     source = """# Renderer fixture
 
 ## Analysis & output
