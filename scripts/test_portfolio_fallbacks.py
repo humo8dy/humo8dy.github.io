@@ -84,6 +84,9 @@ def main() -> int:
         "og:type": r'<meta property="og:type" content="([^"]+)"',
         "og:url": r'<meta property="og:url" content="([^"]+)"',
         "og:image": r'<meta property="og:image" content="([^"]+)"',
+        "twitter:card": r'<meta name="twitter:card" content="([^"]+)"',
+        "twitter:title": r'<meta name="twitter:title" content="([^"]+)"',
+        "twitter:description": r'<meta name="twitter:description" content="([^"]+)"',
     }
     html_pages = [
         path for path in ROOT.rglob("*.html")
@@ -118,6 +121,9 @@ def main() -> int:
         head = re.search(r"<head>(.*?)</head>", source_html, flags=re.S | re.I)
         if not head:
             raise SystemExit(f"Page has no head metadata block: {html_path.relative_to(ROOT)}")
+        canonical = re.search(r'<link rel="canonical" href="([^"]+)"', head.group(1), flags=re.S | re.I)
+        if not canonical or not canonical.group(1).startswith("https://humo8dy.github.io/"):
+            raise SystemExit(f"Missing or invalid canonical URL: {html_path.relative_to(ROOT)}")
         for name, pattern in required_meta.items():
             match = re.search(pattern, head.group(1), flags=re.S | re.I)
             if not match:
