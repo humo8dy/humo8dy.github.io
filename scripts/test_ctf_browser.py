@@ -198,6 +198,87 @@ def check_explorer(browser, base_url: str) -> None:
     context.close()
 
 
+
+def check_mobile_navigation(browser, base_url: str, route: str, ctf: bool = False) -> None:
+    """Verify the responsive menu exposes every navigation link and closes accessibly."""
+    context = browser.new_context(viewport={"width": 390, "height": 844})
+    page = context.new_page()
+    mock_optional_cdn(page)
+    page_errors: list[str] = []
+    page.on("pageerror", lambda error: page_errors.append(str(error)))
+
+    response = page.goto(base_url.rstrip("/") + route, wait_until="domcontentloaded")
+    if response is None or response.status != 200:
+        raise AssertionError(f"Mobile navigation route did not return HTTP 200: {route}")
+
+    toggle_selector = ".kb-menu-toggle" if ctf else ".menu-toggle"
+    nav_selector = ".kb-top-nav" if ctf else ".top-nav"
+    toggle = page.locator(toggle_selector)
+    nav = page.locator(nav_selector)
+    toggle.wait_for(state="visible", timeout=5000)
+    if nav.is_visible():
+        raise AssertionError(f"Mobile navigation should start closed: {route}")
+
+    link_count = nav.locator("a").count()
+    if link_count < 4:
+        raise AssertionError(f"Expected the full navigation to be present on {route}; found {link_count} links.")
+
+    toggle.click()
+    page.wait_for_function(
+        "(selector) => document.querySelector(selector)?.classList.contains('is-open')",
+        arg=nav_selector,
+    )
+    if not nav.is_visible() or nav.locator("a:visible").count() != link_count:
+        raise AssertionError(f"Not all navigation links are visible after opening the mobile menu: {route}")
+    if toggle.get_attribute("aria-expanded") != "true":
+        raise AssertionError(f"Mobile menu did not update aria-expanded on open: {route}")
+
+    page.keyboard.press("Escape")
+    page.wait_for_function(
+        "(selector) => !document.querySelector(selector)?.classList.contains('is-open')",
+        arg=nav_selector,
+    )
+    if nav.is_visible() or toggle.get_attribute("aria-expanded") != "false":
+        raise AssertionError(f"Mobile menu did not close accessibly with Escape: {route}")
+
+    if page_errors:
+        raise AssertionError(f"Browser errors on mobile navigation route {route}: {page_errors}")
+    context.close()
+
+
+def check_social_previews(browser, base_url: str) -> None:
+    """Verify share-card metadata is present on the public portfolio and write-up routes."""
+    routes = [
+        "/",
+        "/experience/",
+        "/projects/",
+        "/contact/",
+        "/case-studies/sccp-gt-inspector/",
+        "/ctfs/",
+        "/ctfs/cybertalents/threat-hunting/ghosted/",
+    ]
+    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = context.new_page()
+    mock_optional_cdn(page)
+    for route in routes:
+        response = page.goto(base_url.rstrip("/") + route, wait_until="domcontentloaded")
+        if response is None or response.status != 200:
+            raise AssertionError(f"Social-preview route did not return HTTP 200: {route}")
+        image = page.locator('meta[property="og:image"]').get_attribute("content")
+        card = page.locator('meta[name="twitter:card"]').get_attribute("content")
+        twitter_image = page.locator('meta[name="twitter:image"]').get_attribute("content")
+        width = page.locator('meta[property="og:image:width"]').get_attribute("content")
+        height = page.locator('meta[property="og:image:height"]').get_attribute("content")
+        if not image or not image.endswith("/assets/images/og-card.png"):
+            raise AssertionError(f"Open Graph image is missing or incorrect: {route}")
+        if card != "summary_large_image" or twitter_image != image:
+            raise AssertionError(f"Twitter large-image metadata is incomplete: {route}")
+        if width != "1200" or height != "630":
+            raise AssertionError(f"Open Graph image dimensions are incorrect: {route}")
+    context.close()
+
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8765")
@@ -223,6 +304,14 @@ def main() -> int:
                 )
             check_explorer(browser, args.base_url)
             print("PASS /ctfs/: 31 static cards, FTK Imager search, x86-64 Assembly search.")
+            for route in ["/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/"]:
+                check_mobile_navigation(browser, args.base_url, route)
+                print(f"PASS mobile portfolio navigation: {route}")
+            for route in ["/ctfs/", "/ctfs/cybertalents/threat-hunting/ghosted/"]:
+                check_mobile_navigation(browser, args.base_url, route, ctf=True)
+                print(f"PASS mobile CTF navigation: {route}")
+            check_social_previews(browser, args.base_url)
+            print("PASS social preview metadata: portfolio pages, CTF explorer and generated write-up.")
             browser.close()
     finally:
         server.terminate()

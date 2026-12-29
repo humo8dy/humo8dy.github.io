@@ -1,7 +1,50 @@
 (() => {
   "use strict";
   const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const $ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  function initKbNavigation() {
+    const nav = document.querySelector(".kb-top-nav");
+    const container = document.querySelector(".kb-topbar-inner");
+    if (!nav || !container) return;
+    document.documentElement.classList.add("js");
+    if (!nav.id) nav.id = "kb-primary-nav";
+
+    let toggle = container.querySelector(".kb-menu-toggle");
+    if (!toggle) {
+      toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "kb-menu-toggle";
+      toggle.setAttribute("aria-label", "Open navigation");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-controls", nav.id);
+      toggle.innerHTML = "<span></span><span></span>";
+      container.insertBefore(toggle, nav);
+    }
+
+    const closeMenu = () => {
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Open navigation");
+      nav.classList.remove("is-open");
+    };
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+      nav.classList.toggle("is-open", open);
+    });
+    nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+    document.addEventListener("click", (event) => {
+      if (nav.classList.contains("is-open") && !nav.contains(event.target) && !toggle.contains(event.target)) {
+        closeMenu();
+      }
+    });
+  }
+
+  initKbNavigation();
+
   const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const slugify = (value) => String(value).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const manifestUrl = "/assets/data/ctf-manifest.json";

@@ -1,6 +1,49 @@
 (() => {
   "use strict";
 
+  function initKbNavigation() {
+    const nav = document.querySelector(".kb-top-nav");
+    const container = document.querySelector(".kb-topbar-inner");
+    if (!nav || !container) return;
+    document.documentElement.classList.add("js");
+    if (!nav.id) nav.id = "kb-primary-nav";
+
+    let toggle = container.querySelector(".kb-menu-toggle");
+    if (!toggle) {
+      toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "kb-menu-toggle";
+      toggle.setAttribute("aria-label", "Open navigation");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-controls", nav.id);
+      toggle.innerHTML = "<span></span><span></span>";
+      container.insertBefore(toggle, nav);
+    }
+
+    const closeMenu = () => {
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Open navigation");
+      nav.classList.remove("is-open");
+    };
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+      nav.classList.toggle("is-open", open);
+    });
+    nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+    document.addEventListener("click", (event) => {
+      if (nav.classList.contains("is-open") && !nav.contains(event.target) && !toggle.contains(event.target)) {
+        closeMenu();
+      }
+    });
+  }
+
+  initKbNavigation();
+
   const toc = document.getElementById("kb-toc-list");
   const article = document.getElementById("kb-markdown");
   if (!toc || !article) return;
