@@ -136,7 +136,7 @@ La ou l'ocean s'aventure si loin au coeur des terres, le Parc naturel regional d
 <li><strong>Extraction Formula:</strong> The standard EMD formula <span class="arithmatex">\(f(g_1, g_2) = (g_1 + 2g_2) \bmod 5\)</span> produced the exact hidden message.</li>
 <li>
 <p><strong>Encoding Scheme:</strong> Each character is encoded as <strong>3 base-5 digits (MSB-first)</strong>:
-  $<span class="arithmatex">\(\text{char} = d_0 \cdot 25 + d_1 \cdot 5 + d_2\)</span>$</p>
+  \(\text{char} = d_0 \cdot 25 + d_1 \cdot 5 + d_2\)</p>
 </li>
 <li>
 <p>This also explains why the French text has no accented characters (<code>La</code>, <code>ocean</code>, <code>fierte</code>): 3 base-5 digits can only represent values from <code>0</code> to <code>124</code> (<span class="arithmatex">\(5^3 - 1\)</span>).</p>
