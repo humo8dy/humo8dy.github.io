@@ -172,6 +172,13 @@ def main() -> int:
     static_cards = re.findall(r'<a class="kb-result" href="([^"]+)">', explorer_html)
     if len(static_cards) != len(writeups):
         raise SystemExit(f"Expected {len(writeups)} static CTF cards; found {len(static_cards)}.")
+    for card_html in re.findall(r'<a class="kb-result"[^>]*>.*?</a>', explorer_html, flags=re.S):
+        chip_labels = [
+            html.unescape(label).strip().casefold()
+            for label in re.findall(r'<span class="kb-chip(?:\\s+[^"]+)?">([^<]*)</span>', card_html)
+        ]
+        if len(chip_labels) != len(set(chip_labels)):
+            raise SystemExit("A static CTF card contains duplicate metadata chips.")
     for entry in writeups:
         if entry["route"] not in static_cards:
             raise SystemExit(f"Static CTF card is missing: {entry['id']}")
