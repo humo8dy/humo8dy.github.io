@@ -277,6 +277,23 @@ def sanitize_root_me_ftp_authentication(markdown: str) -> str:
         normalized.append(line)
     return "\n".join(normalized) + "\n"
 
+
+def correct_captcha_runmru_analysis(markdown: str) -> str:
+    """Avoid treating a missing PSReadLine folder as proof of a Run-dialog entry."""
+    old = (
+        "The folder was not present, which strongly indicated that the victim did not type "
+        "the command into a PowerShell window directly—instead, they likely used the Windows "
+        + chr(96) + "Run" + chr(96) + " dialog (" + chr(96) + "Win + R" + chr(96)
+        + "), which is the signature technique of a " + chr(96) + "ClickFix" + chr(96) + " attack."
+    )
+    replacement = (
+        "The folder was not present, so there was no PSReadLine history to confirm interactive "
+        "PowerShell input. This absence alone did not identify where the command was entered; "
+        "the " + chr(96) + "RunMRU" + chr(96)
+        + " check below provides direct evidence for a Run-dialog entry."
+    )
+    return markdown.replace(old, replacement)
+
 def mirror_relative_images(markdown: str, source_url: str, destination: Path, dry_run: bool) -> str:
     destination.mkdir(parents=True, exist_ok=True)
 
@@ -340,6 +357,8 @@ def main() -> int:
         safe = redact_flags(raw)
         if entry["id"] == "root-me-ftp-authentication":
             safe = sanitize_root_me_ftp_authentication(safe)
+        if entry["id"] == "cybertalents-captcha-engineering":
+            safe = correct_captcha_runmru_analysis(safe)
         safe = repair_legacy_flag_fence(safe, entry["id"])
         safe = remove_known_missing_images(safe, source_url)
         safe = mirror_relative_images(safe, source_url, target.parent, args.dry_run)
