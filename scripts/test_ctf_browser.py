@@ -163,6 +163,11 @@ def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int
 
     if page.locator("#kb-markdown .kb-copy-code").count() == 0:
         raise AssertionError(f"Code-copy controls were not initialized: {route}")
+    if route.endswith("/captcha-engineering/"):
+        powershell = page.locator("#kb-markdown pre code").filter(has_text="HostApplication").first.inner_text()
+        required_lines = ("HostApplication=", "$U=", "$C=", "$B=", "&$B")
+        if not all(line in powershell for line in required_lines) or powershell.count("\n") < 4:
+            raise AssertionError("CAPTCHA Engineering PowerShell code lines were collapsed or lost.")
 
     if page_errors or console_errors:
         raise AssertionError(
