@@ -174,13 +174,33 @@ def main() -> int:
     static_cards = re.findall(r'<a class="kb-result" href="([^"]+)">', explorer_html)
     if len(static_cards) != len(writeups):
         raise SystemExit(f"Expected {len(writeups)} static CTF cards; found {len(static_cards)}.")
+    card_html_by_route = {}
     for card_html in re.findall(r'<a class="kb-result"[^>]*>.*?</a>', explorer_html, flags=re.S):
+        href = re.search(r'<a class="kb-result" href="([^"]+)"', card_html)
+        if not href:
+            raise SystemExit("A static CTF card is missing its route.")
+        route = html.unescape(href.group(1))
+        card_html_by_route[route] = card_html
         chip_labels = [
             html.unescape(label).strip().casefold()
             for label in re.findall(r'<span class="kb-chip(?:\s+[^"]+)?">([^<]*)</span>', card_html)
         ]
         if len(chip_labels) != len(set(chip_labels)):
-            raise SystemExit("A static CTF card contains duplicate metadata chips.")
+            raise SystemExit(f"Static CTF card contains duplicate metadata chips: {route}")
+
+    for entry in writeups:
+        card_html = card_html_by_route.get(entry["route"], "")
+        actual_tools = [
+            html.unescape(tool).strip().casefold()
+            for tool in re.findall(r'<span class="kb-chip kb-chip-tool">([^<]*)</span>', card_html)
+        ]
+        expected_tools = list(dict.fromkeys(
+            str(tool).strip().casefold()
+            for tool in (entry.get("tools") or [])
+            if str(tool).strip()
+        ))[:2]
+        if actual_tools != expected_tools:
+            raise SystemExit(f"Static CTF card tool chips are stale: {entry['id']}")
     for entry in writeups:
         if entry["route"] not in static_cards:
             raise SystemExit(f"Static CTF card is missing: {entry['id']}")
