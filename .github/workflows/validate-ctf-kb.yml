@@ -71,5 +71,11 @@ jobs:
 
       - name: Compile Python sources
         run: |
-          python -m py_compile scripts/build_ctf_kb.py scripts/sync_ctf_sources.py scripts/test_ctf_kb.py scripts/test_portfolio_fallbacks.py
+          python -m py_compile scripts/build_ctf_kb.py scripts/sync_ctf_sources.py scripts/test_ctf_kb.py scripts/test_ctf_browser.py scripts/test_portfolio_fallbacks.py
           python scripts/test_portfolio_fallbacks.py
+
+      - name: Install Chromium for browser regression tests
+        run: python -m playwright install --with-deps chromium
+
+      - name: Test static rendering, TOC navigation and scroll spy
+        run: python scripts/test_ctf_browser.py
