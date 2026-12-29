@@ -84,27 +84,6 @@ window.PORTFOLIO_DATA = {
       symbol: "ER"
     },
     {
-      id: "tunisie-telecom-cs-ims-support",
-      title: "Tunisie Telecom — CS / IMS Support",
-      eyebrow: "OPERATOR SUPPORT / VOICE CORE",
-      type: "CS / IMS / CUSTOMER SUPPORT",
-      category: "telecom-delivery",
-      categories: ["telecom-delivery"],
-      summary: "CS / IMS customer support focused on voice services, service issues and technical follow-up in the Tunisian operator environment.",
-      tags: ["CS / IMS", "Voice Services", "Customer Support", "Issue Follow-up"],
-      detail: "Operator-side Customer Support Engineer scope for Tunisie Telecom, focused on CS / IMS voice services, service issue triage and technical follow-up across the voice core.",
-      architecture: "Customer issue → service triage → CS / IMS investigation → technical follow-up and coordination.",
-      takeaways: [
-        "CS / IMS voice-service customer support.",
-        "Service issue triage and technical follow-up.",
-        "Detailed delivery and support cases will be added as they are documented."
-      ],
-      author: "Operator engagement / Tunisie Telecom",
-      link: "/experience/",
-      linkLabel: "View role context",
-      symbol: "TT"
-    },
-    {
       id: "orange-egypt-cs-ims",
       title: "Orange Egypt — CS / IMS Integration",
       eyebrow: "HUAWEI / CORE INTEGRATION",
@@ -148,23 +127,23 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "tunisie-telecom-cs-ims",
-      title: "Tunisie Telecom — Regional Integration",
-      eyebrow: "HUAWEI / REGIONAL INTEGRATION",
-      type: "OPERATOR DELIVERY / TUNISIA",
+      title: "Tunisie Telecom — CS / IMS Integration & Support",
+      eyebrow: "TUNISIE TELECOM / SUPPORT & REGIONAL INTEGRATION",
+      type: "CS / IMS / OPERATOR SUPPORT & DELIVERY",
       category: "telecom-delivery",
       categories: ["telecom-delivery"],
-      summary: "Cross-border CS / IMS node integration, live call-flow verification, roaming and handover interworking troubleshooting.",
-      tags: ["CS / IMS", "Regional Integration", "Roaming", "Interworking", "Call Flows"],
-      detail: "Huawei regional integration engagement for Tunisie Telecom. The recorded scope includes CS / IMS node integration, live call-flow verification, roaming and handover interworking troubleshooting.",
-      architecture: "Regional node integration → service and call-flow verification → roaming / handover interworking checks → troubleshooting and validation.",
+      summary: "Combined CS / IMS operator-side support and Huawei regional integration, including voice-service issue follow-up, node integration, live call-flow verification, roaming and handover interworking troubleshooting.",
+      tags: ["CS / IMS", "Customer Support", "Regional Integration", "Voice Services", "Call Flows", "Roaming", "Interworking", "Issue Follow-up"],
+      detail: "The recorded scope combines operator-side Customer Support Engineer work for Tunisie Telecom—voice-service issue triage and technical follow-up—with Huawei regional integration covering CS / IMS nodes, live call-flow verification, roaming and handover interworking troubleshooting.",
+      architecture: "Voice-service issue → service triage → CS / IMS node integration → live call-flow verification → roaming / handover interworking checks → technical follow-up.",
       takeaways: [
-        "Cross-border CS / IMS node integration.",
-        "Live call-flow verification.",
+        "Operator-side CS / IMS voice-service support, issue triage and technical follow-up.",
+        "Huawei CS / IMS node integration and live call-flow verification.",
         "Roaming and handover interworking troubleshooting."
       ],
-      author: "Regional delivery engagement / Huawei",
+      author: "Operator support / Huawei regional integration · Tunisie Telecom",
       link: "/experience/",
-      linkLabel: "View Huawei experience",
+      linkLabel: "View Huawei / operator experience",
       symbol: "TT"
     },
     {
