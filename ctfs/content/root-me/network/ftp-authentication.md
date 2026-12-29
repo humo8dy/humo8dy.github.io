@@ -13,11 +13,11 @@ At first glance, opening `ch1.pcap` in a text editor shows that it is **not** a 
 
 ### The Trap: EBCDIC vs. ASCII
 In the trace output, the right-hand column attempts to decode the payload bytes as **EBCDIC** instead of **ASCII**. Because of this:
-* The **Telnet** session on port `23` (starting at Record 53) appears human-readable and exposes credentials (`[REDACTED_TELNET_USERNAME]` / `[REDACTED_TELNET_PASSWORD]` in Record 72), which is a decoy since the challenge specifically asks for the **FTP** password.
+* The **Telnet** session on port `23` is a decoy; its credential values are intentionally redacted because the challenge specifically asks for the **FTP** password.
 * The **FTP** control session on port `21` appears as garbled characters in the right-hand column, so we must read the **Hex** bytes directly and decode them as **ASCII**.
 
 ### Following the FTP Stream (Port 21)
-Filtering for traffic between `[CLIENT_ENDPOINT]` (client) and `[FTP_SERVER_ENDPOINT]` (FTP server):
+Filtering for the FTP control session between the client and server. Credential-bearing endpoint details are omitted.
 
 1. **Record 8 (Client $\rightarrow$ Server)**
     - **Hex:** `[REDACTED_CREDENTIAL_BYTES]`
@@ -49,6 +49,6 @@ for rec, hex_str in data.items():
 ---
 
 ## Flag / Password
-Note that while the server echoes the username in uppercase (`[REDACTED_PASSWORD]`), the actual password sent by the client in the `PASS` command is lowercase:
+The FTP password was recovered from the client’s `PASS` command. The credential value and corresponding packet bytes are intentionally redacted:
 
 **`[REDACTED_PASSWORD]`**

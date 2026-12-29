@@ -89,11 +89,11 @@
 <h3 id="the-trap-ebcdic-vs-ascii">The Trap: EBCDIC vs. ASCII</h3>
 <p>In the trace output, the right-hand column attempts to decode the payload bytes as <strong>EBCDIC</strong> instead of <strong>ASCII</strong>. Because of this:</p>
 <ul>
-<li>The <strong>Telnet</strong> session on port <code>23</code> (starting at Record 53) appears human-readable and exposes credentials (<code>[REDACTED_TELNET_USERNAME]</code> / <code>[REDACTED_TELNET_PASSWORD]</code> in Record 72), which is a decoy since the challenge specifically asks for the <strong>FTP</strong> password.</li>
+<li>The <strong>Telnet</strong> session on port <code>23</code> is a decoy; its credential values are intentionally redacted because the challenge specifically asks for the <strong>FTP</strong> password.</li>
 <li>The <strong>FTP</strong> control session on port <code>21</code> appears as garbled characters in the right-hand column, so we must read the <strong>Hex</strong> bytes directly and decode them as <strong>ASCII</strong>.</li>
 </ul>
 <h3 id="following-the-ftp-stream-port-21">Following the FTP Stream (Port 21)</h3>
-<p>Filtering for traffic between <code>[CLIENT_ENDPOINT]</code> (client) and <code>[FTP_SERVER_ENDPOINT]</code> (FTP server):</p>
+<p>Filtering for the FTP control session between the client and server. Credential-bearing endpoint details are omitted.</p>
 <ol>
 <li>
 <p><strong>Record 8 (Client <span class="arithmatex">\(\rightarrow\)</span> Server)</strong></p>
@@ -135,7 +135,7 @@
 </code></pre></div>
 <hr>
 <h2 id="flag-password">Flag / Password</h2>
-<p>Note that while the server echoes the username in uppercase (<code>[REDACTED_PASSWORD]</code>), the actual password sent by the client in the <code>PASS</code> command is lowercase:</p>
+<p>The FTP password was recovered from the client’s <code>PASS</code> command. The credential value and corresponding packet bytes are intentionally redacted:</p>
 <p><strong><code>[REDACTED_PASSWORD]</code></strong></p></div>
         <div class="kb-article-end"><a href="/ctfs/">← BACK TO CTF EXPLORER</a><a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a></div>
       </article>
