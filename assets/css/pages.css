@@ -629,3 +629,43 @@
 
 /* Subtle Home availability note, aligned with the Contact page signal. */
 .hero-availability{max-width:520px;margin:8px 0 0;color:#aebdb5;font-size:10px;line-height:1.65;letter-spacing:.01em}.hero-availability span{margin-right:7px;color:#8de0b7;font:8px var(--mono);letter-spacing:.1em}
+
+
+/* Conversion, architecture proof and compact availability */
+.hero-availability-panel{display:grid;justify-items:start;gap:8px;margin:16px 0 0}
+.availability-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(16,185,129,.38);border-radius:999px;background:rgba(16,185,129,.10);color:#b9f4d8;font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.availability-badge i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px rgba(52,211,153,.55)}
+.hero-availability-panel p{margin:0;color:#c1cec6;font-size:12px;line-height:1.7}
+.hero-availability-panel .availability-note,.availability-panel .availability-note{color:#aab9b0;font-size:11px}
+.availability-note strong{color:#f2c879;font-weight:600}
+.availability-panel{display:grid;justify-items:start;gap:9px;margin-top:22px}
+.availability-panel p{margin:0;color:#c1cec6;font-size:13px;line-height:1.75}
+.footer-availability{display:grid;gap:3px;min-width:180px;color:#c0cec5;font:10px var(--mono);letter-spacing:.03em}
+.footer-availability small{color:#aab9b0;font-size:10px}
+.footer-availability a{color:#a9e9c7;font-size:10px}
+.home-project-attribution{margin:10px 0 0!important;color:#b8c8be!important;font-size:11px!important;line-height:1.65!important}
+.architecture-evidence-section{padding-top:82px}
+.architecture-evidence-section .section-heading-row>p{max-width:440px;color:#bdc9c1;font-size:13px;line-height:1.8}
+.architecture-caselet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.architecture-caselet{min-width:0;padding:19px;border:1px solid rgba(148,163,184,.17);border-radius:11px;background:linear-gradient(150deg,rgba(15,23,42,.76),rgba(8,13,18,.86))}
+.architecture-caselet h3{margin:12px 0;color:#e8f1eb;font:600 18px var(--display);letter-spacing:-.035em}
+.architecture-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0;padding:10px;border:1px solid rgba(16,185,129,.18);border-radius:8px;background:rgba(16,185,129,.045)}
+.architecture-flow span{color:#d2e4d9;font:10px var(--mono)}
+.architecture-flow i{color:#f2bd67;font-style:normal}
+.architecture-caselet dl{display:grid;gap:9px;margin:0}
+.architecture-caselet dt{color:#80e0b1;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.architecture-caselet dd{margin:0;color:#c1cec6;font-size:12px;line-height:1.7}
+.architecture-matrix-wrap{margin-top:18px;padding:18px;border:1px solid rgba(148,163,184,.16);border-radius:11px;background:rgba(9,15,21,.7)}
+.architecture-matrix-wrap h3{margin:0 0 12px;color:#e5eee8;font:600 17px var(--display)}
+.architecture-matrix-scroll{overflow-x:auto}
+.architecture-matrix{width:100%;min-width:560px;border-collapse:collapse}
+.architecture-matrix th,.architecture-matrix td{padding:10px 12px;border:1px solid rgba(148,163,184,.15);text-align:left;vertical-align:top;font-size:12px;line-height:1.65}
+.architecture-matrix thead th,.architecture-matrix tbody th{color:#9fe8c2;font:600 10px var(--mono)}
+.architecture-matrix td{color:#c5d0c9}
+.case-study-preview{margin:24px 0 18px}
+.case-study-preview img{display:block;width:100%;height:auto;border:1px solid rgba(16,185,129,.22);border-radius:10px;background:#05080c}
+.case-study-preview figcaption{margin-top:9px;color:#c0cdc5;font-size:11px;line-height:1.6}
+.case-study-subheading{margin:20px 0 10px;color:#e2eee7;font:600 17px var(--display)}
+@media(max-width:900px){.architecture-caselet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.architecture-caselet:last-child{grid-column:1/-1}}
+@media(max-width:720px){.architecture-caselet-grid{grid-template-columns:1fr}.architecture-caselet:last-child{grid-column:auto}.site-footer{flex-wrap:wrap;padding:18px 0}.footer-availability{flex:1 1 100%;order:5}.architecture-evidence-section{padding-top:58px}.architecture-evidence-section .section-heading-row{align-items:flex-start;flex-direction:column;gap:12px}.architecture-matrix-wrap{padding:13px}.hero-availability-panel p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.home-experience-card,.home-project-card,.architecture-caselet,.home-contact-cta{transition:none!important;transform:none!important}}
