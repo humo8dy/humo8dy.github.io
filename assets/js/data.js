@@ -36,7 +36,7 @@ window.PORTFOLIO_DATA = {
         { value: "477", label: "Checks: 289 core / 85 model / 103 GUI" }
       ],
       summary: "A shared-core C++17 offline auditor for sanitized SCCP GT hex records: BCD decoding, inferred MTP3 framing, expected DPC/SSN CSV audit, opt-in output masking, and heuristic duplicate / reverse OPC-DPC findings across Linux and Windows.",
-      tags: ["C++17", "SS7 / SCCP", "GTI 1–4 / BCD", "Byte & Nibble Offsets", "MTP3 Framing", "Duplicate / Ping-Pong", "Linux / Win32"],
+      tags: ["C++17", "SS7 / SCCP", "GTI 1–4 / BCD", "Byte & Nibble Offsets", "MTP3 Framing", "Heuristic Route-Pair Findings", "Linux / Win32"],
       detail: "SCCP GT Inspector v1.0.2 is an offline C++17 auditor for sanitized textual hexadecimal SCCP GT records. The Linux CLI, optional localhost web GUI and native Win32 GUI share the same parsing, analysis, model and report-generation core.",
       architecture: "Hex records → byte or exact nibble header slicing → framing selection and bounds checks (legacy, raw, MTP3-ITU, MTP3-ANSI or auto) → SCCP Address Indicator / GTI 1–4 parsing and BCD digit/parity validation → longest-prefix routing → duplicate and OPC/DPC ping-pong findings → terminal table, JSON, CSV and Markdown reports with Mermaid diagrams.",
       takeaways: [
@@ -51,7 +51,7 @@ window.PORTFOLIO_DATA = {
         "The downloadable release archives include SHA256SUMS.txt; verify each downloaded archive with sha256sum -c SHA256SUMS.txt before use.",
         "All front ends reuse the shared C++17 core: Linux CLI and interactive menu with make; optional localhost-only web GUI with make gui; and native Windows sccp-gt-win32.exe built with CMake (MSVC or MinGW-w64)."
       ],
-      author: "Hussain Mohamed · humo8dy / ZOSAR",
+      author: "Implementation commit: shubh2294 · Repository and release: humo8dy",
       notice: "Synthetic inputs only. Masking is off by default and applies only to supported decoded-GT output; OPC/DPC, SSN, metadata and short prefixes remain visible. It does not anonymize source files or make real subscriber reports safe to publish. Sanitize or replace source data before sharing.",
       link: "https://github.com/humo8dy/sccp-gt-inspector/tree/main",
       linkLabel: "View v1.0.2 source on GitHub",
