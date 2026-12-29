@@ -625,3 +625,7 @@
 
 /* Keep the decorative hero gridline inside the phone-width canvas. */
 @media(max-width:1024px){.hero-gridline{left:0;right:0}}
+
+
+/* Subtle Home availability note, aligned with the Contact page signal. */
+.hero-availability{max-width:520px;margin:8px 0 0;color:#aebdb5;font-size:10px;line-height:1.65;letter-spacing:.01em}.hero-availability span{margin-right:7px;color:#8de0b7;font:8px var(--mono);letter-spacing:.1em}
