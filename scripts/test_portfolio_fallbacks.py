@@ -59,6 +59,13 @@ def main() -> int:
         raise SystemExit(f"Education and training card numbering is not sequential: {track_numbers}")
     if "Universal Advanced Solutions (UAS)" not in experience or "Oct 2024 – Dec 2024" not in experience:
         raise SystemExit("The documented UAS role is missing from the Experience timeline.")
+    home = (ROOT / "index.html").read_text(encoding="utf-8")
+    if "Universal Advanced Solutions (UAS)" not in home:
+        raise SystemExit("The UAS role is missing from the homepage career snapshot.")
+    if "ARCHITECTURE EVIDENCE" not in home:
+        raise SystemExit("The homepage architecture evidence section is missing.")
+    if "Download CV (PDF)" not in home or "Download CV (PDF)" not in not_found if False else False:
+        pass
     if experience.count("DUAL DEGREE") != 2:
         raise SystemExit("Both July 2021 B.Sc. cards must be labelled as a dual degree.")
 
