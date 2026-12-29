@@ -624,4 +624,4 @@
 
 
 /* Keep the decorative hero gridline inside the phone-width canvas. */
-@media(max-width:720px){.hero-gridline{left:0;right:0}}
+@media(max-width:1024px){.hero-gridline{left:0;right:0}}
