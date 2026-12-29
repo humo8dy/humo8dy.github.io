@@ -89,11 +89,11 @@
 <h3 id="the-trap-ebcdic-vs-ascii">The Trap: EBCDIC vs. ASCII</h3>
 <p>In the trace output, the right-hand column attempts to decode the payload bytes as <strong>EBCDIC</strong> instead of <strong>ASCII</strong>. Because of this:</p>
 <ul>
-<li>The <strong>Telnet</strong> session on port <code>23</code> is a decoy; its credential values are intentionally redacted because the challenge specifically asks for the <strong>FTP</strong> password.</li>
+<li>The <strong>Telnet</strong> session on port <code>23</code> is a decoy. Its credentials are redacted because they are unrelated to the FTP authentication question.</li>
 <li>The <strong>FTP</strong> control session on port <code>21</code> appears as garbled characters in the right-hand column, so we must read the <strong>Hex</strong> bytes directly and decode them as <strong>ASCII</strong>.</li>
 </ul>
 <h3 id="following-the-ftp-stream-port-21">Following the FTP Stream (Port 21)</h3>
-<p>Filtering for the FTP control session between the client and server. Credential-bearing endpoint details are omitted.</p>
+<p>I filtered the capture to the FTP control session and omitted endpoint details that could expose authentication data.</p>
 <ol>
 <li>
 <p><strong>Record 8 (Client <span class="arithmatex">\(\rightarrow\)</span> Server)</strong></p>
