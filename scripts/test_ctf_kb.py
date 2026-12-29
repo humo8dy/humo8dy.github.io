@@ -229,6 +229,10 @@ def main() -> int:
 
     seen_ids: set[str] = set()
     seen_routes: set[str] = set()
+    platform_by_route = {
+        entry["route"]: str(entry.get("platformLabel") or entry.get("platform") or "").casefold()
+        for entry in writeups
+    }
     for entry in writeups:
         if entry["id"] in seen_ids:
             raise SystemExit(f"Duplicate id: {entry['id']}")
@@ -244,6 +248,13 @@ def main() -> int:
         page = page_path.read_text(encoding="utf-8")
         source = source_path.read_text(encoding="utf-8")
         validate_fenced_code_blocks(source, entry["contentPath"])
+        if entry["id"] == "root-me-ftp-authentication":
+            if re.search(r"(?i)cdts3500|SFLAN1|SF05SAF", source + page):
+                raise SystemExit("Root-Me FTP credentials must stay redacted in source and rendered HTML.")
+            if "   * **Hex:**" in source or "   * **ASCII:**" in source or "* <strong>Hex:</strong>" in page:
+                raise SystemExit("Root-Me FTP trace details contain malformed nested Markdown list items.")
+            if "[REDACTED_PASSWORD]" not in source or "[REDACTED_PASSWORD]" not in page:
+                raise SystemExit("Root-Me FTP must use the standard redacted-password placeholder.")
         if "{{WRITEUP_" in page:
             raise SystemExit(f"Unresolved template placeholder: {page_path}")
         if "Loading the write-up" in page or "Open the source Markdown" in page:
@@ -269,6 +280,13 @@ def main() -> int:
             raise SystemExit(f"Broken TOC targets in {page_path}: {missing_targets}")
         if len(inspector.toc_targets) != len(set(inspector.toc_targets)):
             raise SystemExit(f"Duplicate TOC targets in {page_path}")
+        navigation = re.search(r'<div class="kb-prev-next"[^>]*>(.*?)</div>', page, flags=re.S)
+        if navigation:
+            for href in re.findall(r'<a href="([^"]+)"', navigation.group(1)):
+                destination_platform = platform_by_route.get(href)
+                current_platform = platform_by_route[entry["route"]]
+                if destination_platform and destination_platform != current_platform:
+                    raise SystemExit(f"Cross-platform previous/next link in {page_path}: {href}")
         for image in inspector.images:
             parsed = urlsplit(image)
             if parsed.scheme or parsed.netloc:
@@ -285,6 +303,8 @@ def main() -> int:
     explorer_script = EXPLORER_SCRIPT.read_text(encoding="utf-8")
     if "entry.tools" not in explorer_script:
         raise SystemExit("CTF explorer search does not include tool metadata.")
+    if 'id="kb-results-heading"' not in explorer_html or "kb-results-heading" not in explorer_script:
+        raise SystemExit("The CTF explorer heading must reflect active filter and search state.")
     test_markdown_features()
 
     if not (ROOT / "robots.txt").is_file() or not (ROOT / "sitemap.xml").is_file():
