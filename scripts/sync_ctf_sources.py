@@ -298,6 +298,13 @@ def main() -> int:
             total += 1
             continue
         raw = request_bytes(source_url).decode("utf-8-sig")
+        if entry["id"] == "cybertalents-fisherman":
+            print(
+                "[sync-debug] fisherman source "
+                f"path={entry['sourcePath']!r} bytes={len(raw.encode('utf-8'))} "
+                f"fences={len(re.findall(r'(?m)^\\s*\x60\x60\x60', raw))} "
+                f"tail={raw[-180:]!r}"
+            )
         safe = redact_flags(raw)
         safe = repair_legacy_flag_fence(safe, entry["id"])
         safe = remove_known_missing_images(safe, source_url)
