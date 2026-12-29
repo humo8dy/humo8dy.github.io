@@ -48,13 +48,13 @@ def main() -> int:
         raise SystemExit("Project filters no longer initialize the interactive project cards.")
     if "visibleProjects.indexOf(project)" not in controller:
         raise SystemExit("Featured and regular project cards must share one sequential numbering source.")
-    project_numbers = re.findall(r'<span class="project-accent">(\\d+)</span>', fallback_html)
+    project_numbers = re.findall(r'<span class="project-accent">(\d+)</span>', fallback_html)
     if project_numbers != [f"{index:02d}" for index in range(1, len(source_ids) + 1)]:
         raise SystemExit(f"Project card numbering is not sequential and unique: {project_numbers}")
 
     experience = (ROOT / "experience/index.html").read_text(encoding="utf-8")
-    tracks = re.search(r'<div class="tracks-grid">(.*?)</div>\\s*<p class="tracks-note"', experience, flags=re.S)
-    track_numbers = re.findall(r'class="track-code">(\\d+)</span>', tracks.group(1) if tracks else "")
+    tracks = re.search(r'<div class="tracks-grid">(.*?)</div>\s*<p class="tracks-note"', experience, flags=re.S)
+    track_numbers = re.findall(r'class="track-code">(\d+)</span>', tracks.group(1) if tracks else "")
     if track_numbers != [f"{index:02d}" for index in range(1, 7)]:
         raise SystemExit(f"Education and training card numbering is not sequential: {track_numbers}")
     if "Universal Advanced Solutions (UAS)" not in experience or "Oct 2024 – Dec 2024" not in experience:
