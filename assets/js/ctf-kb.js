@@ -88,7 +88,7 @@
     return haystack.includes(query.toLowerCase());
   };
   function renderExplorer(manifest){
-    const tree=$("#kb-tree"),results=$("#kb-results"),search=$("#kb-search"),categorySelect=$("#kb-category"),platformSelect=$("#kb-platform"),filters=$("#kb-filters"),count=$("#kb-visible-count");
+    const tree=$("#kb-tree"),results=$("#kb-results"),search=$("#kb-search"),categorySelect=$("#kb-category"),platformSelect=$("#kb-platform"),filters=$("#kb-filters"),count=$("#kb-visible-count"),heading=$("#kb-results-heading");
     if(!tree||!results) return;
     const entries=manifest.writeups||[];
     const categories=[...new Set(entries.map(x=>x.category))].sort((a,b)=>a.localeCompare(b));
@@ -105,6 +105,10 @@
     const card=(entry,index)=>'<a class="kb-result" href="'+escapeHTML(entry.route)+'"><div class="kb-result-top"><span>'+escapeHTML(entry.platformLabel||entry.platform)+' / '+escapeHTML(entry.category)+'</span><span>'+String(index+1).padStart(2,"0")+'</span></div><h3>'+escapeHTML(entry.title)+'</h3><p class="kb-result-desc">'+escapeHTML(entry.summary||("A "+entry.category+" challenge write-up from the "+(entry.platformLabel||"CTF")+" collection."))+'</p><div class="kb-chips">'+(entry.difficulty?'<span class="kb-chip kb-chip-difficulty">'+escapeHTML(entry.difficulty)+'</span>':"")+(entry.points?'<span class="kb-chip">'+escapeHTML(entry.points)+' points</span>':"")+(entry.tags||[]).filter((x,index,arr)=>arr.findIndex(y=>String(y).toLowerCase()===String(x).toLowerCase())===index).filter(x=>![entry.platformLabel||entry.platform,entry.category,entry.difficulty,...(entry.tools||[])].filter(Boolean).some(value=>String(value).toLowerCase()===String(x).toLowerCase())).slice(0,3).map(x=>'<span class="kb-chip">'+escapeHTML(x)+'</span>').join("")+(entry.tools||[]).filter((x,index,arr)=>arr.findIndex(y=>String(y).toLowerCase()===String(x).toLowerCase())===index).slice(0,2).map(x=>'<span class="kb-chip kb-chip-tool">'+escapeHTML(x)+'</span>').join("")+'</div><div class="kb-result-foot"><span>STANDALONE WRITE-UP</span><b>OPEN NOTES ↗</b></div></a>';
     const draw=()=>{
       const list=visible();
+      if(heading){
+        const activeFilters=[selectedPlatform,selectedCategory].filter(Boolean);
+        heading.textContent=query ? "Search results"+(activeFilters.length ? " / "+activeFilters.join(" / ") : "") : activeFilters.length ? activeFilters.join(" / ")+" write-ups" : "All write-ups";
+      }
       results.innerHTML=list.length?list.map((x,i)=>card(x,i)).join(""):'<div class="kb-empty">No write-ups match this search. Try another title or category.</div>';
       count.textContent=list.length+" / "+entries.length+" WRITE-UPS";
       const platformsHtml=platforms.filter(p=>!selectedPlatform||p===selectedPlatform).map(platform=>{
@@ -274,7 +278,7 @@
     (entry.tags||[]).forEach(tag=>chips.push(["TAG",tag]));
     $("#kb-meta-bar").innerHTML=chips.map(x=>'<span class="kb-meta-item"><strong>'+escapeHTML(x[0])+'</strong>'+escapeHTML(x[1])+'</span>').join("");
     $("#kb-raw-link").href=entry.rawUrl;
-    const ordered=[...(manifest.writeups||[])].sort((a,b)=>(a.category||"").localeCompare(b.category||"")||(a.title||"").localeCompare(b.title||""));
+    const ordered=[...(manifest.writeups||[])].filter(item=>(item.platformLabel||item.platform)===(entry.platformLabel||entry.platform)).sort((a,b)=>(a.category||"").localeCompare(b.category||"")||(a.title||"").localeCompare(b.title||""));
     const position=ordered.findIndex(x=>x.id===entry.id),previous=ordered[position-1],next=ordered[position+1];
     $("#kb-previous").innerHTML=previous?'<a href="'+escapeHTML(previous.route)+'">← '+escapeHTML(previous.title)+'</a>':"";
     $("#kb-next").innerHTML=next?'<a href="'+escapeHTML(next.route)+'">'+escapeHTML(next.title)+' →</a>':"";
