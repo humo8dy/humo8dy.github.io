@@ -96,7 +96,7 @@
         const url = validUrl ? repo.url : "https://github.com/humo8dy";
         const name = escapeHTML(repo.name || "Repository");
         const description = escapeHTML(repo.description || (repo.name === "humo8dy.github.io" ? "Personal portfolio website." : "Public repository without a description."));
-        return '<article class="github-repo"><a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' + name + ' ↗</a><p>' + description + '</p><div class="github-repo-meta">' + (repo.language ? '<span>' + escapeHTML(repo.language) + '</span>' : '') + '<span>' + formatNumber(repo.stars) + ' stars</span><span>Updated ' + escapeHTML((repo.updatedAt || "").slice(0, 10) || "—") + '</span></div></article>';
+        return '<article class="github-repo"><a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' + name + ' ↗</a><p>' + description + '</p><div class="github-repo-meta">' + (repo.language ? '<span>' + escapeHTML(repo.language) + '</span>' : '') + '<span>' + formatNumber(repo.stars) + (Number(repo.stars) === 1 ? ' star' : ' stars') + '</span><span>Updated ' + escapeHTML((repo.updatedAt || "").slice(0, 10) || "—") + '</span></div></article>';
       }).join("") : '<p class="github-empty">No public repositories were returned.</p>';
     }
 
