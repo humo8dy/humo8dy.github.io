@@ -270,6 +270,15 @@ def sanitize_root_me_ftp_authentication(markdown: str) -> str:
     ):
         markdown = markdown.replace(line + "\n", "")
 
+    markdown = markdown.replace(
+        "* The **Telnet** session on port `23` is a decoy; its credential values are intentionally redacted because the challenge specifically asks for the **FTP** password.",
+        "* The **Telnet** session on port `23` is a decoy. Its credentials are redacted because they are unrelated to the FTP authentication question.",
+    )
+    markdown = markdown.replace(
+        "Filtering for the FTP control session between the client and server. Credential-bearing endpoint details are omitted.",
+        "I filtered the capture to the FTP control session and omitted endpoint details that could expose authentication data.",
+    )
+
     normalized = []
     for line in markdown.splitlines():
         if line.startswith("   * **Hex:**") or line.startswith("   * **ASCII:**"):
@@ -292,7 +301,15 @@ def correct_captcha_runmru_analysis(markdown: str) -> str:
         "the " + chr(96) + "RunMRU" + chr(96)
         + " check below provides direct evidence for a Run-dialog entry."
     )
-    return markdown.replace(old, replacement)
+    markdown = markdown.replace(old, replacement)
+    markdown = re.sub(
+        r"(?m)^(\s*)\* (\*\*File\*\* -> \*\*Add Evidence Item\*\* -> \*\*Image File\*\* ->)",
+        r"\1- \2",
+        markdown,
+        count=1,
+    )
+    return markdown
+
 
 def mirror_relative_images(markdown: str, source_url: str, destination: Path, dry_run: bool) -> str:
     destination.mkdir(parents=True, exist_ok=True)
