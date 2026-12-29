@@ -669,3 +669,5 @@
 @media(max-width:900px){.architecture-caselet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.architecture-caselet:last-child{grid-column:1/-1}}
 @media(max-width:720px){.architecture-caselet-grid{grid-template-columns:1fr}.architecture-caselet:last-child{grid-column:auto}.site-footer{flex-wrap:wrap;padding:18px 0}.footer-availability{flex:1 1 100%;order:5}.architecture-evidence-section{padding-top:58px}.architecture-evidence-section .section-heading-row{align-items:flex-start;flex-direction:column;gap:12px}.architecture-matrix-wrap{padding:13px}.hero-availability-panel p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.home-experience-card,.home-project-card,.architecture-caselet,.home-contact-cta{transition:none!important;transform:none!important}}
+
+@media(min-width:721px){.home-experience-card:nth-child(3){grid-column:1/-1}.home-experience-card:nth-child(3)>p:not(.home-experience-role){max-width:820px}}
