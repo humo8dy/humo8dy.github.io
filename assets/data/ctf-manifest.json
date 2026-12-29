@@ -522,7 +522,8 @@
       "date": null,
       "tags": [
         "CyberTalents",
-        "Malware Reverse Engineering"
+        "Malware Reverse Engineering",
+        "x86-64 Assembly"
       ],
       "sourcePath": "Cybertalents/Malware Reverse Engineering/Silver ASM/Silver ASM.md",
       "contentPath": "ctfs/content/cybertalents/malware-reverse-engineering/silver-asm.md",
