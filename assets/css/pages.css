@@ -617,3 +617,7 @@
 .project-static-takeaways li{margin:4px 0;}
 .project-static-notice{margin-top:12px!important;padding:9px 11px;border:1px solid var(--line-soft,rgba(148,163,184,.16));border-radius:7px;background:rgba(148,163,184,.035);}
 .project-static-note{margin:8px 0 0;color:var(--muted,#94a3b8);font-size:11px;}
+
+
+/* Contact availability and immediately readable page heading. */
+.contact-availability{max-width:440px;margin:14px 0 0;color:#b5c4bc;font-size:11px;line-height:1.75}.contact-availability span{margin-right:8px;color:#8de0b7;font:8px var(--mono);letter-spacing:.1em}.contact-copy-refined h1{opacity:1;transform:none;filter:none}
