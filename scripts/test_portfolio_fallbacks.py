@@ -38,8 +38,8 @@ def main() -> int:
         raise SystemExit(f"Expected {len(source_ids)} expandable static project details; found {details_count}.")
     if '<noscript>' not in page or "Interactive filters and project dialogs require JavaScript." not in page:
         raise SystemExit("The Projects page should explain its no-JavaScript fallback.")
-    if "Etisalat Tunisia — CS / IMS Support" not in fallback_html or "Etisalat Tunisia — CS / IMS Support" not in data:
-        raise SystemExit("Etisalat Tunisia scope is not consistent between fallback and project data.")
+    if "Tunisie Telecom — CS / IMS Support" not in fallback_html or "Tunisie Telecom — CS / IMS Support" not in data:
+        raise SystemExit("Tunisie Telecom CS / IMS Support scope is not consistent between fallback and project data.")
     if "project-static-details" not in styles:
         raise SystemExit("Static project details do not have the dedicated fallback styles.")
     if 'src="/assets/js/data.js?' not in page or 'src="/assets/js/projects.js?' not in page:
