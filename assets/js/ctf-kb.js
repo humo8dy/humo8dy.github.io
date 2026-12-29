@@ -93,18 +93,26 @@
     const entries=manifest.writeups||[];
     const categories=[...new Set(entries.map(x=>x.category))].sort((a,b)=>a.localeCompare(b));
     const platforms=[...new Set(entries.map(x=>x.platformLabel||x.platform))].sort();
-    const byCategory=countBy(entries,"category");
     if($("#kb-stat-writeups"))$("#kb-stat-writeups").textContent=String(entries.length);
     if($("#kb-stat-categories"))$("#kb-stat-categories").textContent=String(categories.length);
     if($("#kb-stat-platforms"))$("#kb-stat-platforms").textContent=String(platforms.length);
     platformSelect.innerHTML='<option value="">All platforms</option>'+platforms.map(x=>'<option value="'+escapeHTML(x)+'">'+escapeHTML(x)+'</option>').join("");
     categorySelect.innerHTML='<option value="">All categories</option>'+categories.map(x=>'<option value="'+escapeHTML(x)+'">'+escapeHTML(x)+'</option>').join("");
-    filters.innerHTML='<button type="button" class="kb-filter is-active" data-category="">All <span>'+entries.length+'</span></button>'+categories.map(x=>'<button type="button" class="kb-filter" data-category="'+escapeHTML(x)+'">'+escapeHTML(x)+' <span>'+byCategory[x]+'</span></button>').join("");
+    filters.innerHTML='<button type="button" class="kb-filter is-active" data-category="">All <span>'+entries.length+'</span></button>'+categories.map(x=>'<button type="button" class="kb-filter" data-category="'+escapeHTML(x)+'">'+escapeHTML(x)+' <span>0</span></button>').join("");
     let query="",selectedCategory="",selectedPlatform="";
     const visible=()=>entries.filter(x=>(!selectedCategory||x.category===selectedCategory)&&(!selectedPlatform||(x.platformLabel||x.platform)===selectedPlatform)&&entryMatches(x,query));
     const card=(entry,index)=>'<a class="kb-result" href="'+escapeHTML(entry.route)+'"><div class="kb-result-top"><span>'+escapeHTML(entry.platformLabel||entry.platform)+' / '+escapeHTML(entry.category)+'</span><span>'+String(index+1).padStart(2,"0")+'</span></div><h3>'+escapeHTML(entry.title)+'</h3><p class="kb-result-desc">'+escapeHTML(entry.summary||("A "+entry.category+" challenge write-up from the "+(entry.platformLabel||"CTF")+" collection."))+'</p><div class="kb-chips">'+(entry.difficulty?'<span class="kb-chip kb-chip-difficulty">'+escapeHTML(entry.difficulty)+'</span>':"")+(entry.points?'<span class="kb-chip">'+escapeHTML(entry.points)+' points</span>':"")+(entry.tags||[]).filter((x,index,arr)=>arr.findIndex(y=>String(y).toLowerCase()===String(x).toLowerCase())===index).filter(x=>![entry.platformLabel||entry.platform,entry.category,entry.difficulty,...(entry.tools||[])].filter(Boolean).some(value=>String(value).toLowerCase()===String(x).toLowerCase())).slice(0,3).map(x=>'<span class="kb-chip">'+escapeHTML(x)+'</span>').join("")+(entry.tools||[]).filter((x,index,arr)=>arr.findIndex(y=>String(y).toLowerCase()===String(x).toLowerCase())===index).slice(0,2).map(x=>'<span class="kb-chip kb-chip-tool">'+escapeHTML(x)+'</span>').join("")+'</div><div class="kb-result-foot"><span>STANDALONE WRITE-UP</span><b>OPEN NOTES ↗</b></div></a>';
     const draw=()=>{
       const list=visible();
+      // Facet counts describe what each category chip will show after it is
+      // selected, retaining the active platform and free-text search filters.
+      const facetEntries=entries.filter(x=>(!selectedPlatform||(x.platformLabel||x.platform)===selectedPlatform)&&entryMatches(x,query));
+      const facetCounts=countBy(facetEntries,"category");
+      filters.querySelectorAll("button[data-category]").forEach(button=>{
+        const value=button.dataset.category;
+        const countLabel=button.querySelector("span");
+        if(countLabel)countLabel.textContent=String(value?(facetCounts[value]||0):facetEntries.length);
+      });
       if(heading){
         const activeFilters=[selectedPlatform,selectedCategory].filter(Boolean);
         heading.textContent=query ? "Search results"+(activeFilters.length ? " / "+activeFilters.join(" / ") : "") : activeFilters.length ? activeFilters.join(" / ")+" write-ups" : "All write-ups";
