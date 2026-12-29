@@ -107,6 +107,9 @@ def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int
     response = page.goto(base_url.rstrip("/") + route, wait_until="domcontentloaded")
     if response is None or response.status != 200:
         raise AssertionError(f"Write-up route did not return HTTP 200: {route}")
+    current_nav = page.locator('.kb-top-nav a[aria-current="page"]')
+    if current_nav.count() != 1 or current_nav.get_attribute("href") != "/ctfs/":
+        raise AssertionError(f"CTF write-up should mark CTFs, not Home, as the active navigation item: {route}")
     page.wait_for_selector("#kb-markdown .kb-code-block .kb-copy-code", timeout=5000)
 
     toc_links = page.locator("#kb-toc-list a[data-target-id]")
@@ -221,6 +224,10 @@ def check_explorer(browser, base_url: str) -> None:
                 raise AssertionError(
                     f"Category chip {chip['category']!r} shows {chip['count']}, expected {expected}."
                 )
+            if chip["category"] and chip["count"] == 0:
+                visible = page.locator("#kb-filters .kb-filter").filter(has=page.locator("span")).filter(has_text=chip["category"]).is_visible()
+                if visible:
+                    raise AssertionError(f"Zero-count category chip should be hidden under active filters: {chip['category']}")
 
     assert_category_chip_counts()
     search = page.locator("#kb-search")
