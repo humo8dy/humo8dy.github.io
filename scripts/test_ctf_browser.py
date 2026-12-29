@@ -199,10 +199,53 @@ def check_explorer(browser, base_url: str) -> None:
     if page.locator("#kb-visible-count").inner_text() != "28 / 31 WRITE-UPS":
         raise AssertionError("CyberTalents deep link count is incorrect.")
 
+    def assert_category_chip_counts() -> None:
+        distribution = page.locator("#kb-results a.kb-result").evaluate_all(
+            """cards => cards.reduce((counts, card) => {
+              const meta = card.querySelector(".kb-result-top span")?.textContent || "";
+              const category = meta.split(" / ").slice(-1)[0];
+              counts[category] = (counts[category] || 0) + 1;
+              return counts;
+            }, {})"""
+        )
+        chips = page.locator("#kb-filters .kb-filter").evaluate_all(
+            """buttons => buttons.map(button => ({
+              category: button.dataset.category,
+              count: Number(button.querySelector("span")?.textContent || 0)
+            }))"""
+        )
+        total = sum(distribution.values())
+        for chip in chips:
+            expected = distribution.get(chip["category"], 0) if chip["category"] else total
+            if chip["count"] != expected:
+                raise AssertionError(
+                    f"Category chip {chip['category']!r} shows {chip['count']}, expected {expected}."
+                )
+
+    assert_category_chip_counts()
     search = page.locator("#kb-search")
     search.fill("FTK Imager")
     page.wait_for_function(
         "document.querySelectorAll('#kb-results a.kb-result').length > 0",
+        timeout=5000,
+    )
+    assert_category_chip_counts()
+    result_category = page.locator("#kb-results a.kb-result .kb-result-top span").first.inner_text().split(" / ")[-1]
+    chips = page.locator("#kb-filters .kb-filter").evaluate_all(
+        "buttons => buttons.map(button => ({category: button.dataset.category, count: Number(button.querySelector('span')?.textContent || 0)}))"
+    )
+    selected_index = next(index for index, chip in enumerate(chips) if chip["category"] == result_category)
+    selected_count = chips[selected_index]["count"]
+    page.locator("#kb-filters .kb-filter").nth(selected_index).click()
+    page.wait_for_function(
+        "(expected) => document.querySelectorAll('#kb-results a.kb-result').length === expected",
+        arg=selected_count,
+        timeout=5000,
+    )
+    page.locator("#kb-filters .kb-filter").first.click()
+    page.wait_for_function(
+        "(expected) => document.querySelectorAll('#kb-results a.kb-result').length === expected",
+        arg=chips[0]["count"],
         timeout=5000,
     )
     search.fill("x86-64 Assembly")
@@ -362,6 +405,77 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
     context.close()
 
 
+def check_accessibility_smoke(browser, base_url: str) -> None:
+    """Smoke-test image labels, icon links, keyboard focus and reduced motion."""
+    routes = [
+        "/",
+        "/experience/",
+        "/projects/",
+        "/ctfs/",
+        "/contact/",
+        "/ctfs/cybertalents/threat-hunting/ghosted/",
+    ]
+    for route in routes:
+        context = browser.new_context(
+            viewport={"width": 1280, "height": 900},
+            reduced_motion="reduce",
+        )
+        page = context.new_page()
+        mock_optional_cdn(page)
+        response = page.goto(base_url.rstrip("/") + route, wait_until="domcontentloaded")
+        if response is None or response.status != 200:
+            raise AssertionError(f"Accessibility route did not return HTTP 200: {route}")
+        issues = page.evaluate(
+            """() => {
+              const images = [...document.images].filter(image => {
+                const alt = image.getAttribute("alt");
+                return alt === null || (
+                  !alt.trim() &&
+                  image.getAttribute("aria-hidden") !== "true" &&
+                  image.getAttribute("role") !== "presentation"
+                );
+              }).map(image => image.currentSrc || image.src);
+              const iconLinks = [...document.querySelectorAll("a")].filter(link =>
+                link.querySelector("svg") &&
+                !link.innerText.trim() &&
+                !link.getAttribute("aria-label") &&
+                !link.getAttribute("title") &&
+                !link.querySelector("img[alt]")
+              ).map(link => link.outerHTML.slice(0, 180));
+              const reveal = document.querySelector(".reveal");
+              const revealStyle = reveal ? getComputedStyle(reveal) : null;
+              return {
+                images,
+                iconLinks,
+                reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+                scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+                animationDuration: revealStyle ? revealStyle.animationDuration : "0s",
+                transitionDuration: revealStyle ? revealStyle.transitionDuration : "0s"
+              };
+            }"""
+        )
+        if issues["images"]:
+            raise AssertionError(f"Images lack meaningful alt text on {route}: {issues['images']}")
+        if issues["iconLinks"]:
+            raise AssertionError(f"Icon-only links lack accessible names on {route}: {issues['iconLinks']}")
+        if not issues["reducedMotion"] or issues["scrollBehavior"] != "auto":
+            raise AssertionError(f"Reduced-motion preference is not respected on {route}: {issues}")
+        if max(float(issues["animationDuration"].split(",")[0].replace("ms", "")) if "ms" in issues["animationDuration"] else float(issues["animationDuration"].split(",")[0].replace("s", "")) * 1000,
+               float(issues["transitionDuration"].split(",")[0].replace("ms", "")) if "ms" in issues["transitionDuration"] else float(issues["transitionDuration"].split(",")[0].replace("s", "")) * 1000) > 0.1:
+            raise AssertionError(f"Entrance motion is not reduced on {route}: {issues}")
+        page.keyboard.press("Tab")
+        focus = page.evaluate(
+            """() => {
+              const style = getComputedStyle(document.activeElement);
+              return {tag: document.activeElement.tagName, outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth};
+            }"""
+        )
+        if focus["outlineStyle"] == "none" or float(focus["outlineWidth"].replace("px", "")) < 1:
+            raise AssertionError(f"Keyboard focus indicator is not visible on {route}: {focus}")
+        print(f"PASS accessibility smoke: {route}")
+        context.close()
+
+
 def check_social_previews(browser, base_url: str) -> None:
     """Verify share-card metadata is present on the public portfolio and write-up routes."""
     routes = [
@@ -420,7 +534,7 @@ def main() -> int:
                 )
             check_explorer(browser, args.base_url)
             print("PASS /ctfs/: 31 static cards, CyberTalents=28 filter deep link and dynamic headings.")
-            for route in ["/", "/experience/", "/projects/", "/ctfs/", "/contact/"]:
+            for route in ["/", "/experience/", "/projects/", "/ctfs/", "/contact/", "/ctfs/cybertalents/threat-hunting/ghosted/"]:
                 for width in (375, 768):
                     check_responsive_layout(browser, args.base_url, route, width)
                     print(f"PASS responsive layout {width}px: {route}")
@@ -430,6 +544,7 @@ def main() -> int:
             for route in ["/ctfs/", "/ctfs/cybertalents/threat-hunting/ghosted/"]:
                 check_mobile_navigation(browser, args.base_url, route, ctf=True)
                 print(f"PASS mobile CTF navigation: {route}")
+            check_accessibility_smoke(browser, args.base_url)
             check_social_previews(browser, args.base_url)
             print("PASS social preview metadata: portfolio pages, CTF explorer and generated write-up.")
             browser.close()
