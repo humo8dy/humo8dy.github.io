@@ -122,7 +122,7 @@
     const regularProjects = visibleProjects.filter((project) => !project.featured);
 
     if (featuredProjectGrid) {
-      featuredProjectGrid.innerHTML = featuredProjects.map(projectCard).join("");
+      featuredProjectGrid.innerHTML = featuredProjects.map((project) => projectCard(project, visibleProjects.indexOf(project))).join("");
       featuredProjectGrid.hidden = featuredProjects.length === 0;
       if (featuredProjects.length) {
         observeReveal(featuredProjectGrid);
@@ -133,7 +133,7 @@
     projectGrid.classList.toggle("is-single", regularProjects.length === 1);
     projectGrid.dataset.activeFilter = filter;
     projectGrid.innerHTML = regularProjects.length
-      ? regularProjects.map(projectCard).join("")
+      ? regularProjects.map((project) => projectCard(project, visibleProjects.indexOf(project))).join("")
       : "";
     if (!regularProjects.length && !featuredProjects.length) {
       projectGrid.innerHTML = '<div class="projects-empty">No entries in this filter yet.</div>';
