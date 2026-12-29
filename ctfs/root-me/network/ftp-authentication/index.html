@@ -93,23 +93,35 @@
 <li>The <strong>FTP</strong> control session on port <code>21</code> appears as garbled characters in the right-hand column, so we must read the <strong>Hex</strong> bytes directly and decode them as <strong>ASCII</strong>.</li>
 </ul>
 <h3 id="following-the-ftp-stream-port-21">Following the FTP Stream (Port 21)</h3>
-<p>Filtering for the FTP control session between the client and server. Credential-bearing endpoint details are omitted.</p>
+<p>Filtering for traffic between <code>[CLIENT_ENDPOINT]</code> (client) and <code>[FTP_SERVER_ENDPOINT]</code> (FTP server):</p>
 <ol>
 <li>
-<p><strong>Record 8 (Client → Server)</strong></p>
-<ul><li><strong>Hex:</strong> <code>[REDACTED_CREDENTIAL_BYTES]</code></li><li><strong>ASCII:</strong> <code>USER [REDACTED_CREDENTIAL]\r\n</code></li></ul>
+<p><strong>Record 8 (Client <span class="arithmatex">\(\rightarrow\)</span> Server)</strong></p>
+<ul>
+<li><strong>Hex:</strong> <code>[REDACTED_CREDENTIAL_BYTES]</code></li>
+<li><strong>ASCII:</strong> <code>USER [REDACTED_PASSWORD]\r\n</code></li>
+</ul>
 </li>
 <li>
-<p><strong>Record 9 (Server → Client)</strong></p>
-<ul><li><strong>Hex:</strong> <code>33 33 31 20 45 6E 74 65 72 20 70 61 73 73 77 6F 72 64 2E 0D 0A</code></li><li><strong>ASCII:</strong> <code>331 Enter password.\r\n</code></li></ul>
+<p><strong>Record 9 (Server <span class="arithmatex">\(\rightarrow\)</span> Client)</strong></p>
+<ul>
+<li><strong>Hex:</strong> <code>33 33 31 20 45 6E 74 65 72 20 70 61 73 73 77 6F 72 64 2E 0D 0A</code></li>
+<li><strong>ASCII:</strong> <code>331 Enter password.\r\n</code></li>
+</ul>
 </li>
 <li>
-<p><strong>Record 11 (Client → Server)</strong></p>
-<ul><li><strong>Hex:</strong> <code>[REDACTED_CREDENTIAL_BYTES]</code></li><li><strong>ASCII:</strong> <code>PASS [REDACTED_PASSWORD]\r\n</code></li></ul>
+<p><strong>Record 11 (Client <span class="arithmatex">\(\rightarrow\)</span> Server)</strong></p>
+<ul>
+<li><strong>Hex:</strong> <code>[REDACTED_CREDENTIAL_BYTES]</code></li>
+<li><strong>ASCII:</strong> <code>PASS [REDACTED_PASSWORD]\r\n</code></li>
+</ul>
 </li>
 <li>
-<p><strong>Record 13 (Server → Client)</strong></p>
-<ul><li><strong>Hex:</strong> <code>[REDACTED_SERVER_RESPONSE_BYTES]</code></li><li><strong>ASCII:</strong> <code>230 [REDACTED_CREDENTIAL] logged on.\r\n</code></li></ul>
+<p><strong>Record 13 (Server <span class="arithmatex">\(\rightarrow\)</span> Client)</strong></p>
+<ul>
+<li><strong>Hex:</strong> <code>[REDACTED_SERVER_RESPONSE_BYTES]</code></li>
+<li><strong>ASCII:</strong> <code>230 [REDACTED_PASSWORD] logged on.\r\n</code></li>
+</ul>
 </li>
 </ol>
 <h3 id="quick-verification-python">Quick Verification (Python)</h3>
@@ -123,7 +135,7 @@
 </code></pre></div>
 <hr>
 <h2 id="flag-password">Flag / Password</h2>
-<p>The FTP password was recovered from the client&#39;s <code>PASS</code> command. The credential value and corresponding packet bytes are intentionally redacted:</p>
+<p>Note that while the server echoes the username in uppercase (<code>[REDACTED_PASSWORD]</code>), the actual password sent by the client in the <code>PASS</code> command is lowercase:</p>
 <p><strong><code>[REDACTED_PASSWORD]</code></strong></p></div>
         <div class="kb-article-end"><a href="/ctfs/">← BACK TO CTF EXPLORER</a><a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a></div>
       </article>
