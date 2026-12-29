@@ -84,25 +84,25 @@ window.PORTFOLIO_DATA = {
       symbol: "ER"
     },
     {
-      id: "etisalat-cs-ims-support",
-      title: "Etisalat Tunisia — CS / IMS Support",
+      id: "tunisie-telecom-cs-ims-support",
+      title: "Tunisie Telecom — CS / IMS Support",
       eyebrow: "OPERATOR SUPPORT / VOICE CORE",
       type: "CS / IMS / CUSTOMER SUPPORT",
       category: "telecom-delivery",
       categories: ["telecom-delivery"],
       summary: "CS / IMS customer support focused on voice services, service issues and technical follow-up in the Tunisian operator environment.",
       tags: ["CS / IMS", "Voice Services", "Customer Support", "Issue Follow-up"],
-      detail: "Customer Support Engineer scope for Etisalat Tunisia, focused on CS / IMS voice services, service issue triage and technical follow-up across the voice core.",
+      detail: "Operator-side Customer Support Engineer scope for Tunisie Telecom, focused on CS / IMS voice services, service issue triage and technical follow-up across the voice core.",
       architecture: "Customer issue → service triage → CS / IMS investigation → technical follow-up and coordination.",
       takeaways: [
         "CS / IMS voice-service customer support.",
         "Service issue triage and technical follow-up.",
         "Detailed delivery and support cases will be added as they are documented."
       ],
-      author: "Operator engagement / Etisalat Tunisia",
+      author: "Operator engagement / Tunisie Telecom",
       link: "/experience/",
       linkLabel: "View role context",
-      symbol: "ET"
+      symbol: "TT"
     },
     {
       id: "orange-egypt-cs-ims",
