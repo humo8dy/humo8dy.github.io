@@ -22,9 +22,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets" / "data" / "ctf-manifest.json"
 USER_AGENT = "humo8dy-ctf-kb-sync/1.1"
-FLAG_BRACES = re.compile(r"\b(?:flag|ctf|cybertalents|htb|thm|root[\s-]?me|sae)\s*\{[^}\r\n]{0,240}\}", re.I)
+FLAG_BRACES = re.compile(r"\b(?:flag|ctf|cybertalents|htb|thm|root[ \t-]?me|sae)[ \t]*\{[^}\r\n]{0,240}\}", re.I)
 FLAG_ASSIGNMENT = re.compile(
-    r"(\b(?:flag|secret)\s*(?:is|:|=)\s*)(?:`([^`\r\n]*)`|\"([^\"\r\n]*)\"|'([^'\r\n]*)')",
+    r"(\b(?:flag|secret)[ \t]*(?:is|:|=)[ \t]*)(?:`([^`\r\n]*)`|\"([^\"\r\n]*)\"|'([^'\r\n]*)')",
     re.I,
 )
 MD_IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+[\"']([^\"']*)[\"'])?\)")
@@ -234,7 +234,7 @@ def redact_flags(markdown: str) -> str:
         return prefix + "`[REDACTED]`"
 
     markdown = FLAG_ASSIGNMENT.sub(replace_assignment, markdown)
-    markdown = re.sub(r"(\bflag\s*:\s*)(?!intentionally hidden|not included|redacted)([A-Za-z0-9_{}-]{8,})", r"\1[REDACTED]", markdown, flags=re.I)
+    markdown = re.sub(r"(\bflag[ \t]*:[ \t]*)(?!intentionally hidden|not included|redacted)([A-Za-z0-9_{}-]{8,})", r"\1[REDACTED]", markdown, flags=re.I)
     return markdown
 
 
@@ -302,23 +302,6 @@ def main() -> int:
         safe = repair_legacy_flag_fence(safe, entry["id"])
         safe = remove_known_missing_images(safe, source_url)
         safe = mirror_relative_images(safe, source_url, target.parent, args.dry_run)
-        if entry["id"] == "cybertalents-fisherman":
-            source_fences = [
-                f"{number}:{line!r}"
-                for number, line in enumerate(raw.splitlines(), start=1)
-                if "```" in line
-            ]
-            output_fences = [
-                f"{number}:{line!r}"
-                for number, line in enumerate(safe.splitlines(), start=1)
-                if "```" in line
-            ]
-            print(
-                f"[sync-debug] fisherman source path={entry['sourcePath']!r} "
-                f"source bytes={len(raw.encode('utf-8'))} output bytes={len(safe.encode('utf-8'))}"
-            )
-            print(f"[sync-debug] source fences={source_fences!r}")
-            print(f"[sync-debug] output fences={output_fences!r}")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(safe, encoding="utf-8")
         total += 1
