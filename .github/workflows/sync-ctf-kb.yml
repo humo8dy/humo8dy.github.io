@@ -8,6 +8,8 @@ on:
       - "assets/data/ctf-manifest.json"
       - "ctfs/content/**"
       - "ctfs/index.html"
+      - "assets/js/ctf-kb.js"
+      - "assets/js/ctf-writeup.js"
       - "requirements-ctf.txt"
       - "scripts/sync_ctf_sources.py"
       - "scripts/build_ctf_kb.py"
