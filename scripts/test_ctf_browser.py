@@ -275,6 +275,25 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
     if response is None or response.status != 200:
         raise AssertionError(f"Responsive route did not return HTTP 200 at {width}px: {route}")
 
+    if route == "/projects/":
+        page.wait_for_function(
+            "document.querySelectorAll('#featured-project-grid .project-accent, #projects-grid .project-accent').length === 10",
+            timeout=5000,
+        )
+        numbers = page.locator("#featured-project-grid .project-accent, #projects-grid .project-accent").all_inner_texts()
+        if numbers != [f"{index:02d}" for index in range(1, 11)]:
+            raise AssertionError(f"Dynamic project numbers are not unique and sequential: {numbers}")
+        page.wait_for_function(
+            "document.querySelectorAll('#github-heatmap .contribution-cell:not(.is-outside-range)').length === 365",
+            timeout=5000,
+        )
+        period = page.locator("#github-period").inner_text()
+        if not re.fullmatch(r"\\d{2} [A-Z][a-z]{2} \\d{4} — \\d{2} [A-Z][a-z]{2} \\d{4}", period):
+            raise AssertionError(f"Project heatmap range is not using the site date format: {period}")
+        snapshot = page.locator("#github-updated").inner_text()
+        if not re.search(r"\\d{2} [A-Z][a-z]{2} \\d{4}$", snapshot):
+            raise AssertionError(f"Project snapshot date is not using the site date format: {snapshot}")
+
     metrics = page.evaluate(
         """() => {
           const selectors = [
