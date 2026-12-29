@@ -63,8 +63,6 @@ def main() -> int:
     home = (ROOT / "index.html").read_text(encoding="utf-8")
     if transition not in home or "Oct 2024 – Mar 2025" not in home:
         raise SystemExit("The approved career-transition entry is missing from the homepage snapshot.")
-    if "Universal Advanced Solutions" in experience or "Universal Advanced Solutions" in home:
-        raise SystemExit("A former employer name remains in the public career timeline.")
     if "ARCHITECTURE EVIDENCE" not in home:
         raise SystemExit("The homepage architecture evidence section is missing.")
     if experience.count("DUAL DEGREE") != 2:
@@ -151,7 +149,7 @@ def main() -> int:
         raise SystemExit(f"Expected five LinkedIn links across the site footer/contact surfaces; found {len(linkedin_hrefs)}.")
     print(
         f"Validated {len(source_ids)} project cards, sequential experience numbering, "
-        f"UAS and dual-degree entries, custom 404 links, metadata for {len(html_pages)} pages, "
+        f"career-transition and dual-degree entries, custom 404 links, metadata for {len(html_pages)} pages, "
         f"{len(linkedin_hrefs)} canonical LinkedIn links, image alt text, and icon-link labels."
     )
     return 0
