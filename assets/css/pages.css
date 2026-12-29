@@ -621,3 +621,7 @@
 
 /* Contact availability and immediately readable page heading. */
 .contact-availability{max-width:440px;margin:14px 0 0;color:#b5c4bc;font-size:11px;line-height:1.75}.contact-availability span{margin-right:8px;color:#8de0b7;font:8px var(--mono);letter-spacing:.1em}.contact-copy-refined h1{opacity:1;transform:none;filter:none}
+
+
+/* Keep the decorative hero gridline inside the phone-width canvas. */
+@media(max-width:720px){.hero-gridline{left:0;right:0}}
