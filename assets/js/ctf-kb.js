@@ -112,6 +112,9 @@
         const value=button.dataset.category;
         const countLabel=button.querySelector("span");
         if(countLabel)countLabel.textContent=String(value?(facetCounts[value]||0):facetEntries.length);
+        const zeroCount=Boolean(value&&!(facetCounts[value]||0));
+        button.hidden=zeroCount;
+        button.setAttribute("aria-hidden",String(zeroCount));
       });
       if(heading){
         const activeFilters=[selectedPlatform,selectedCategory].filter(Boolean);

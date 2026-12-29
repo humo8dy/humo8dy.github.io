@@ -38,8 +38,8 @@ def main() -> int:
         raise SystemExit(f"Expected {len(source_ids)} expandable static project details; found {details_count}.")
     if '<noscript>' not in page or "Interactive filters and project dialogs require JavaScript." not in page:
         raise SystemExit("The Projects page should explain its no-JavaScript fallback.")
-    if "Etisalat Tunisia — CS / IMS Support" not in fallback_html or "Etisalat Tunisia — CS / IMS Support" not in data:
-        raise SystemExit("Etisalat Tunisia scope is not consistent between fallback and project data.")
+    if "Tunisie Telecom — CS / IMS Support" not in fallback_html or "Tunisie Telecom — CS / IMS Support" not in data:
+        raise SystemExit("Tunisie Telecom CS / IMS Support scope is not consistent between fallback and project data.")
     if "project-static-details" not in styles:
         raise SystemExit("Static project details do not have the dedicated fallback styles.")
     if 'src="/assets/js/data.js?' not in page or 'src="/assets/js/projects.js?' not in page:
@@ -59,13 +59,22 @@ def main() -> int:
         raise SystemExit(f"Education and training card numbering is not sequential: {track_numbers}")
     if "Universal Advanced Solutions (UAS)" not in experience or "Oct 2024 – Dec 2024" not in experience:
         raise SystemExit("The documented UAS role is missing from the Experience timeline.")
+    home = (ROOT / "index.html").read_text(encoding="utf-8")
+    if "Universal Advanced Solutions (UAS)" not in home:
+        raise SystemExit("The UAS role is missing from the homepage career snapshot.")
+    if "ARCHITECTURE EVIDENCE" not in home:
+        raise SystemExit("The homepage architecture evidence section is missing.")
     if experience.count("DUAL DEGREE") != 2:
         raise SystemExit("Both July 2021 B.Sc. cards must be labelled as a dual degree.")
 
     not_found = (ROOT / "404.html").read_text(encoding="utf-8")
-    for route in ("/", "/experience/", "/projects/", "/ctfs/"):
+    for route in ("/", "/experience/", "/projects/", "/ctfs/", "/contact/"):
         if f'href="{route}"' not in not_found:
             raise SystemExit(f"The custom 404 page is missing its {route} navigation link.")
+    if "Download CV (PDF)" not in home or "Download CV (PDF)" not in not_found:
+        raise SystemExit("Direct CV PDF links are missing from the homepage hero/footer or 404 page.")
+    if "[TODO: confirm" not in home or "[TODO: confirm" not in (ROOT / "contact/index.html").read_text(encoding="utf-8"):
+        raise SystemExit("Unconfirmed notice period must remain visibly marked as a TODO.")
 
     descriptions: dict[str, str] = {}
     required_meta = {
@@ -75,6 +84,9 @@ def main() -> int:
         "og:type": r'<meta property="og:type" content="([^"]+)"',
         "og:url": r'<meta property="og:url" content="([^"]+)"',
         "og:image": r'<meta property="og:image" content="([^"]+)"',
+        "twitter:card": r'<meta name="twitter:card" content="([^"]+)"',
+        "twitter:title": r'<meta name="twitter:title" content="([^"]+)"',
+        "twitter:description": r'<meta name="twitter:description" content="([^"]+)"',
     }
     html_pages = [
         path for path in ROOT.rglob("*.html")
@@ -109,6 +121,9 @@ def main() -> int:
         head = re.search(r"<head>(.*?)</head>", source_html, flags=re.S | re.I)
         if not head:
             raise SystemExit(f"Page has no head metadata block: {html_path.relative_to(ROOT)}")
+        canonical = re.search(r'<link rel="canonical" href="([^"]+)"', head.group(1), flags=re.S | re.I)
+        if not canonical or not canonical.group(1).startswith("https://humo8dy.github.io/"):
+            raise SystemExit(f"Missing or invalid canonical URL: {html_path.relative_to(ROOT)}")
         for name, pattern in required_meta.items():
             match = re.search(pattern, head.group(1), flags=re.S | re.I)
             if not match:

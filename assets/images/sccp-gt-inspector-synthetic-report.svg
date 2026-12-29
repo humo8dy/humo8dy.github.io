@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">Synthetic masked SCCP GT Inspector report preview</title>
+  <desc id="desc">Illustrative terminal-style report using invented sample values. A masked global title is shown with visible synthetic OPC, DPC and subsystem number metadata.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101a23"/><stop offset="1" stop-color="#070b10"/></linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#10b981" stop-opacity=".22"/><stop offset="1" stop-color="#14b8a6" stop-opacity=".04"/></linearGradient>
+  </defs>
+  <rect width="1200" height="650" rx="22" fill="#05080c"/>
+  <rect x="18" y="18" width="1164" height="614" rx="16" fill="url(#bg)" stroke="#294038"/>
+  <rect x="18" y="18" width="1164" height="62" rx="16" fill="#0d151d"/>
+  <circle cx="52" cy="49" r="7" fill="#f59e0b"/><circle cx="77" cy="49" r="7" fill="#14b8a6"/><circle cx="102" cy="49" r="7" fill="#10b981"/>
+  <text x="138" y="55" fill="#c4d2ca" font-family="monospace" font-size="19" letter-spacing="2">SCCP GT INSPECTOR / SYNTHETIC REPORT PREVIEW</text>
+  <rect x="52" y="112" width="1096" height="56" rx="9" fill="url(#bar)" stroke="#1d5544"/>
+  <text x="76" y="147" fill="#8fe0b8" font-family="monospace" font-size="18">MASKING: ON</text>
+  <text x="855" y="147" fill="#f2bd67" font-family="monospace" font-size="16">INVENTED TEST DATA ONLY</text>
+  <text x="58" y="218" fill="#8fa49a" font-family="monospace" font-size="16">RECORD</text>
+  <text x="278" y="218" fill="#8fa49a" font-family="monospace" font-size="16">GLOBAL TITLE</text>
+  <text x="615" y="218" fill="#8fa49a" font-family="monospace" font-size="16">OPC</text>
+  <text x="765" y="218" fill="#8fa49a" font-family="monospace" font-size="16">DPC</text>
+  <text x="920" y="218" fill="#8fa49a" font-family="monospace" font-size="16">SSN</text>
+  <path d="M52 235H1148" stroke="#263b34"/>
+  <rect x="52" y="252" width="1096" height="66" rx="8" fill="#0b1717" stroke="#1d5544"/>
+  <text x="58" y="293" fill="#dce8e0" font-family="monospace" font-size="20">SYN-001</text>
+  <text x="278" y="293" fill="#71e0ad" font-family="monospace" font-size="23">123*****90</text>
+  <text x="615" y="293" fill="#dce8e0" font-family="monospace" font-size="20">2-3-4</text>
+  <text x="765" y="293" fill="#dce8e0" font-family="monospace" font-size="20">2-3-5</text>
+  <text x="920" y="293" fill="#dce8e0" font-family="monospace" font-size="20">8</text>
+  <text x="58" y="370" fill="#8fa49a" font-family="monospace" font-size="16">SUMMARY</text>
+  <text x="58" y="410" fill="#d5e2da" font-family="monospace" font-size="20">GT decode: valid</text>
+  <text x="58" y="447" fill="#d5e2da" font-family="monospace" font-size="20">Routing audit: illustrative longest-prefix match</text>
+  <text x="58" y="484" fill="#d5e2da" font-family="monospace" font-size="20">Masking: presentation-layer GT masking only</text>
+  <rect x="52" y="530" width="1096" height="66" rx="8" fill="#251b0d" stroke="#77521a"/>
+  <text x="76" y="570" fill="#f2c879" font-family="monospace" font-size="17">NOTE: OPC / DPC / SSN REMAIN VISIBLE — DO NOT USE REAL SUBSCRIBER DATA</text>
+</svg>

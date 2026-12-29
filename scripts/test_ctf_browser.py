@@ -107,6 +107,9 @@ def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int
     response = page.goto(base_url.rstrip("/") + route, wait_until="domcontentloaded")
     if response is None or response.status != 200:
         raise AssertionError(f"Write-up route did not return HTTP 200: {route}")
+    current_nav = page.locator('.kb-top-nav a[aria-current="page"]')
+    if current_nav.count() != 1 or current_nav.get_attribute("href") != "/ctfs/":
+        raise AssertionError(f"CTF write-up should mark CTFs, not Home, as the active navigation item: {route}")
     page.wait_for_selector("#kb-markdown .kb-code-block .kb-copy-code", timeout=5000)
 
     toc_links = page.locator("#kb-toc-list a[data-target-id]")
@@ -160,6 +163,11 @@ def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int
 
     if page.locator("#kb-markdown .kb-copy-code").count() == 0:
         raise AssertionError(f"Code-copy controls were not initialized: {route}")
+    if route.endswith("/captcha-engineering/"):
+        powershell = page.locator("#kb-markdown pre code").filter(has_text="HostApplication").first.inner_text()
+        required_lines = ("HostApplication=", "$U=", "$C=", "$B=", "&$B")
+        if not all(line in powershell for line in required_lines) or powershell.count("\n") < 4:
+            raise AssertionError("CAPTCHA Engineering PowerShell code lines were collapsed or lost.")
 
     if page_errors or console_errors:
         raise AssertionError(
@@ -211,7 +219,8 @@ def check_explorer(browser, base_url: str) -> None:
         chips = page.locator("#kb-filters .kb-filter").evaluate_all(
             """buttons => buttons.map(button => ({
               category: button.dataset.category,
-              count: Number(button.querySelector("span")?.textContent || 0)
+              count: Number(button.querySelector("span")?.textContent || 0),
+              hidden: button.hidden
             }))"""
         )
         total = sum(distribution.values())
@@ -221,6 +230,8 @@ def check_explorer(browser, base_url: str) -> None:
                 raise AssertionError(
                     f"Category chip {chip['category']!r} shows {chip['count']}, expected {expected}."
                 )
+            if chip["category"] and chip["count"] == 0 and not chip["hidden"]:
+                raise AssertionError(f"Zero-count category chip should be hidden under active filters: {chip['category']}")
 
     assert_category_chip_counts()
     search = page.locator("#kb-search")
@@ -536,8 +547,13 @@ def main() -> int:
                 )
             check_explorer(browser, args.base_url)
             print("PASS /ctfs/: 31 static cards, CyberTalents=28 filter deep link and dynamic headings.")
-            for route in ["/", "/experience/", "/projects/", "/ctfs/", "/contact/", "/ctfs/cybertalents/threat-hunting/ghosted/"]:
-                for width in (375, 768):
+            responsive_routes = [
+                "/", "/experience/", "/projects/", "/ctfs/", "/contact/",
+                "/case-studies/sccp-gt-inspector/",
+                "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
+            ]
+            for route in responsive_routes:
+                for width in (360, 375, 768):
                     check_responsive_layout(browser, args.base_url, route, width)
                     print(f"PASS responsive layout {width}px: {route}")
             for route in ["/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/"]:

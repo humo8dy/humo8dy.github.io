@@ -435,7 +435,11 @@ def render_page(template: str, entry: dict, previous: dict | None, following: di
 
 def render_sitemap(writeups: list[dict]) -> str:
     routes = ["/", "/experience/", "/projects/", "/ctfs/", "/contact/", "/case-studies/sccp-gt-inspector/", *[str(entry["route"]) for entry in writeups]]
-    locations = "".join("  <url><loc>" + html.escape(SITE_URL + route) + "</loc></url>\n" for route in routes)
+    lastmod = "2026-12-29"
+    locations = "".join(
+        "  <url><loc>" + html.escape(SITE_URL + route) + "</loc><lastmod>" + lastmod + "</lastmod></url>\n"
+        for route in routes
+    )
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + locations + "</urlset>\n"
 
 

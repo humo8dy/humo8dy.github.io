@@ -255,6 +255,10 @@ def main() -> int:
                 raise SystemExit("Root-Me FTP trace details contain malformed nested Markdown list items.")
             if "[REDACTED_PASSWORD]" not in source or "[REDACTED_PASSWORD]" not in page:
                 raise SystemExit("Root-Me FTP must use the standard redacted-password placeholder.")
+            if "USER [REDACTED_USERNAME]" not in source or "230 [REDACTED_USERNAME] logged on." not in source:
+                raise SystemExit("Root-Me FTP username and server-response redactions must use [REDACTED_USERNAME].")
+            if "USER [REDACTED_PASSWORD]" in source or "230 [REDACTED_PASSWORD] logged on." in source:
+                raise SystemExit("Root-Me FTP username redactions must not be labelled as passwords.")
             for incomplete in (
                 "the challenge specifically asks for the **FTP** password.",
                 "Credential-bearing endpoint details are omitted.",

@@ -15,6 +15,8 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:alt" content="Hussain Mohamed — Core Network Engineer, Voice Core and IMS, Software Engineering and Security Research">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SCCP GT Inspector — Engineering Case Study | Hussain Mohamed">
+  <meta name="twitter:description" content="Architecture, parsing pipeline, platform front ends, validation and release notes for SCCP GT Inspector v1.0.2.">
   <meta name="twitter:image" content="https://humo8dy.github.io/assets/images/og-card.png">
   <link rel="canonical" href="https://humo8dy.github.io/case-studies/sccp-gt-inspector/">
   <title>SCCP GT Inspector — Engineering Case Study | Hussain Mohamed</title>
@@ -98,6 +100,21 @@ make test
 make model-test
 make gui-test
 make gui</code></pre>
+        <figure class="case-study-preview">
+          <img src="/assets/images/sccp-gt-inspector-synthetic-report.svg" alt="Illustrative synthetic SCCP GT Inspector report preview showing a masked Global Title and visibly unmasked synthetic OPC, DPC and SSN fields" loading="lazy" decoding="async">
+          <figcaption>Illustrative synthetic report preview — not a screenshot from a live operator environment. Values are invented for documentation.</figcaption>
+        </figure>
+        <h3 class="case-study-subheading">Sample masked report excerpt</h3>
+        <pre class="case-study-code"><code>REPORT / SYNTHETIC FIXTURE
+MASKING: ON
+RECORD: SYN-001
+GT:     123*****90
+OPC:    2-3-4
+DPC:    2-3-5
+SSN:    8
+STATUS: GT decode valid
+NOTE:   GT output masked; routing metadata remains visible.</code></pre>
+        <p class="case-study-note"><b>EXAMPLE SAFETY /</b> The sample above is synthetic. GT masking does not mask OPC / DPC, SSN or other metadata; do not use this presentation feature as a substitute for source-data sanitization.</p>
       </section>
       <section class="case-study-section" id="release">
         <p class="eyebrow">05 / RELEASE &amp; HANDLING</p><h2>Published, documented and <em>deliberately bounded.</em></h2>

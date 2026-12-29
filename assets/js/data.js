@@ -53,7 +53,7 @@ window.PORTFOLIO_DATA = {
       ],
       author: "Implementation commit: shubh2294 · Repository and release: humo8dy",
       notice: "Synthetic inputs only. Masking is off by default and applies only to supported decoded-GT output; OPC/DPC, SSN, metadata and short prefixes remain visible. It does not anonymize source files or make real subscriber reports safe to publish. Sanitize or replace source data before sharing.",
-      link: "https://github.com/humo8dy/sccp-gt-inspector/tree/main",
+      link: "https://github.com/humo8dy/sccp-gt-inspector/tree/v1.0.2",
       linkLabel: "View v1.0.2 source on GitHub",
       releaseLink: "https://github.com/humo8dy/sccp-gt-inspector/releases/tag/v1.0.2",
       releaseLinkLabel: "Open v1.0.2 release",
