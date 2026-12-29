@@ -15,7 +15,7 @@ def html_escape_for_test(value: str) -> str:
     import html
     return html.escape(value)
 
-from build_ctf_kb import render_markdown
+from build_ctf_kb import redact_flags as redact_build_flags, render_markdown
 import sync_ctf_sources
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,10 +79,14 @@ def test_markdown_features() -> None:
         "flag{example-value}\n"
         "```\n"
     )
-    redacted_flag_fence = sync_ctf_sources.redact_flags(flag_fence)
-    if redacted_flag_fence.count("```") != 2 or "```text" not in redacted_flag_fence:
-        raise SystemExit("Flag redaction damaged a following Markdown code fence.")
-    validate_fenced_code_blocks(redacted_flag_fence, "flag-redaction fixture")
+    for label, redact in (
+        ("source sync", sync_ctf_sources.redact_flags),
+        ("static page renderer", redact_build_flags),
+    ):
+        redacted_flag_fence = redact(flag_fence)
+        if redacted_flag_fence.count("```") != 2 or "```text" not in redacted_flag_fence:
+            raise SystemExit(f"{label} flag redaction damaged a following Markdown code fence.")
+        validate_fenced_code_blocks(redacted_flag_fence, f"{label} flag-redaction fixture")
 
     source = """# Renderer fixture
 
