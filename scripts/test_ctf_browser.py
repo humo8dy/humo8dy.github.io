@@ -536,8 +536,13 @@ def main() -> int:
                 )
             check_explorer(browser, args.base_url)
             print("PASS /ctfs/: 31 static cards, CyberTalents=28 filter deep link and dynamic headings.")
-            for route in ["/", "/experience/", "/projects/", "/ctfs/", "/contact/", "/ctfs/cybertalents/threat-hunting/ghosted/"]:
-                for width in (375, 768):
+            responsive_routes = [
+                "/", "/experience/", "/projects/", "/ctfs/", "/contact/",
+                "/case-studies/sccp-gt-inspector/",
+                "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
+            ]
+            for route in responsive_routes:
+                for width in (360, 375, 768):
                     check_responsive_layout(browser, args.base_url, route, width)
                     print(f"PASS responsive layout {width}px: {route}")
             for route in ["/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/"]:
