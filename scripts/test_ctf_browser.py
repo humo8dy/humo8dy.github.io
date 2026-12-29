@@ -214,7 +214,8 @@ def check_explorer(browser, base_url: str) -> None:
         chips = page.locator("#kb-filters .kb-filter").evaluate_all(
             """buttons => buttons.map(button => ({
               category: button.dataset.category,
-              count: Number(button.querySelector("span")?.textContent || 0)
+              count: Number(button.querySelector("span")?.textContent || 0),
+              hidden: button.hidden
             }))"""
         )
         total = sum(distribution.values())
