@@ -255,6 +255,10 @@ def main() -> int:
                 raise SystemExit("Root-Me FTP trace details contain malformed nested Markdown list items.")
             if "[REDACTED_PASSWORD]" not in source or "[REDACTED_PASSWORD]" not in page:
                 raise SystemExit("Root-Me FTP must use the standard redacted-password placeholder.")
+            code_sample = re.search(r"\x60\x60\x60python\s*(.*?)\x60\x60\x60", source, flags=re.S)
+            code_records = re.findall(r'"Record (\d+)"', code_sample.group(1) if code_sample else "")
+            if code_records != ["9"]:
+                raise SystemExit(f"Root-Me FTP verification must exclude credential-bearing records: {code_records}")
         if entry["id"] == "cybertalents-captcha-engineering":
             if "strongly indicated that the victim did not type" in source + page:
                 raise SystemExit("CAPTCHA Engineering still overstates what the missing PSReadLine folder proves.")
