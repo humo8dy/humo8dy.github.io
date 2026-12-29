@@ -219,7 +219,7 @@ python3 decode_source.py xxe_response.html
 
 By default, it writes the redacted source to `index.php.redacted`. I can inspect the relevant section without exposing the flag:
 
-`[REDACTED]``bash
+```bash
 sed -n '1,30p' index.php.redacted
 ```
 
