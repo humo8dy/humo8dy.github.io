@@ -55,6 +55,11 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install PDF text inspection utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+
       - name: Install renderer dependencies
         run: python -m pip install -r requirements-ctf.txt
 
@@ -77,8 +82,10 @@ jobs:
 
       - name: Compile Python sources
         run: |
-          python -m py_compile scripts/build_ctf_kb.py scripts/sync_ctf_sources.py scripts/test_ctf_kb.py scripts/test_ctf_browser.py scripts/test_portfolio_fallbacks.py
+          python -m py_compile scripts/build_ctf_kb.py scripts/sync_ctf_sources.py scripts/test_ctf_kb.py scripts/test_ctf_browser.py scripts/test_portfolio_fallbacks.py scripts/test_site_links.py scripts/check_public_cv_privacy.py
           python scripts/test_portfolio_fallbacks.py
+          python scripts/test_site_links.py
+          python scripts/check_public_cv_privacy.py
 
       - name: Install Chromium for browser regression tests
         run: python -m playwright install --with-deps chromium

@@ -2,6 +2,7 @@
 """Check essential portfolio content remains available without JavaScript."""
 from __future__ import annotations
 
+import html
 import re
 from pathlib import Path
 
@@ -81,6 +82,7 @@ def main() -> int:
         raise SystemExit("Unconfirmed notice period must remain visibly marked as a TODO.")
 
     descriptions: dict[str, str] = {}
+    titles: dict[str, str] = {}
     required_meta = {
         "description": r'<meta name="description" content="([^"]+)"',
         "og:title": r'<meta property="og:title" content="([^"]+)"',
@@ -91,6 +93,9 @@ def main() -> int:
         "twitter:card": r'<meta name="twitter:card" content="([^"]+)"',
         "twitter:title": r'<meta name="twitter:title" content="([^"]+)"',
         "twitter:description": r'<meta name="twitter:description" content="([^"]+)"',
+        "twitter:image": r'<meta name="twitter:image" content="([^"]+)"',
+        "og:image:width": r'<meta property="og:image:width" content="([^"]+)"',
+        "og:image:height": r'<meta property="og:image:height" content="([^"]+)"',
     }
     html_pages = [
         path for path in ROOT.rglob("*.html")
@@ -100,6 +105,10 @@ def main() -> int:
     for html_path in html_pages:
         source_html = html_path.read_text(encoding="utf-8")
         relative_html = html_path.relative_to(ROOT).as_posix()
+        kofi_anchors = re.findall(r'<a[^>]*href="https://ko-fi[.]com/humo8dy"[^>]*>', source_html, flags=re.I)
+        for kofi_anchor in kofi_anchors:
+            if 'target="_blank"' not in kofi_anchor or 'rel="noopener noreferrer"' not in kofi_anchor:
+                raise SystemExit(f"Ko-fi link must open externally with safe rel attributes: {relative_html}")
         if relative_html.startswith("ctfs/") and "index.html" in relative_html and (
             'href="https://ko-fi.com/humo8dy"' not in source_html
             or 'target="_blank"' not in source_html
@@ -132,9 +141,19 @@ def main() -> int:
         head = re.search(r"<head>(.*?)</head>", source_html, flags=re.S | re.I)
         if not head:
             raise SystemExit(f"Page has no head metadata block: {html_path.relative_to(ROOT)}")
+        title_match = re.search(r"<title>(.*?)</title>", head.group(1), flags=re.S | re.I)
+        if not title_match or not title_match.group(1).strip():
+            raise SystemExit(f"Missing or empty page title: {html_path.relative_to(ROOT)}")
+        title_value = html.unescape(re.sub(r"\s+", " ", title_match.group(1)).strip())
+        if title_value in titles:
+            raise SystemExit(f"Page titles are not unique: {titles[title_value]} and {html_path.relative_to(ROOT)}")
+        titles[title_value] = html_path.relative_to(ROOT).as_posix()
         canonical = re.search(r'<link rel="canonical" href="([^"]+)"', head.group(1), flags=re.S | re.I)
         if not canonical or not canonical.group(1).startswith("https://humo8dy.github.io/"):
             raise SystemExit(f"Missing or invalid canonical URL: {html_path.relative_to(ROOT)}")
+        og_url = re.search(r'<meta property="og:url" content="([^"]+)"', head.group(1), flags=re.S | re.I)
+        if not og_url or og_url.group(1) != canonical.group(1):
+            raise SystemExit(f"Canonical URL and og:url do not match: {html_path.relative_to(ROOT)}")
         for name, pattern in required_meta.items():
             match = re.search(pattern, head.group(1), flags=re.S | re.I)
             if not match:
@@ -166,8 +185,23 @@ def main() -> int:
     for relative, markup in (("ctfs/index.html", ctf_index), ("CTF write-up template", ctf_template)):
         if kofi_url not in markup or 'target="_blank"' not in markup or 'rel="noopener noreferrer"' not in markup:
             raise SystemExit(f"CTF support link is missing or not external: {relative}")
-    if len(re.findall(r'class="contact-social-card"', (ROOT / "contact/index.html").read_text(encoding="utf-8"))) != 6:
+    contact_html = (ROOT / "contact/index.html").read_text(encoding="utf-8")
+    if len(re.findall(r'class="contact-social-card"', contact_html)) != 6:
         raise SystemExit("Contact grid must retain its six-card balanced layout.")
+    if "Support my work." not in contact_html or "SCCP GT Inspector and CTF knowledge base on Ko-fi." not in contact_html:
+        raise SystemExit("Contact is missing the short Ko-fi support explanation.")
+    if 'href="https://ko-fi.com/humo8dy" target="_blank" rel="noopener noreferrer" aria-label="Support my open-source tools and CTF write-ups on Ko-fi"' not in contact_html:
+        raise SystemExit("Contact Ko-fi CTA must use the exact external target and accessible label.")
+    case_study = (ROOT / "case-studies/sccp-gt-inspector/index.html").read_text(encoding="utf-8")
+    if "Support future updates." not in case_study or "If SCCP GT Inspector helps with your MTP3/SCCP inspection workflow" not in case_study:
+        raise SystemExit("The SCCP case study is missing its contextual Ko-fi support CTA.")
+    if 'href="https://ko-fi.com/humo8dy" target="_blank" rel="noopener noreferrer" aria-label="Support SCCP GT Inspector development on Ko-fi"' not in case_study:
+        raise SystemExit("SCCP case-study Ko-fi CTA must use the exact external target and accessible label.")
+    if "IF THIS WRITE-UP HELPED YOU, YOU CAN" not in ctf_template or "SUPPORT MORE OF THEM ON KO-FI" not in ctf_template:
+        raise SystemExit("CTF write-up footer is missing the helpful-reader support sentence.")
+    sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    if "<lastmod>2026-12-30</lastmod>" not in sitemap:
+        raise SystemExit("Sitemap lastmod is stale for the current site update.")
 
     expected_linkedin = "https://www.linkedin.com/in/hussain-mohamed-eg/"
     incorrect_linkedin = sorted({href for href in linkedin_hrefs if href != expected_linkedin})

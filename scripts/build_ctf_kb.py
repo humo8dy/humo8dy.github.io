@@ -435,7 +435,7 @@ def render_page(template: str, entry: dict, previous: dict | None, following: di
 
 def render_sitemap(writeups: list[dict]) -> str:
     routes = ["/", "/experience/", "/projects/", "/ctfs/", "/contact/", "/case-studies/sccp-gt-inspector/", *[str(entry["route"]) for entry in writeups]]
-    lastmod = "2026-12-29"
+    lastmod = "2026-12-30"
     locations = "".join(
         "  <url><loc>" + html.escape(SITE_URL + route) + "</loc><lastmod>" + lastmod + "</lastmod></url>\n"
         for route in routes

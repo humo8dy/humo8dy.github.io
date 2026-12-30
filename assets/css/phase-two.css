@@ -409,3 +409,10 @@ body { font-size:15px; }
     grid-template-columns:1fr;
   }
 }
+
+
+/* Responsive synthetic report preview in the SCCP engineering case study. */
+.case-study-preview{max-width:100%;margin:24px 0 18px}
+.case-study-preview img{display:block;width:100%;max-width:100%;height:auto;border:1px solid rgba(16,185,129,.22);border-radius:10px;background:#05080c}
+.case-study-preview figcaption{margin-top:9px;color:#c0cdc5;font-size:11px;line-height:1.6}
+.case-study-subheading{margin:20px 0 10px;color:#e2eee7;font:600 17px var(--display)}
