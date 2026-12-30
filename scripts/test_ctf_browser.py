@@ -414,6 +414,25 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
         raise AssertionError(f"Primary content exceeds the viewport at {width}px on {route}: {metrics['offenders']}")
     if metrics["headingSize"] < 28:
         raise AssertionError(f"Primary heading is not immediately readable at {width}px on {route}: {metrics}")
+    if route == "/":
+        hero_notice = page.locator(".hero-availability-panel .availability-note")
+        expected_notice = (
+            "Egypt-based · Open to international relocation (including Canada) · "
+            "Notice period: 1 month"
+        )
+        if hero_notice.count() != 1 or hero_notice.inner_text().strip() != expected_notice:
+            raise AssertionError(f"Homepage hero notice period is not the approved text at {width}px.")
+        kofi_link = page.locator('.social-icon-bar a[href="https://ko-fi.com/humo8dy"]')
+        if kofi_link.count() != 1 or not kofi_link.is_visible():
+            raise AssertionError(f"Homepage Ko-fi footer link is not rendered at {width}px.")
+        if kofi_link.get_attribute("target") != "_blank" or kofi_link.get_attribute("rel") != "noopener noreferrer":
+            raise AssertionError("Homepage Ko-fi link must be a safe plain outbound link.")
+        kofi_link.scroll_into_view_if_needed()
+        link_rect = kofi_link.evaluate(
+            "element => { const r = element.getBoundingClientRect(); return {left:r.left, right:r.right, width:r.width, height:r.height}; }"
+        )
+        if link_rect["width"] <= 0 or link_rect["height"] <= 0 or link_rect["left"] < 0 or link_rect["right"] > width + 1:
+            raise AssertionError(f"Homepage Ko-fi footer link is clipped or outside the viewport at {width}px: {link_rect}")
     if route == "/contact/":
         contact_heading = page.locator("#contact-title")
         style = contact_heading.evaluate(
