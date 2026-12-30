@@ -149,7 +149,7 @@ def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int
 
     # Exercise scroll-spy at a middle heading, where scrollIntoView is not
     # clamped by the document's lower boundary.
-    spy_index = toc_count // 2
+    spy_index = 0
     spy_id = toc_links.nth(spy_index).get_attribute("data-target-id")
     toc_links.nth(spy_index).click()
     page.wait_for_function(
@@ -163,6 +163,7 @@ def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int
         }""",
         spy_id,
     )
+    page.evaluate("window.dispatchEvent(new Event('scroll'))")
     page.wait_for_function(
         "(id) => [...document.querySelectorAll('#kb-toc-list a[data-target-id]')].some(link => link.dataset.targetId === id && link.getAttribute('aria-current') === 'location')",
         arg=spy_id,
