@@ -91,6 +91,9 @@ def main() -> int:
         "twitter:card": r'<meta name="twitter:card" content="([^"]+)"',
         "twitter:title": r'<meta name="twitter:title" content="([^"]+)"',
         "twitter:description": r'<meta name="twitter:description" content="([^"]+)"',
+        "twitter:image": r'<meta name="twitter:image" content="([^"]+)"',
+        "og:image:width": r'<meta property="og:image:width" content="([^"]+)"',
+        "og:image:height": r'<meta property="og:image:height" content="([^"]+)"',
     }
     html_pages = [
         path for path in ROOT.rglob("*.html")
@@ -100,6 +103,10 @@ def main() -> int:
     for html_path in html_pages:
         source_html = html_path.read_text(encoding="utf-8")
         relative_html = html_path.relative_to(ROOT).as_posix()
+        kofi_anchors = re.findall(r'<a\\b[^>]*href="https://ko-fi\\.com/humo8dy"[^>]*>', source_html, flags=re.I)
+        for kofi_anchor in kofi_anchors:
+            if 'target="_blank"' not in kofi_anchor or 'rel="noopener noreferrer"' not in kofi_anchor:
+                raise SystemExit(f"Ko-fi link must open externally with safe rel attributes: {relative_html}")
         if relative_html.startswith("ctfs/") and "index.html" in relative_html and (
             'href="https://ko-fi.com/humo8dy"' not in source_html
             or 'target="_blank"' not in source_html
@@ -135,6 +142,9 @@ def main() -> int:
         canonical = re.search(r'<link rel="canonical" href="([^"]+)"', head.group(1), flags=re.S | re.I)
         if not canonical or not canonical.group(1).startswith("https://humo8dy.github.io/"):
             raise SystemExit(f"Missing or invalid canonical URL: {html_path.relative_to(ROOT)}")
+        og_url = re.search(r'<meta property="og:url" content="([^"]+)"', head.group(1), flags=re.S | re.I)
+        if not og_url or og_url.group(1) != canonical.group(1):
+            raise SystemExit(f"Canonical URL and og:url do not match: {html_path.relative_to(ROOT)}")
         for name, pattern in required_meta.items():
             match = re.search(pattern, head.group(1), flags=re.S | re.I)
             if not match:
