@@ -137,28 +137,35 @@ def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int
             arg={"path": page_path, "id": nested_id},
         )
 
+    # Check the final TOC link updates the URL hash. At document bottom the
+    # browser may clamp scroll position, so do not require that last heading
+    # to remain the active scroll-spy item.
     last_id = toc_links.nth(toc_count - 1).get_attribute("data-target-id")
     toc_links.nth(toc_count - 1).click()
     page.wait_for_function(
         "(arg) => location.pathname === arg.path && location.hash === '#' + encodeURIComponent(arg.id)",
         arg={"path": page_path, "id": last_id},
     )
-    page.wait_for_function(
-        "(id) => [...document.querySelectorAll('#kb-toc-list a[data-target-id]')].some(link => link.dataset.targetId === id && link.classList.contains('is-active'))",
-        arg=last_id,
-    )
 
-    # Trigger scroll independently of a TOC click to exercise the scroll spy.
+    # Exercise scroll-spy at a middle heading, where scrollIntoView is not
+    # clamped by the document's lower boundary.
+    spy_index = toc_count // 2
+    spy_id = toc_links.nth(spy_index).get_attribute("data-target-id")
+    toc_links.nth(spy_index).click()
+    page.wait_for_function(
+        "(arg) => location.pathname === arg.path && location.hash === '#' + encodeURIComponent(arg.id)",
+        arg={"path": page_path, "id": spy_id},
+    )
     page.evaluate(
         """(id) => {
           window.scrollTo(0, 0);
           document.getElementById(id).scrollIntoView({ behavior: 'instant', block: 'start' });
         }""",
-        last_id,
+        spy_id,
     )
     page.wait_for_function(
         "(id) => [...document.querySelectorAll('#kb-toc-list a[data-target-id]')].some(link => link.dataset.targetId === id && link.getAttribute('aria-current') === 'location')",
-        arg=last_id,
+        arg=spy_id,
     )
 
     if page.locator("#kb-markdown .kb-copy-code").count() == 0:
