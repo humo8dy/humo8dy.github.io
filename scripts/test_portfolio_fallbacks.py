@@ -166,8 +166,23 @@ def main() -> int:
     for relative, markup in (("ctfs/index.html", ctf_index), ("CTF write-up template", ctf_template)):
         if kofi_url not in markup or 'target="_blank"' not in markup or 'rel="noopener noreferrer"' not in markup:
             raise SystemExit(f"CTF support link is missing or not external: {relative}")
-    if len(re.findall(r'class="contact-social-card"', (ROOT / "contact/index.html").read_text(encoding="utf-8"))) != 6:
+    contact_html = (ROOT / "contact/index.html").read_text(encoding="utf-8")
+    if len(re.findall(r'class="contact-social-card"', contact_html)) != 6:
         raise SystemExit("Contact grid must retain its six-card balanced layout.")
+    if "Support my work." not in contact_html or "SCCP GT Inspector and CTF knowledge base on Ko-fi." not in contact_html:
+        raise SystemExit("Contact is missing the short Ko-fi support explanation.")
+    if 'href="https://ko-fi.com/humo8dy" target="_blank" rel="noopener noreferrer" aria-label="Support my open-source tools and CTF write-ups on Ko-fi"' not in contact_html:
+        raise SystemExit("Contact Ko-fi CTA must use the exact external target and accessible label.")
+    case_study = (ROOT / "case-studies/sccp-gt-inspector/index.html").read_text(encoding="utf-8")
+    if "Support future updates." not in case_study or "If SCCP GT Inspector helps with your MTP3/SCCP inspection workflow" not in case_study:
+        raise SystemExit("The SCCP case study is missing its contextual Ko-fi support CTA.")
+    if 'href="https://ko-fi.com/humo8dy" target="_blank" rel="noopener noreferrer" aria-label="Support SCCP GT Inspector development on Ko-fi"' not in case_study:
+        raise SystemExit("SCCP case-study Ko-fi CTA must use the exact external target and accessible label.")
+    if "IF THIS WRITE-UP HELPED YOU, YOU CAN" not in ctf_template or "SUPPORT MORE OF THEM ON KO-FI" not in ctf_template:
+        raise SystemExit("CTF write-up footer is missing the helpful-reader support sentence.")
+    sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    if "<lastmod>2026-12-30</lastmod>" not in sitemap:
+        raise SystemExit("Sitemap lastmod is stale for the current site update.")
 
     expected_linkedin = "https://www.linkedin.com/in/hussain-mohamed-eg/"
     incorrect_linkedin = sorted({href for href in linkedin_hrefs if href != expected_linkedin})
