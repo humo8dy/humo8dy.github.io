@@ -39,6 +39,8 @@ class References(HTMLParser):
 
 def resolve_local_path(source: str, raw_path: str) -> str:
     decoded = unquote(raw_path)
+    if not decoded:
+        return source
     if decoded.startswith("/"):
         candidate = posixpath.normpath(decoded.lstrip("/"))
     else:
