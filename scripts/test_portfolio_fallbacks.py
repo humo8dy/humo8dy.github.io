@@ -144,7 +144,7 @@ def main() -> int:
         title_match = re.search(r"<title>(.*?)</title>", head.group(1), flags=re.S | re.I)
         if not title_match or not title_match.group(1).strip():
             raise SystemExit(f"Missing or empty page title: {html_path.relative_to(ROOT)}")
-        title_value = html.unescape(re.sub(r"\\s+", " ", title_match.group(1)).strip())
+        title_value = html.unescape(re.sub(r"\s+", " ", title_match.group(1)).strip())
         if title_value in titles:
             raise SystemExit(f"Page titles are not unique: {titles[title_value]} and {html_path.relative_to(ROOT)}")
         titles[title_value] = html_path.relative_to(ROOT).as_posix()
