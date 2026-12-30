@@ -2,6 +2,7 @@
 """Check essential portfolio content remains available without JavaScript."""
 from __future__ import annotations
 
+import html
 import re
 from pathlib import Path
 
@@ -81,6 +82,7 @@ def main() -> int:
         raise SystemExit("Unconfirmed notice period must remain visibly marked as a TODO.")
 
     descriptions: dict[str, str] = {}
+    titles: dict[str, str] = {}
     required_meta = {
         "description": r'<meta name="description" content="([^"]+)"',
         "og:title": r'<meta property="og:title" content="([^"]+)"',
@@ -139,6 +141,13 @@ def main() -> int:
         head = re.search(r"<head>(.*?)</head>", source_html, flags=re.S | re.I)
         if not head:
             raise SystemExit(f"Page has no head metadata block: {html_path.relative_to(ROOT)}")
+        title_match = re.search(r"<title>(.*?)</title>", head.group(1), flags=re.S | re.I)
+        if not title_match or not title_match.group(1).strip():
+            raise SystemExit(f"Missing or empty page title: {html_path.relative_to(ROOT)}")
+        title_value = html.unescape(re.sub(r"\\s+", " ", title_match.group(1)).strip())
+        if title_value in titles:
+            raise SystemExit(f"Page titles are not unique: {titles[title_value]} and {html_path.relative_to(ROOT)}")
+        titles[title_value] = html_path.relative_to(ROOT).as_posix()
         canonical = re.search(r'<link rel="canonical" href="([^"]+)"', head.group(1), flags=re.S | re.I)
         if not canonical or not canonical.group(1).startswith("https://humo8dy.github.io/"):
             raise SystemExit(f"Missing or invalid canonical URL: {html_path.relative_to(ROOT)}")
