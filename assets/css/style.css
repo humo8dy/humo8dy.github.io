@@ -830,3 +830,13 @@ body{
 :where(.hero-intro,.timeline-content>p,.track-card p,.dialog-content p,.contact-copy-refined>p,.home-contact-copy>p:last-child){color:#c0ccc5}
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #f5b942!important;outline-offset:3px!important;box-shadow:0 0 0 3px rgba(245,185,66,.16)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal{opacity:1!important;transform:none!important}.back-to-top{transition:none!important}}
+
+
+/* Case-study support CTA: visually subordinate to the release and technical evidence. */
+.case-study-support{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:24px;padding:19px 20px;border:1px solid rgba(16,185,129,.2);border-radius:9px;background:linear-gradient(110deg,rgba(16,185,129,.055),rgba(15,23,42,.22))}
+.case-study-support-copy{min-width:0;max-width:620px}
+.case-study-support-copy>.eyebrow{margin:0 0 7px;color:#8fa99a}
+.case-study-support-copy h3{margin:0;color:#e1ebe4;font:600 19px/1.25 var(--display);letter-spacing:-.035em}
+.case-study-support-copy p:last-child{margin:7px 0 0;color:#b2c0b8;font-size:12px;line-height:1.75}
+.case-study-support>.button{flex:0 0 auto;white-space:nowrap}
+@media(max-width:680px){.case-study-support{align-items:flex-start;flex-direction:column;gap:15px;padding:16px}.case-study-support>.button{width:100%;justify-content:space-between}}
