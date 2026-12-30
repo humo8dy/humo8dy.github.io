@@ -78,8 +78,15 @@ def main() -> int:
             raise SystemExit(f"The custom 404 page is missing its {route} navigation link.")
     if "Download CV (PDF)" not in home or "Download CV (PDF)" not in not_found:
         raise SystemExit("Direct CV PDF links are missing from the homepage hero/footer or 404 page.")
-    if "[TODO: confirm" not in home or "[TODO: confirm" not in (ROOT / "contact/index.html").read_text(encoding="utf-8"):
-        raise SystemExit("Unconfirmed notice period must remain visibly marked as a TODO.")
+    approved_hero_notice = (
+        "Egypt-based · Open to international relocation (including Canada) · "
+        'Notice period: <strong>1 month</strong>'
+    )
+    hero_start = home.find('<div class="hero-availability-panel">')
+    hero_end = home.find('<p class="hero-intro', hero_start)
+    hero_panel = home[hero_start:hero_end] if hero_start >= 0 and hero_end > hero_start else ""
+    if approved_hero_notice not in hero_panel or "[TODO" in hero_panel:
+        raise SystemExit("Homepage hero must display the approved one-month notice period without a TODO marker.")
 
     descriptions: dict[str, str] = {}
     titles: dict[str, str] = {}
