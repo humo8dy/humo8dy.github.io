@@ -99,6 +99,13 @@ def main() -> int:
     linkedin_hrefs: list[str] = []
     for html_path in html_pages:
         source_html = html_path.read_text(encoding="utf-8")
+        relative_html = html_path.relative_to(ROOT).as_posix()
+        if relative_html.startswith("ctfs/") and "index.html" in relative_html and (
+            'href="https://ko-fi.com/humo8dy"' not in source_html
+            or 'target="_blank"' not in source_html
+            or 'rel="noopener noreferrer"' not in source_html
+        ):
+            raise SystemExit(f"Generated CTF page is missing its external Ko-fi footer link: {relative_html}")
         linkedin_hrefs.extend(
             re.findall(r"""href=["']([^"']*linkedin\.com/in/[^"']*)["']""", source_html, flags=re.I)
         )
