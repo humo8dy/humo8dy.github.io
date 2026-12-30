@@ -91,7 +91,7 @@ def check_static_render(browser, base_url: str, route: str) -> tuple[int, int, i
 
 
 def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int]:
-    context = browser.new_context(viewport={"width": 1440, "height": 1000})
+    context = browser.new_context(viewport={"width": 1440, "height": 1000}, reduced_motion="reduce")
     page = context.new_page()
     mock_optional_cdn(page)
     page_errors: list[str] = []
