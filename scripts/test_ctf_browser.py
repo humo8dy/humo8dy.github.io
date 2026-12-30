@@ -426,6 +426,7 @@ def check_accessibility_smoke(browser, base_url: str) -> None:
         "/projects/",
         "/ctfs/",
         "/contact/",
+        "/case-studies/sccp-gt-inspector/",
         "/ctfs/cybertalents/threat-hunting/ghosted/",
     ]
     for route in routes:
