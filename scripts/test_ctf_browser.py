@@ -553,7 +553,7 @@ def main() -> int:
                 "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
             ]
             for route in responsive_routes:
-                for width in (360, 375, 768):
+                for width in (360, 390, 768):
                     check_responsive_layout(browser, args.base_url, route, width)
                     print(f"PASS responsive layout {width}px: {route}")
             for route in ["/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/"]:
