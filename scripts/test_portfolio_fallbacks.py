@@ -103,7 +103,7 @@ def main() -> int:
     for html_path in html_pages:
         source_html = html_path.read_text(encoding="utf-8")
         relative_html = html_path.relative_to(ROOT).as_posix()
-        kofi_anchors = re.findall(r'<a\\b[^>]*href="https://ko-fi\\.com/humo8dy"[^>]*>', source_html, flags=re.I)
+        kofi_anchors = re.findall(r'<a[^>]*href="https://ko-fi[.]com/humo8dy"[^>]*>', source_html, flags=re.I)
         for kofi_anchor in kofi_anchors:
             if 'target="_blank"' not in kofi_anchor or 'rel="noopener noreferrer"' not in kofi_anchor:
                 raise SystemExit(f"Ko-fi link must open externally with safe rel attributes: {relative_html}")
