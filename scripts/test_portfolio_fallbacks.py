@@ -144,6 +144,26 @@ def main() -> int:
                     )
                 descriptions[value] = html_path.relative_to(ROOT).as_posix()
 
+    kofi_url = "https://ko-fi.com/humo8dy"
+    for relative in ("index.html", "experience/index.html", "projects/index.html", "contact/index.html"):
+        footer_page = (ROOT / relative).read_text(encoding="utf-8")
+        kofi_link = re.search(
+            r'<a class="social-icon-link" href="https://ko-fi\\.com/humo8dy"([^>]*)aria-label="Support on Ko-fi"([^>]*)>(.*?)</a>',
+            footer_page,
+            flags=re.S,
+        )
+        if not kofi_link or 'target="\\_blank"' not in kofi_link.group(0) or 'rel="noopener noreferrer"' not in kofi_link.group(0):
+            raise SystemExit(f"Portfolio footer is missing an accessible external Ko-fi icon: {relative}")
+        if "<svg" not in kofi_link.group(0):
+            raise SystemExit(f"Portfolio Ko-fi footer icon is missing its inline SVG: {relative}")
+    ctf_index = (ROOT / "ctfs/index.html").read_text(encoding="utf-8")
+    ctf_template = (ROOT / "scripts/templates/ctf-writeup-page.html").read_text(encoding="utf-8")
+    for relative, markup in (("ctfs/index.html", ctf_index), ("CTF write-up template", ctf_template)):
+        if kofi_url not in markup or 'target="_blank"' not in markup or 'rel="noopener noreferrer"' not in markup:
+            raise SystemExit(f"CTF support link is missing or not external: {relative}")
+    if len(re.findall(r'class="contact-social-card"', (ROOT / "contact/index.html").read_text(encoding="utf-8"))) != 6:
+        raise SystemExit("Contact grid must retain its six-card balanced layout.")
+
     expected_linkedin = "https://www.linkedin.com/in/hussain-mohamed-eg/"
     incorrect_linkedin = sorted({href for href in linkedin_hrefs if href != expected_linkedin})
     if incorrect_linkedin:
