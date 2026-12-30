@@ -51,7 +51,7 @@ window.PORTFOLIO_DATA = {
         "The downloadable release archives include SHA256SUMS.txt; verify each downloaded archive with sha256sum -c SHA256SUMS.txt before use.",
         "All front ends reuse the shared C++17 core: Linux CLI and interactive menu with make; optional localhost-only web GUI with make gui; and native Windows sccp-gt-win32.exe built with CMake (MSVC or MinGW-w64)."
       ],
-      author: "Implementation commit: shubh2294 · Repository and release: humo8dy",
+      author: "Implementation, repository maintenance and v1.0.2 release: humo8dy",
       notice: "Synthetic inputs only. Masking is off by default and applies only to supported decoded-GT output; OPC/DPC, SSN, metadata and short prefixes remain visible. It does not anonymize source files or make real subscriber reports safe to publish. Sanitize or replace source data before sharing.",
       link: "https://github.com/humo8dy/sccp-gt-inspector/tree/v1.0.2",
       linkLabel: "View v1.0.2 source on GitHub",
