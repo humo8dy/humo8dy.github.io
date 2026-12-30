@@ -147,15 +147,13 @@ def main() -> int:
     kofi_url = "https://ko-fi.com/humo8dy"
     for relative in ("index.html", "experience/index.html", "projects/index.html", "contact/index.html"):
         footer_page = (ROOT / relative).read_text(encoding="utf-8")
-        kofi_link = re.search(
-            r'<a class="social-icon-link" href="https://ko-fi\\.com/humo8dy"([^>]*)aria-label="Support on Ko-fi"([^>]*)>(.*?)</a>',
-            footer_page,
-            flags=re.S,
-        )
-        if not kofi_link or 'target="\\_blank"' not in kofi_link.group(0) or 'rel="noopener noreferrer"' not in kofi_link.group(0):
+        link_start = footer_page.find('<a class="social-icon-link" href="https://ko-fi.com/humo8dy"')
+        link_end = footer_page.find("</a>", link_start) + 4 if link_start >= 0 else -1
+        kofi_link = footer_page[link_start:link_end] if link_start >= 0 and link_end >= 4 else ""
+        if not kofi_link or 'target="_blank"' not in kofi_link or 'rel="noopener noreferrer"' not in kofi_link:
             raise SystemExit(f"Portfolio footer is missing an accessible external Ko-fi icon: {relative}")
-        if "<svg" not in kofi_link.group(0):
-            raise SystemExit(f"Portfolio Ko-fi footer icon is missing its inline SVG: {relative}")
+        if 'aria-label="Support on Ko-fi"' not in kofi_link or "<svg" not in kofi_link:
+            raise SystemExit(f"Portfolio Ko-fi footer icon is missing its accessible SVG: {relative}")
     ctf_index = (ROOT / "ctfs/index.html").read_text(encoding="utf-8")
     ctf_template = (ROOT / "scripts/templates/ctf-writeup-page.html").read_text(encoding="utf-8")
     for relative, markup in (("ctfs/index.html", ctf_index), ("CTF write-up template", ctf_template)):
