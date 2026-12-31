@@ -182,7 +182,7 @@ def strip_duplicate_title(source: str, entry: dict) -> str:
 
 
 def strip_duplicate_metadata(source: str, entry: dict) -> str:
-    """Remove hero metadata repeated in the article's introductory block."""
+    """Remove hero metadata repeated in article prefix and first section."""
     lines = source.splitlines()
     values = {
         "platform": entry.get("platformLabel") or entry.get("platform"),
@@ -194,43 +194,49 @@ def strip_duplicate_metadata(source: str, entry: dict) -> str:
         "points": entry.get("points"),
         "date": entry.get("date"),
     }
+    aliases = {
+        "platform name": "platform",
+        "challenge category": "category",
+        "difficulty level": "difficulty",
+    }
     heading_re = re.compile(r"^ {0,3}(#{2,6})\s+(.+?)\s*#*\s*$")
     label_re = re.compile(
         r"^\s*(?:(?:\d+[.)]|[-*+])\s+)?\*\*([^*]+)\*\*(?:\s*:\s*|\s+)(.*?)\s*$"
     )
 
-    def is_repeated(line: str) -> bool:
-        match = label_re.match(line)
+    def is_hero_field(segment: str) -> bool:
+        match = label_re.match(segment.strip())
         if not match:
             return False
         label = normalize_plain_markdown_text(match.group(1)).rstrip(":")
-        expected = values.get(label)
-        if expected in (None, ""):
-            return False
-        target = normalize_plain_markdown_text(str(expected))
-        actual = normalize_plain_markdown_text(match.group(2))
-        if not target:
-            return False
-        if actual == target:
-            return True
-        if not actual.startswith(target):
-            return False
-        suffix = actual[len(target):]
-        return bool(suffix) and (
-            suffix[0].isspace() or suffix[0] in {"/", "—", "–", "-", "(", ":"}
-        )
+        label = aliases.get(label, label)
+        return values.get(label) not in (None, "")
 
-    # First remove duplicate fields that appear before the first article heading.
+    def filter_line(line: str) -> str | None:
+        quote = re.match(r"^(\s*>\s*)(.*)$", line)
+        prefix, body = (quote.group(1), quote.group(2)) if quote else ("", line)
+        if " | " not in body:
+            return None if is_hero_field(line) else line
+        pieces = [piece.strip() for piece in body.split(" | ")]
+        kept = [piece for piece in pieces if not is_hero_field(piece)]
+        if len(kept) == len(pieces):
+            return line
+        if not kept:
+            return None
+        return prefix + " | ".join(kept)
+
+    def filter_block(block: list[str]) -> list[str]:
+        return [filtered for line in block if (filtered := filter_line(line)) is not None]
+
+    # Metadata may appear between the source title and its first article heading.
     first_heading = next(
         (index for index, line in enumerate(lines) if heading_re.match(line)),
         len(lines),
     )
-    lines[:first_heading] = [
-        line for line in lines[:first_heading] if not is_repeated(line)
-    ]
+    lines[:first_heading] = filter_block(lines[:first_heading])
 
-    # Then inspect the first section. Many sources place an overview heading first,
-    # followed by a metadata list mixed with genuine challenge details.
+    # Other sources put metadata in a list under an Overview or Challenge Info
+    # heading. Filter only the first section, preserving unique challenge details.
     first_heading = next(
         (index for index, line in enumerate(lines) if heading_re.match(line)),
         None,
@@ -246,10 +252,7 @@ def strip_duplicate_metadata(source: str, entry: dict) -> str:
                 break
             section_end += 1
 
-        filtered = [
-            line for line in lines[first_heading + 1:section_end]
-            if not is_repeated(line)
-        ]
+        filtered = filter_block(lines[first_heading + 1:section_end])
         if any(line.strip() for line in filtered):
             lines[first_heading + 1:section_end] = filtered
         else:
