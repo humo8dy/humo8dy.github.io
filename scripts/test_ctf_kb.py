@@ -151,9 +151,14 @@ print("renderer works")
 ## SAE handshake overview
 
 1. Recover the secret value:
-   $
+   \x24\x24
    x = y \bmod q
-   $
+   \x24\x24
+
+* Rotate the value:
+  \x24\x24
+  r = x \bmod 32
+  \x24\x24
 """
     wpa_entry = {
         "title": "WPA3 - SAE",
@@ -344,6 +349,8 @@ def main() -> int:
                 or "<strong>Points:</strong>" in article.group(1)
             ):
                 raise SystemExit("WPA3-SAE repeats category/points metadata already shown in its hero.")
+        if re.search(r"\$\s*<span class=[\"\']arithmatex[\"\']", page):
+            raise SystemExit(f"List-contained math retained literal dollar delimiters: {page_path}")
         if "{{WRITEUP_" in page:
             raise SystemExit(f"Unresolved template placeholder: {page_path}")
         if "Loading the write-up" in page or "Open the source Markdown" in page:

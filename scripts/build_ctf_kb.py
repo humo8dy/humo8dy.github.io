@@ -231,12 +231,12 @@ def strip_duplicate_metadata(source: str, entry: dict) -> str:
 
 
 def normalize_list_math(source: str) -> str:
-    """Use inline TeX delimiters for display-style equations nested in ordered lists."""
+    """Use inline TeX delimiters for display-style equations nested in lists."""
     lines = source.splitlines()
     output = []
     fenced = False
     fence_char = ""
-    list_indent = None
+    list_indents: list[int] = []
     i = 0
     while i < len(lines):
         line = lines[i]
@@ -255,20 +255,25 @@ def normalize_list_math(source: str) -> str:
             i += 1
             continue
 
-        ordered = re.match(r"^( {0,3})\d+[.)]\s+", line)
-        if ordered:
-            list_indent = len(ordered.group(1))
-        elif line.strip() and list_indent is not None:
-            indent = len(line) - len(line.lstrip())
-            if indent <= list_indent:
-                list_indent = None
+        list_item = re.match(r"^( {0,3})(?:\d+[.)]|[-*+])\s+", line)
+        if list_item:
+            item_indent = len(list_item.group(1))
+            while list_indents and item_indent <= list_indents[-1]:
+                list_indents.pop()
+            list_indents.append(item_indent)
+        elif line.strip() and list_indents:
+            current_indent = len(line) - len(line.lstrip())
+            while list_indents and current_indent <= list_indents[-1]:
+                list_indents.pop()
 
         indent = len(line) - len(line.lstrip())
-        in_item = list_indent is not None and (bool(ordered) or indent > list_indent)
-        if in_item and line.strip() == "$":
+        in_item = bool(list_indents) and (
+            bool(list_item) or indent > list_indents[-1]
+        )
+        if in_item and line.strip() == chr(36) * 2:
             formula = []
             end = i + 1
-            while end < len(lines) and lines[end].strip() != "$":
+            while end < len(lines) and lines[end].strip() != chr(36) * 2:
                 formula.append(lines[end].strip())
                 end += 1
             if end < len(lines) and any(formula):
@@ -279,71 +284,16 @@ def normalize_list_math(source: str) -> str:
             stripped = line.strip()
             match = re.search(r"\$\$(.+?)\$\$", stripped)
             if match:
-                line = line[:indent] + stripped[:match.start()] + r"\(" + match.group(1) + r"\)" + stripped[match.end():]
+                line = (
+                    line[:indent]
+                    + stripped[:match.start()]
+                    + r"\("
+                    + match.group(1)
+                    + r"\)"
+                    + stripped[match.end():]
+                )
         output.append(line)
         i += 1
-    return "\n".join(output)
-
-
-def strip_duplicate_summary(source: str, entry: dict) -> str:
-    """Drop a leading paragraph only when it exactly matches the hero summary."""
-    target = normalize_plain_markdown_text(str(entry.get("summary") or ""))
-    if not target:
-        return source
-    lines = source.splitlines()
-    i = 0
-    while i < len(lines) and not lines[i].strip():
-        i += 1
-    if i < len(lines) and re.match(r"^ {0,3}#{1,6}\s+", lines[i]):
-        i += 1
-        while i < len(lines) and not lines[i].strip():
-            i += 1
-    if i >= len(lines):
-        return source
-    if re.match(r"^ {0,3}(?:[-*+]\s|\d+[.)]\s|>|\x60{3,}|~~~)", lines[i]):
-        return source
-    start = i
-    paragraph = []
-    while i < len(lines) and lines[i].strip():
-        paragraph.append(lines[i])
-        i += 1
-    if normalize_plain_markdown_text(" ".join(paragraph)) == target:
-        del lines[start:i]
-    return "\n".join(lines)
-
-
-def normalize_writeup_terminology(source: str) -> str:
-    """Standardize visible Writeup wording, leaving code and file paths intact."""
-    def replacement(match: re.Match[str]) -> str:
-        word = match.group(0)
-        base = "Write-up" if word[0].isupper() else "write-up"
-        return base + ("s" if word.casefold().endswith("s") else "")
-
-    output = []
-    fenced = False
-    fence_char = ""
-    for line in source.splitlines():
-        fence = re.match(r"^\s*(\x60{3,}|~{3,})", line)
-        if fence:
-            char = fence.group(1)[0]
-            if not fenced:
-                fenced, fence_char = True, char
-            elif char == fence_char:
-                fenced, fence_char = False, ""
-            output.append(line)
-            continue
-        if fenced:
-            output.append(line)
-            continue
-        pieces = re.split(r"(\x60[^\x60]*\x60)", line)
-        for position in range(0, len(pieces), 2):
-            pieces[position] = re.sub(
-                r"(?<![\w./-])writeups?(?![\w./-])",
-                replacement,
-                pieces[position],
-                flags=re.I,
-            )
-        output.append("".join(pieces))
     return "\n".join(output)
 
 
