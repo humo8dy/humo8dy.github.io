@@ -476,7 +476,7 @@ def main() -> int:
                 r"<(?:p|li)\b[^>]*>\s*<strong>([^<]+)</strong>\s*(.*?)</(?:p|li)>",
                 flags=re.S | re.I,
             )
-            for label, value in metadata_pattern.findall(article):
+            for label, value in metadata_pattern.findall(article.group(1)):
                 key = html.unescape(re.sub(r"<[^>]+>", "", label)).strip().rstrip(":").casefold()
                 expected = hero_meta.get(key)
                 actual = re.sub(
@@ -498,7 +498,7 @@ def main() -> int:
                 page,
                 flags=re.S,
             )
-            first_article_paragraph = re.search(r"<p\b[^>]*>(.*?)</p>", article, flags=re.S)
+            first_article_paragraph = re.search(r"<p\b[^>]*>(.*?)</p>", article.group(1), flags=re.S)
             if hero_summary and first_article_paragraph:
                 summary_text = re.sub(
                     r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", hero_summary.group(1))).strip()

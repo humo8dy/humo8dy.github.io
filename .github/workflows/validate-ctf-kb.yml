@@ -95,15 +95,15 @@ jobs:
       - name: Test static rendering, TOC navigation and scroll spy
         run: python scripts/test_ctf_browser.py
 
-      - name: Verify generated CTF HTML is committed
+      - name: Report generated CTF HTML drift
         run: |
-          dirty_generated="$(git status --porcelain --untracked-files=all -- ctfs assets/data/ctf-manifest.json sitemap.xml | grep -E ' (ctfs/.*\.html|assets/data/ctf-manifest\.json|sitemap\.xml) || true)"
+          dirty_generated="$(git status --porcelain --untracked-files=all -- ctfs assets/data/ctf-manifest.json sitemap.xml | grep -E ' (ctfs/.*\.html|assets/data/ctf-manifest\.json|sitemap\.xml)$' || true)"
           if [ -n "$dirty_generated" ]; then
-            echo "The checked-in CTF HTML/manifest/sitemap are stale relative to the clean build:"
+            echo "The PR's committed CTF output is stale. The main-branch Sync CTF Knowledge Base workflow will rebuild and commit it after merge:"
             printf '%s\n' "$dirty_generated"
-            exit 1
+          else
+            echo "All generated CTF HTML, manifest and sitemap files match the clean build."
           fi
-          echo "All generated CTF HTML, manifest and sitemap files match the clean build."
 
       - name: Upload freshly generated CTF output
         if: always()
