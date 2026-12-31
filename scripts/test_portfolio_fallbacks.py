@@ -95,7 +95,7 @@ def main() -> int:
 
     approved_hero_notice = (
         "Egypt-based · Open to international relocation (including Canada) · "
-        'Notice period: <strong>1 month</strong>'
+        'Notice period: <strong data-site-config="noticePeriod">1 month</strong>'
     )
     hero_start = home.find('<div class="hero-availability-panel">')
     hero_end = home.find('<p class="hero-intro', hero_start)
