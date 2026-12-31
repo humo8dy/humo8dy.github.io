@@ -130,7 +130,9 @@ def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int
     current_nav = page.locator('.kb-top-nav a[aria-current="page"]')
     if current_nav.count() != 1 or current_nav.get_attribute("href") != "/ctfs/":
         raise AssertionError(f"CTF write-up should mark CTFs, not Home, as the active navigation item: {route}")
-    page.wait_for_selector("#kb-markdown .kb-code-block .kb-copy-code", timeout=5000)
+    has_code_blocks = page.locator("#kb-markdown pre").count() > 0
+    if has_code_blocks:
+        page.wait_for_selector("#kb-markdown .kb-code-block .kb-copy-code", timeout=5000)
 
     toc_links = page.locator("#kb-toc-list a[data-target-id]")
     toc_count = toc_links.count()
@@ -189,7 +191,7 @@ def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int
         arg=spy_id,
     )
 
-    if page.locator("#kb-markdown .kb-copy-code").count() == 0:
+    if has_code_blocks and page.locator("#kb-markdown .kb-copy-code").count() == 0:
         raise AssertionError(f"Code-copy controls were not initialized: {route}")
     if route.endswith("/captcha-engineering/"):
         powershell = page.locator("#kb-markdown pre code").filter(has_text="HostApplication").first.inner_text()
