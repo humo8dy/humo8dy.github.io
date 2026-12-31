@@ -149,7 +149,7 @@ def is_duplicate_title_heading(heading: str, entry: dict) -> bool:
         return False
 
     noise = {
-        "write", "up", "writeup", "writeups", "challenge", "challenges", "full",
+        "write", "up", "writeup", "writeups", "challenge", "challenges", "full", "security",
         "ctf", "ctfs", "malware", "reverse", "engineering",
     }
     noise.update(tokens(str(entry.get("platformLabel") or entry.get("platform") or "")))
