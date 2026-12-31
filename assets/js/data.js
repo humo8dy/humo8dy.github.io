@@ -223,7 +223,6 @@ window.PORTFOLIO_DATA = {
       link: "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/Book%20Lover/decode_source.cpp",
       linkLabel: "View C++ source",
       symbol: "C++"
-    }
     },
     {
       id: "3g-cell-provisioning-generator",
