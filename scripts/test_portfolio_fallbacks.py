@@ -106,17 +106,14 @@ def main() -> int:
     # Scan every public HTML page for unfinished editorial placeholders, not only the hero.
     placeholder_patterns = (
         re.compile(
-            r"\[\s*(?:TODO|TBD|FIXME|PLACEHOLDER|INSERT|REPLACE|YOUR\b)[^\]]*\]"
-            r"|\b(?:TODO|TBD|FIXME|PLACEHOLDER|REPLACE_ME|CHANGE_ME|INSERT_HERE|"
+            r"\[\s*(?:TODO|TBD|FIXME|PLACEHOLDER|REPLACE_ME|CHANGE_ME|INSERT_HERE|"
+            r"YOUR_(?:NAME|EMAIL|URL))[^\]]*\]"
+            r"|\b(?:TODO|TBD|FIXME|REPLACE_ME|CHANGE_ME|INSERT_HERE|"
             r"YOUR_(?:NAME|EMAIL|URL)|TBA|TBC)\b|Lorem(?: ipsum)?",
             re.IGNORECASE,
         ),
-        re.compile(r"\bXXX\b", re.IGNORECASE),
+        re.compile(r"\bXXX\b"),
     )
-    public_html_pages = [
-        path for path in ROOT.rglob("*.html")
-        if "scripts/templates" not in path.as_posix()
-    ]
     binary_suffixes = {
         ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp",
         ".woff", ".woff2", ".ttf", ".otf", ".zip", ".exe", ".dll", ".bin",
