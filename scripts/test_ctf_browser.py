@@ -555,6 +555,19 @@ def check_private_provisioning_project(browser, base_url: str) -> None:
         raise AssertionError(f"Private project dialog should expose only its internal case-study route: {dialog_links}")
 
     dialog.locator(".dialog-close").click()
+
+    sccp_button = page.locator('#featured-project-grid button[data-project-id="sccp-gt-inspector"]')
+    sccp_button.wait_for(state="visible", timeout=5000)
+    sccp_button.click()
+    page.wait_for_function("document.querySelector('#project-dialog')?.open === true", timeout=3000)
+    sccp_kicker = dialog.locator(".dialog-kicker").inner_text()
+    sccp_segments = [part.strip().casefold() for part in sccp_kicker.split("/") if part.strip()]
+    if len(sccp_segments) != len(set(sccp_segments)):
+        raise AssertionError(f"SCCP project dialog eyebrow repeats a category segment: {sccp_kicker}")
+    if "OPEN SOURCE" not in sccp_kicker or "CORE NETWORK" not in sccp_kicker:
+        raise AssertionError(f"SCCP project dialog lost its distinct eyebrow context: {sccp_kicker}")
+    dialog.locator(".dialog-close").click()
+
     case_response = page.goto(base_url.rstrip("/") + "/case-studies/3g-cell-provisioning/", wait_until="domcontentloaded")
     if case_response is None or case_response.status != 200:
         raise AssertionError("New 3G provisioning case-study route did not return HTTP 200.")
