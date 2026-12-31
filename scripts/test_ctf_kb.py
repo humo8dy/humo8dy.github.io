@@ -458,6 +458,13 @@ def main() -> int:
                 raise SystemExit("WPA3-SAE repeats category/points metadata already shown in its hero.")
         if re.search(r"\$\s*<span class=[\"\']arithmatex[\"\']", page):
             raise SystemExit(f"List-contained math retained literal dollar delimiters: {page_path}")
+        math_spans = re.findall(
+            r'<span class=["\']arithmatex["\'][^>]*>(.*?)</span>',
+            page,
+            flags=re.S,
+        )
+        if any("$" in html.unescape(math_span) for math_span in math_spans):
+            raise SystemExit(f"Literal dollar delimiters remain inside math output: {page_path}")
         if "{{WRITEUP_" in page:
             raise SystemExit(f"Unresolved template placeholder: {page_path}")
         if "Loading the write-up" in page or "Open the source Markdown" in page:
