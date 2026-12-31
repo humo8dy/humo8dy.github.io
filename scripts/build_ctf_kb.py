@@ -155,7 +155,8 @@ def is_duplicate_title_heading(heading: str, entry: dict) -> bool:
     noise.update(tokens(str(entry.get("platformLabel") or entry.get("platform") or "")))
     noise.update(tokens(str(entry.get("category") or "")))
 
-    candidate_tokens = [token for token in tokens(heading) if token not in noise]
+    title_token_set = set(title_tokens)
+    candidate_tokens = [token for token in tokens(heading) if token not in noise or token in title_token_set]
     return candidate_tokens == title_tokens
 
 

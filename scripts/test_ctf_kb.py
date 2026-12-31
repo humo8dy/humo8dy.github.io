@@ -199,6 +199,10 @@ print("renderer works")
             'CyberTalents - Threat Hunting: "Ghosted" Write-up',
             {"title": "Ghosted", "platformLabel": "CyberTalents", "category": "Threat Hunting"},
         ),
+        (
+            "Root-Me - Network Write-up",
+            {"title": "Network", "platformLabel": "Root-Me", "category": "Network"},
+        ),
     ]
     for duplicate_heading, duplicate_entry in duplicate_heading_cases:
         if not is_duplicate_title_heading(duplicate_heading, duplicate_entry):
