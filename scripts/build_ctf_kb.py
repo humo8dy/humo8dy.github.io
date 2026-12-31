@@ -336,7 +336,12 @@ def normalize_list_math(source: str) -> str:
 
         # A same-line $$formula$$ is inline math even when it is not in a list.
         single_line_math = re.fullmatch(r"\$\$(.+?)\$\$", stripped)
-        if single_line_math:
+        standalone_block = (
+            i > 0 and i + 1 < len(lines)
+            and not lines[i - 1].strip()
+            and not lines[i + 1].strip()
+        )
+        if single_line_math and (in_item or not standalone_block):
             output.append(line[:indent] + r"\(" + single_line_math.group(1) + r"\)")
             i += 1
             continue
