@@ -55,7 +55,9 @@
     const identity = `<div class="project-card-identity"><span class="project-type" aria-hidden="true">${escapeHTML(project.symbol)}</span><span class="project-domain">${escapeHTML(project.type)}</span>${project.badge ? `<span class="project-badge">${escapeHTML(project.badge)}</span>` : ""}</div>`;
     const tags = `<div class="tag-row">${project.tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>`;
     const inspect = `<button class="project-inspect project-action-button" type="button" data-project-id="${escapeHTML(project.id)}">View details <span>↗</span></button>`;
-    const open = `<a class="project-open project-action-button" href="${escapeHTML(project.link)}" ${project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${escapeHTML(project.linkLabel)} <span>↗</span></a>`;
+    const open = project.link
+      ? `<a class="project-open project-action-button" href="${escapeHTML(project.link)}" ${project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${escapeHTML(project.linkLabel || "Open project")} <span>↗</span></a>`
+      : "";
 
     if (project.featured) {
       const stats = (project.featureStats || []).map((item) =>
@@ -156,8 +158,11 @@
   const openProject = (id, trigger) => {
     const project = projects.find((item) => item.id === id);
     if (!project || !projectDialog || !dialogContent) return;
-    const linkAttrs = project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : "";
+    const linkAttrs = project.link && project.link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : "";
     const releaseLinkAttrs = project.releaseLink ? 'target="_blank" rel="noopener noreferrer"' : "";
+    const architectureFlow = Array.isArray(project.architectureFlow) && project.architectureFlow.length
+      ? `<section class="dialog-flow-block" aria-label="Generalized architecture flow"><b>ARCHITECTURE FLOW / GENERALIZED</b><ol class="project-flow-diagram project-flow-diagram-compact">${project.architectureFlow.map((step, index) => `<li><span class="project-flow-index">${String(index + 1).padStart(2, "0")}</span><strong>${escapeHTML(step.title)}</strong><small>${escapeHTML(step.detail)}</small></li>`).join("")}</ol></section>`
+      : "";
     dialogContent.innerHTML = `
       <span class="dialog-kicker">${escapeHTML(project.eyebrow)} / ${escapeHTML(project.type)}</span>
       ${project.badge ? `<span class="dialog-badge">${escapeHTML(project.badge)}</span>` : ""}
@@ -165,11 +170,12 @@
       <p>${escapeHTML(project.detail)}</p>
       ${project.author ? `<div class="dialog-detail"><b>AUTHOR /</b><span>${escapeHTML(project.author)}</span></div>` : ""}
       <div class="dialog-detail"><b>ARCHITECTURE / OPERATING CONTEXT</b><span>${escapeHTML(project.architecture)}</span></div>
+      ${architectureFlow}
       ${Array.isArray(project.takeaways) && project.takeaways.length ? `<div class="dialog-detail dialog-takeaways"><b>KEY CAPABILITIES / IMPLEMENTATION</b><ul>${project.takeaways.map((item) => `<li>${escapeHTML(item)}</li>`).join("")}</ul></div>` : ""}
       <div class="tag-row">${project.tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>
       ${project.notice ? `<div class="dialog-notice"><b>DATA HANDLING /</b>${escapeHTML(project.notice)}</div>` : ""}
       <div class="dialog-links">
-        <a class="dialog-link" href="${escapeHTML(project.link)}" ${linkAttrs}>${escapeHTML(project.linkLabel)} <span>↗</span></a>
+        ${project.link ? `<a class="dialog-link" href="${escapeHTML(project.link)}" ${linkAttrs}>${escapeHTML(project.linkLabel || "Open project")} <span>↗</span></a>` : ""}
         ${project.releaseLink ? `<a class="dialog-link dialog-link-secondary" href="${escapeHTML(project.releaseLink)}" ${releaseLinkAttrs}>${escapeHTML(project.releaseLinkLabel || "Browse releases")} <span>↗</span></a>` : ""}
         ${project.caseStudyLink ? `<a class="dialog-link dialog-link-case-study" href="${escapeHTML(project.caseStudyLink)}">${escapeHTML(project.caseStudyLabel || "Read engineering case study")} <span>↗</span></a>` : ""}
       </div>

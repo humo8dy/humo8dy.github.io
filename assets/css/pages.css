@@ -692,3 +692,25 @@
 .contact-support-button{flex:0 0 auto;white-space:nowrap;border-color:rgba(16,185,129,.25);color:#b8dfc9}
 .contact-support-button:hover{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.08);color:#d8f2e2}
 @media(max-width:720px){.contact-support-block{align-items:flex-start;flex-direction:column;gap:15px;margin-top:15px;padding:16px}.contact-support-button{width:100%;justify-content:space-between}}
+
+
+/* Private telecom case-study flow: compact, responsive and consistent with the obsidian / emerald / amber system. */
+.project-flow-diagram{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0 0;padding:0;list-style:none}
+.project-flow-diagram li{position:relative;display:flex;min-width:0;min-height:118px;flex-direction:column;justify-content:flex-start;gap:8px;padding:13px 12px;border:1px solid rgba(16,185,129,.2);border-radius:9px;background:linear-gradient(155deg,rgba(15,23,42,.78),rgba(8,13,18,.92))}
+.project-flow-index{color:var(--amber,#f59e0b);font:9px var(--mono,"JetBrains Mono",monospace);letter-spacing:.1em}
+.project-flow-diagram li strong{color:#dce9e1;font:600 12px/1.35 var(--display,"Space Grotesk",sans-serif)}
+.project-flow-diagram li small{color:#94a69b;font-size:10px;line-height:1.55}
+.project-flow-diagram li:not(:last-child)::after{content:"→";position:absolute;z-index:1;right:-10px;top:43%;color:var(--amber,#f59e0b);font:600 15px var(--mono,"JetBrains Mono",monospace)}
+.dialog-flow-block{margin-top:22px;padding:15px;border:1px solid rgba(16,185,129,.18);border-radius:9px;background:rgba(5,12,14,.42)}
+.dialog-flow-block>b{display:block;color:var(--emerald,#10b981);font:600 8px/1.5 var(--mono,"JetBrains Mono",monospace);letter-spacing:.12em}
+.project-flow-diagram.project-flow-diagram-compact{grid-template-columns:1fr;gap:8px;margin-top:12px}
+.project-flow-diagram-compact li{min-height:0;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 9px;padding:10px 12px}
+.project-flow-diagram-compact .project-flow-index{grid-row:1 / span 2;align-self:start;padding-top:2px}
+.project-flow-diagram-compact li strong{font-size:11px}
+.project-flow-diagram-compact li small{grid-column:2}
+.project-flow-diagram-compact li:not(:last-child)::after{content:"↓";top:auto;right:12px;bottom:-13px;font-size:11px}
+.case-study-flow{margin:24px 0 0}
+.private-case-note{margin:20px 0 0;padding:16px 18px;border:1px solid rgba(245,158,11,.22);border-left:3px solid var(--amber,#f59e0b);border-radius:9px;background:linear-gradient(105deg,rgba(245,158,11,.07),rgba(15,23,42,.25));color:#c2cfc7;font-size:12px;line-height:1.8}
+.private-case-note strong{color:#f0d39c}
+@media(max-width:900px){.project-flow-diagram{grid-template-columns:repeat(3,minmax(0,1fr))}.project-flow-diagram li:nth-child(3)::after{display:none}.project-flow-diagram li:nth-child(4)::after{display:block}.project-flow-diagram.project-flow-diagram-compact li:nth-child(3)::after{display:block}}
+@media(max-width:720px){.project-flow-diagram{grid-template-columns:1fr;gap:9px}.project-flow-diagram li{min-height:0}.project-flow-diagram li:not(:last-child)::after{content:"↓";top:auto;right:14px;bottom:-13px;font-size:11px}.project-flow-diagram li:nth-child(3)::after{display:block}}

@@ -207,8 +207,8 @@ def main() -> int:
     if "IF THIS WRITE-UP HELPED YOU, YOU CAN" not in ctf_template or "SUPPORT MORE OF THEM ON KO-FI" not in ctf_template:
         raise SystemExit("CTF write-up footer is missing the helpful-reader support sentence.")
     sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-    if "<lastmod>2026-12-30</lastmod>" not in sitemap:
-        raise SystemExit("Sitemap lastmod is stale for the current site update.")
+    if "<lastmod>2026-12-31</lastmod>" not in sitemap or "https://humo8dy.github.io/case-studies/3g-cell-provisioning/" not in sitemap:
+        raise SystemExit("Sitemap is missing the new provisioning case study or has a stale lastmod date.")
 
     expected_linkedin = "https://www.linkedin.com/in/hussain-mohamed-eg/"
     incorrect_linkedin = sorted({href for href in linkedin_hrefs if href != expected_linkedin})

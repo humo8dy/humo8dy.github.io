@@ -223,6 +223,37 @@ window.PORTFOLIO_DATA = {
       link: "https://github.com/humo8dy/CTF/blob/main/Cybertalents/Web/Book%20Lover/decode_source.cpp",
       linkLabel: "View C++ source",
       symbol: "C++"
+    },
+    {
+      id: "3g-cell-provisioning-generator",
+      title: "3G Cell Provisioning Batch Generator",
+      eyebrow: "PRIVATE / INTERNAL TOOL · CORE NETWORK AUTOMATION",
+      badge: "PRIVATE / INTERNAL TOOL",
+      type: "CORE NETWORK / TELECOM TOOLING / C++17",
+      category: "software-engineering",
+      categories: ["software-engineering", "tooling", "core-network"],
+      summary: "A C++17 batch provisioning utility that converts structured CSV / XLSX input sheets into validated DT-style batch definitions for 3G cells in circuit-switched core switching environments—reducing manual data-entry risk and accelerating rollout preparation.",
+      tags: ["Core Network", "Telecom Tooling", "C++17", "Automation", "3G Provisioning", "CSV / XLSX"],
+      detail: "An internally developed C++17 utility for preparing 3G cell provisioning batches from structured tabular input. It validates the input before generating deterministic DT-style definition scripts and provides a dry-run review with a summary report before execution. This public case study describes only the generalized engineering workflow.",
+      architecture: "CSV / XLSX tabular input → schema, mandatory-field, format and duplicate validation → C++17 template engine → deterministic dry-run audit report → reviewed DT-style provisioning script batch.",
+      architectureFlow: [
+        { title: "Tabular Input", detail: "Structured CSV / XLSX sheets" },
+        { title: "Schema & Duplicate Validation", detail: "Required fields, format sanity and duplicate checks" },
+        { title: "Template Engine", detail: "C++17 deterministic script generation" },
+        { title: "Dry-Run Audit Report", detail: "Preview, validation summary and review" },
+        { title: "Provisioning Script Batch", detail: "DT-style definitions ready for controlled handling" }
+      ],
+      takeaways: [
+        "Parse structured CSV / XLSX input against an expected schema before any script is generated.",
+        "Check mandatory fields, format sanity rules and duplicate cell entries up front to catch data-entry issues during preparation rather than during manual command assembly.",
+        "Generate consistent DT-style batch definitions through a C++17 template engine, keeping output deterministic for equivalent validated input.",
+        "Provide a dry-run review workflow and summary reporting before the generated batch is handed over for controlled execution.",
+        "Keep the project source, operator-specific templates and real network parameters private; the public case study uses generalized architecture and synthetic concepts only."
+      ],
+      author: "Engineering case study / Hussain Mohamed (humo8dy)",
+      notice: "Private / internal tool. Source code, operator-specific templates and real network parameters are intentionally not published. This showcase describes a generalized engineering workflow using synthetic concepts only and contains no customer identifiers or live network data.",
+      caseStudyLink: "/case-studies/3g-cell-provisioning/",
+      caseStudyLabel: "Architecture / Case Study",
+      symbol: "3G"
     }
-  ]
-};
+  ]};

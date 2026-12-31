@@ -342,11 +342,11 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
 
     if route == "/projects/":
         page.wait_for_function(
-            "document.querySelectorAll('#featured-project-grid .project-accent, #projects-grid .project-accent').length === 9",
+            "document.querySelectorAll('#featured-project-grid .project-accent, #projects-grid .project-accent').length === 10",
             timeout=5000,
         )
         numbers = page.locator("#featured-project-grid .project-accent, #projects-grid .project-accent").all_inner_texts()
-        if numbers != [f"{index:02d}" for index in range(1, 10)]:
+        if numbers != [f"{index:02d}" for index in range(1, 11)]:
             raise AssertionError(f"Dynamic project numbers are not unique and sequential: {numbers}")
         page.wait_for_function(
             "document.querySelectorAll('#github-heatmap .contribution-cell:not(.is-outside-range)').length === 365",
@@ -445,6 +445,67 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
     context.close()
 
 
+def check_private_provisioning_project(browser, base_url: str) -> None:
+    """Verify the private project card, source-free dialog, filter and case-study route."""
+    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = context.new_page()
+    mock_optional_cdn(page)
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    response = page.goto(base_url.rstrip("/") + "/projects/", wait_until="domcontentloaded")
+    if response is None or response.status != 200:
+        raise AssertionError("Projects page did not return HTTP 200 for the private provisioning card.")
+
+    card = page.locator("#project-3g-cell-provisioning-generator")
+    card.wait_for(state="visible", timeout=5000)
+    inspect_button = card.locator('button[data-project-id="3g-cell-provisioning-generator"]')
+    inspect_button.wait_for(state="visible", timeout=5000)
+    card_text = card.inner_text()
+    if "3G Cell Provisioning Batch Generator" not in card_text or "PRIVATE / INTERNAL TOOL" not in card_text:
+        raise AssertionError(f"Private provisioning card title or status is missing: {card_text}")
+    if card.locator('a[href*="github.com"]').count():
+        raise AssertionError("Private provisioning card must not expose a GitHub repository link.")
+
+    page.locator('[data-filter="software-engineering"]').click()
+    card.wait_for(state="visible", timeout=5000)
+    if page.locator('[data-count-for="software-engineering"]').inner_text() != "03":
+        raise AssertionError("Software Engineering filter count should include the private provisioning tool.")
+
+    inspect_button.click()
+    dialog = page.locator("#project-dialog")
+    page.wait_for_function("document.querySelector('#project-dialog')?.open === true", timeout=3000)
+    flow_steps = dialog.locator(".project-flow-diagram-compact > li").count()
+    if flow_steps != 5:
+        raise AssertionError(f"Expected five generalized architecture stages in the project dialog; found {flow_steps}.")
+    dialog_text = dialog.inner_text()
+    for expected in ("Schema & Duplicate Validation", "Template Engine", "Dry-Run Audit Report", "Provisioning Script Batch"):
+        if expected not in dialog_text:
+            raise AssertionError(f"Private project dialog is missing architecture or validation detail: {expected}")
+    dialog_links = dialog.locator(".dialog-links a").evaluate_all("(links) => links.map(link => link.getAttribute('href'))")
+    if any("github.com" in str(href).lower() for href in dialog_links):
+        raise AssertionError(f"Private project dialog exposes a GitHub link: {dialog_links}")
+    if dialog_links != ["/case-studies/3g-cell-provisioning/"]:
+        raise AssertionError(f"Private project dialog should expose only its internal case-study route: {dialog_links}")
+
+    dialog.locator(".dialog-close").click()
+    case_response = page.goto(base_url.rstrip("/") + "/case-studies/3g-cell-provisioning/", wait_until="domcontentloaded")
+    if case_response is None or case_response.status != 200:
+        raise AssertionError("New 3G provisioning case-study route did not return HTTP 200.")
+    case_links = page.locator("a").evaluate_all("(links) => links.map(link => link.getAttribute('href'))")
+    if any("github.com" in str(href).lower() for href in case_links):
+        raise AssertionError("New private case-study page must not expose a GitHub repository URL.")
+    stage_count = page.locator(".case-study-flow > li").count()
+    if stage_count != 5:
+        raise AssertionError(f"Expected five architecture stages on the case-study page; found {stage_count}.")
+    privacy_note = page.locator(".private-case-note").inner_text()
+    if "source code" not in privacy_note.lower() or "real network parameters" not in privacy_note.lower():
+        raise AssertionError("Private case-study confidentiality note is incomplete.")
+    if errors:
+        raise AssertionError(f"Browser errors on the private provisioning project: {errors}")
+    print("PASS private provisioning project: filter, source-free dialog, five-stage flow and NDA-safe case-study route.")
+    context.close()
+
+
 def check_accessibility_smoke(browser, base_url: str) -> None:
     """Smoke-test image labels, icon links, keyboard focus and reduced motion."""
     routes = [
@@ -454,6 +515,7 @@ def check_accessibility_smoke(browser, base_url: str) -> None:
         "/ctfs/",
         "/contact/",
         "/case-studies/sccp-gt-inspector/",
+        "/case-studies/3g-cell-provisioning/",
         "/ctfs/cybertalents/threat-hunting/ghosted/",
     ]
     for route in routes:
@@ -525,6 +587,7 @@ def check_social_previews(browser, base_url: str) -> None:
         "/projects/",
         "/contact/",
         "/case-studies/sccp-gt-inspector/",
+        "/case-studies/3g-cell-provisioning/",
         "/ctfs/",
         "/ctfs/cybertalents/threat-hunting/ghosted/",
     ]
@@ -578,18 +641,20 @@ def main() -> int:
             responsive_routes = [
                 "/", "/experience/", "/projects/", "/ctfs/", "/contact/",
                 "/case-studies/sccp-gt-inspector/",
+                "/case-studies/3g-cell-provisioning/",
                 "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
             ]
             for route in responsive_routes:
                 for width in (360, 390, 768):
                     check_responsive_layout(browser, args.base_url, route, width)
                     print(f"PASS responsive layout {width}px: {route}")
-            for route in ["/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/"]:
+            for route in ["/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/", "/case-studies/3g-cell-provisioning/"]:
                 check_mobile_navigation(browser, args.base_url, route)
                 print(f"PASS mobile portfolio navigation: {route}")
             for route in ["/ctfs/", "/ctfs/cybertalents/threat-hunting/ghosted/"]:
                 check_mobile_navigation(browser, args.base_url, route, ctf=True)
                 print(f"PASS mobile CTF navigation: {route}")
+            check_private_provisioning_project(browser, args.base_url)
             check_accessibility_smoke(browser, args.base_url)
             check_social_previews(browser, args.base_url)
             print("PASS social preview metadata: portfolio pages, CTF explorer and generated write-up.")
