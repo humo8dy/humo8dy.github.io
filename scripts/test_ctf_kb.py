@@ -15,7 +15,7 @@ def html_escape_for_test(value: str) -> str:
     import html
     return html.escape(value)
 
-from build_ctf_kb import redact_flags as redact_build_flags, render_markdown
+from build_ctf_kb import is_duplicate_title_heading, normalize_writeup_terminology, redact_flags as redact_build_flags, render_markdown
 import sync_ctf_sources
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -140,6 +140,209 @@ print("renderer works")
         raise SystemExit("Markdown TOC labels are incorrectly escaped.")
 
 
+    wpa_fixture = """# WPA3 - SAE (Root-Me)
+
+## Challenge Info
+
+* **Category:** Network / Simultaneous Authentication of Equals
+* **Points:** 90
+* **File:** \x60ch33.zip\x60
+
+## SAE handshake overview
+
+1. Recover the secret value:
+   \x24\x24
+   x = y \bmod q
+   \x24\x24
+
+* Rotate the value:
+  \x24\x24
+  r = x \bmod 32
+  \x24\x24
+"""
+    wpa_entry = {
+        "title": "WPA3 - SAE",
+        "platformLabel": "Root-Me",
+        "category": "Network",
+        "points": 90,
+        "summary": "A unique summary for the WPA3 rendering fixture.",
+        "contentPath": "ctfs/content/test/wpa3-fixture.md",
+        "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Test/wpa3-fixture.md",
+    }
+    wpa_rendered, _, wpa_has_math = render_markdown(wpa_fixture, wpa_entry)
+    if 'id="wpa3-sae-root-me"' in wpa_rendered:
+        raise SystemExit("The page hero title was duplicated as the first article heading.")
+    if "<strong>Category:</strong>" in wpa_rendered or "<strong>Points:</strong>" in wpa_rendered:
+        raise SystemExit("Page metadata is duplicated inside the article's Challenge Info section.")
+    if "<strong>File:</strong>" not in wpa_rendered:
+        raise SystemExit("Unique Challenge Info fields must remain in the article.")
+    if not wpa_has_math or "arithmatex" not in wpa_rendered:
+        raise SystemExit("Inline math nested inside an ordered-list item was not rendered.")
+    if re.search(r"\$\s*<span class=[\"']arithmatex[\"']", wpa_rendered):
+        raise SystemExit("List math retained visible outer dollar delimiters.")
+    if normalize_writeup_terminology("Writeup") != "Write-up":
+        raise SystemExit("Write-up terminology normalization did not run.")
+    prefix_metadata_fixture = """# CyberTalents - Sample Challenge Write-up
+
+**Platform:** CyberTalents
+**Category:** Threat Hunting
+**Points:** 20
+**Evidence**: evidence.zip
+
+## Overview
+
+The evidence is unique article content and must remain.
+"""
+    prefix_metadata_entry = {
+        "title": "Sample Challenge",
+        "platformLabel": "CyberTalents",
+        "category": "Threat Hunting",
+        "points": 20,
+        "summary": "A unique summary for the prefix metadata fixture.",
+        "contentPath": "ctfs/content/test/prefix-metadata.md",
+        "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Test/prefix-metadata.md",
+    }
+    prefix_rendered, _, _ = render_markdown(prefix_metadata_fixture, prefix_metadata_entry)
+    for duplicate_label in ("Platform", "Category", "Points"):
+        if f"<strong>{duplicate_label}</strong>" in prefix_rendered:
+            raise SystemExit(f"Page metadata is duplicated before the first article heading: {duplicate_label}")
+    if "<strong>Evidence</strong>" not in prefix_rendered:
+        raise SystemExit("Unique prefix evidence metadata should remain in the article.")
+
+    ghosted_metadata_fixture = """# CyberTalents - Threat Hunting: "Ghosted" Writeup
+
+**Author:** Example
+**Category:** Threat Hunting / Digital Forensics
+**Platform:** CyberTalents
+**Artifact Format:** AccessData AD1 Custom Content Image
+**Difficulty:** Easy
+
+## 1. Executive Summary
+
+A unique investigation body must remain.
+"""
+    ghosted_entry = {
+        "title": "Ghosted",
+        "platformLabel": "CyberTalents",
+        "category": "Threat Hunting",
+        "difficulty": "Easy",
+        "summary": "A unique Ghosted summary for the metadata fixture.",
+        "contentPath": "ctfs/content/test/ghosted-metadata-fixture.md",
+        "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Test/ghosted-metadata-fixture.md",
+    }
+    ghosted_rendered, _, _ = render_markdown(ghosted_metadata_fixture, ghosted_entry)
+    for repeated_label in ("Category:", "Platform:", "Difficulty:"):
+        if f"<strong>{repeated_label}</strong>" in ghosted_rendered:
+            raise SystemExit(f"Ghosted-style repeated metadata was not removed: {repeated_label}")
+    if "<strong>Author:</strong>" not in ghosted_rendered or "<strong>Artifact Format:</strong>" not in ghosted_rendered:
+        raise SystemExit("Unique author and artifact-format metadata must remain in the article.")
+    if "CyberTalents - Threat Hunting" in ghosted_rendered:
+        raise SystemExit("The platform-prefixed Ghosted title remained in the article.")
+
+    overview_metadata_fixture = """# Drop Challenge
+
+## Challenge Overview
+
+* **Platform:** CyberTalents Labs
+* **Challenge:** Drop
+* **Category:** Machines / Drupal
+* **Difficulty Level:** Medium
+* **Points:** 100
+* **Vulnerability:** CVE-2018-7600
+"""
+    overview_metadata_entry = {
+        "title": "Drop",
+        "platformLabel": "CyberTalents",
+        "category": "Machines",
+        "difficulty": "Medium",
+        "points": 100,
+        "summary": "A unique Drop summary for the metadata fixture.",
+        "contentPath": "ctfs/content/test/drop-metadata-fixture.md",
+        "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Test/drop-metadata-fixture.md",
+    }
+    overview_rendered, _, _ = render_markdown(overview_metadata_fixture, overview_metadata_entry)
+    for repeated_label in ("Platform:", "Category:", "Difficulty Level:", "Points:"):
+        if f"<strong>{repeated_label}</strong>" in overview_rendered:
+            raise SystemExit(f"Overview-style repeated metadata was not removed: {repeated_label}")
+    if "<strong>Challenge:</strong>" not in overview_rendered or "<strong>Vulnerability:</strong>" not in overview_rendered:
+        raise SystemExit("Unique challenge-name and vulnerability fields must remain in the overview.")
+
+    duplicate_heading_cases = [
+        (
+            "CyberTalents - Fisherman CTF Write-up",
+            {"title": "fisherman", "platformLabel": "CyberTalents", "category": "Digital Forensics"},
+        ),
+        (
+            'CyberTalents: "D00r" Malware Reverse Engineering Write-up',
+            {"title": "D00r", "platformLabel": "CyberTalents", "category": "Malware Reverse Engineering"},
+        ),
+        (
+            "Write-up: CyberTalents Reverse Engineering - r0t4t0r",
+            {"title": "r0t4t0r", "platformLabel": "CyberTalents", "category": "Malware Reverse Engineering"},
+        ),
+        (
+            'CyberTalents - Threat Hunting: "Ghosted" Write-up',
+            {"title": "Ghosted", "platformLabel": "CyberTalents", "category": "Threat Hunting"},
+        ),
+        (
+            "CyberTalents — Ghosted (Threat Hunting / Easy) Writeup",
+            {"title": "Ghosted", "platformLabel": "CyberTalents", "category": "Threat Hunting", "difficulty": "Easy"},
+        ),
+        (
+            "Root-Me - Network Write-up",
+            {"title": "Network", "platformLabel": "Root-Me", "category": "Network"},
+        ),
+        (
+            "CAPTCHA Engineering — Threat Hunting Write-up",
+            {"title": "CAPTCHA Engineering", "platformLabel": "CyberTalents", "category": "Threat Hunting"},
+        ),
+        (
+            "Ezez Keygen — Full Challenge Write-up",
+            {"title": "Ezez Keygen", "platformLabel": "CyberTalents", "category": "Malware Reverse Engineering"},
+        ),
+        (
+            "Black Inc. — CyberTalents Web Security Write-up",
+            {"title": "Black Inc.", "platformLabel": "CyberTalents", "category": "Web"},
+        ),
+        (
+            "PNG - EMD (exploiting modification direction)",
+            {"title": "PNG - EMD", "platformLabel": "Root-Me", "category": "Steganography"},
+        ),
+    ]
+    for duplicate_heading, duplicate_entry in duplicate_heading_cases:
+        if not is_duplicate_title_heading(duplicate_heading, duplicate_entry):
+            raise SystemExit(f"Platform-prefixed duplicate title was not recognized: {duplicate_heading}")
+    if is_duplicate_title_heading("Challenge Overview", {"title": "Fisherman", "platformLabel": "CyberTalents", "category": "Digital Forensics"}):
+        raise SystemExit("A genuine article section heading was incorrectly classified as a duplicate title.")
+
+
+    summary_fixture = """# Summary Fixture
+
+A short summary sentence that also appears in the page hero.
+
+## Details
+
+This writeup documents the investigation.
+"""
+    summary_entry = {
+        "title": "Summary Fixture",
+        "platformLabel": "CyberTalents",
+        "category": "Threat Hunting",
+        "summary": "A short summary sentence that also appears in the page hero.",
+        "contentPath": "ctfs/content/test/summary-fixture.md",
+        "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Test/summary-fixture.md",
+    }
+    summary_rendered, _, _ = render_markdown(summary_fixture, summary_entry)
+    if "A short summary sentence" in summary_rendered:
+        raise SystemExit("A summary repeated between the hero and article was not removed.")
+    if "This write-up documents the investigation." not in summary_rendered:
+        raise SystemExit("Visible Writeup terminology was not standardized in article prose.")
+    inline_code = chr(96) + "writeup.md" + chr(96)
+    original = "The " + inline_code + " source stays unchanged."
+    if normalize_writeup_terminology(original) != original:
+        raise SystemExit("Terminology normalization changed a source filename inside inline code.")
+
+
 
 def validate_fenced_code_blocks(source: str, label: str) -> None:
     """Fail fast when Markdown contains an unclosed or malformed fenced block."""
@@ -248,6 +451,13 @@ def main() -> int:
         page = page_path.read_text(encoding="utf-8")
         source = source_path.read_text(encoding="utf-8")
         validate_fenced_code_blocks(source, entry["contentPath"])
+        if entry["id"] == "cybertalents-sky-fall":
+            if len(re.findall(r"^#\s+", source, flags=re.M)) != 1:
+                raise SystemExit("Sky Fall source must contain exactly one top-level article title.")
+            if len(re.findall(r"^## Challenge Overview\s*$", source, flags=re.M)) != 1:
+                raise SystemExit("Sky Fall source must not repeat its Challenge Overview section.")
+            if "* \x60FlagFall\x60#" in source:
+                raise SystemExit("Sky Fall source contains a concatenated duplicate article boundary.")
         if entry["id"] == "root-me-ftp-authentication":
             if re.search(r"(?i)cdts3500|SFLAN1|SF05SAF", source + page):
                 raise SystemExit("Root-Me FTP credentials must stay redacted in source and rendered HTML.")
@@ -282,6 +492,97 @@ def main() -> int:
                 raise SystemExit("CAPTCHA Engineering still has a raw asterisk before the FTK Imager menu path.")
             if "   - **File** -> **Add Evidence Item**" not in source:
                 raise SystemExit("CAPTCHA Engineering FTK Imager menu path is not formatted as a nested list item.")
+        hero_title = re.search(r'<h1 id="kb-writeup-title">(.+?)</h1>', page, flags=re.S)
+        article = re.search(
+            r'<div class="kb-markdown" id="kb-markdown">(.*?)<div class="kb-article-end">',
+            page,
+            flags=re.S,
+        )
+        first_heading = re.search(r"<h[2-6]\b[^>]*>(.*?)</h[2-6]>", article.group(1), flags=re.S) if article else None
+        if article:
+            hero_meta = {
+                label.strip().casefold(): re.sub(
+                    r"\s+", " ", html.unescape(value).strip()
+                ).casefold()
+                for label, value in re.findall(
+                    r'<span class="kb-meta-item"><strong>([^<]+)</strong>(.*?)</span>',
+                    page,
+                    flags=re.S,
+                )
+            }
+            repeated_metadata = []
+            metadata_pattern = re.compile(
+                r"<(?:p|li)\b[^>]*>\s*<strong>([^<]+)</strong>\s*(.*?)</(?:p|li)>",
+                flags=re.S | re.I,
+            )
+            for label, value in metadata_pattern.findall(article.group(1)):
+                key = html.unescape(re.sub(r"<[^>]+>", "", label)).strip().rstrip(":").casefold()
+                key = {
+                    "difficulty level": "difficulty",
+                    "platform name": "platform",
+                    "challenge category": "category",
+                }.get(key, key)
+                expected = hero_meta.get(key)
+                actual = re.sub(
+                    r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value)).strip()
+                ).casefold()
+                if not expected:
+                    continue
+                suffix = actual[len(expected):] if actual.startswith(expected) else ""
+                if actual == expected or (
+                    suffix and (suffix[0].isspace() or suffix[0] in {"/", "—", "–", "-", "(", ":"})
+                ):
+                    repeated_metadata.append(key)
+            if repeated_metadata:
+                labels = ", ".join(sorted(set(repeated_metadata)))
+                raise SystemExit(f"Repeated hero metadata in {page_path}: {labels}")
+
+            hero_summary = re.search(
+                r'<p class="kb-writeup-summary" id="kb-writeup-summary">(.*?)</p>',
+                page,
+                flags=re.S,
+            )
+            first_article_paragraph = re.search(r"<p\b[^>]*>(.*?)</p>", article.group(1), flags=re.S)
+            if hero_summary and first_article_paragraph:
+                summary_text = re.sub(
+                    r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", hero_summary.group(1))).strip()
+                ).casefold()
+                paragraph_text = re.sub(
+                    r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", first_article_paragraph.group(1))).strip()
+                ).casefold()
+                if summary_text and summary_text == paragraph_text:
+                    raise SystemExit(f"Hero description is duplicated in the article: {page_path}")
+
+            visible_article = re.sub(
+                r"<(?:pre|code)\b[^>]*>.*?</(?:pre|code)>",
+                " ",
+                article.group(1),
+                flags=re.S | re.I,
+            )
+            visible_article = html.unescape(re.sub(r"<[^>]+>", " ", visible_article))
+            if re.search(r"\bwriteups?\b", visible_article, flags=re.I):
+                raise SystemExit(f"Legacy Writeup terminology remains visible in {page_path}")
+        if hero_title and first_heading:
+            heading_text = html.unescape(re.sub(r"<[^>]+>", "", first_heading.group(1))).strip()
+            if is_duplicate_title_heading(heading_text, entry):
+                raise SystemExit(f"Duplicate hero/article title in {page_path}: {heading_text}")
+        if entry["id"] == "root-me-wpa3-sae":
+            if article and re.search(r"\$\s*<span class=[\"']arithmatex[\"']", article.group(1)):
+                raise SystemExit("WPA3-SAE still exposes literal dollar math delimiters.")
+            if article and (
+                "<strong>Category:</strong>" in article.group(1)
+                or "<strong>Points:</strong>" in article.group(1)
+            ):
+                raise SystemExit("WPA3-SAE repeats category/points metadata already shown in its hero.")
+        if re.search(r"\$\s*<span class=[\"\']arithmatex[\"\']", page):
+            raise SystemExit(f"List-contained math retained literal dollar delimiters: {page_path}")
+        math_spans = re.findall(
+            r'<span class=["\']arithmatex["\'][^>]*>(.*?)</span>',
+            page,
+            flags=re.S,
+        )
+        if any("$" in html.unescape(math_span) for math_span in math_spans):
+            raise SystemExit(f"Literal dollar delimiters remain inside math output: {page_path}")
         if "{{WRITEUP_" in page:
             raise SystemExit(f"Unresolved template placeholder: {page_path}")
         if "Loading the write-up" in page or "Open the source Markdown" in page:
@@ -337,7 +638,7 @@ def main() -> int:
     if not (ROOT / "robots.txt").is_file() or not (ROOT / "sitemap.xml").is_file():
         raise SystemExit("robots.txt or sitemap.xml is missing.")
 
-    print(f"Validated {len(writeups)} static write-up pages, TOC anchors, code blocks, Markdown features, metadata, and local images.")
+    print(f"Validated all {len(writeups)} generated write-up pages for title/description/metadata duplication, terminology, math delimiters, TOC anchors, code blocks, Markdown features, and local images.")
     return 0
 
 

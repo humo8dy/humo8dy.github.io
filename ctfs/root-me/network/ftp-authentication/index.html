@@ -27,8 +27,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf4">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261230-kofi">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261231-mobile-touch-targets">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261231-mobile-touch-targets">
   <script src="/assets/js/ctf-writeup.js?v=20261229-mobile-nav" defer></script>
   
   <script>
@@ -73,14 +73,14 @@
     <section class="kb-article-layout" aria-label="Write-up contents">
       <aside class="kb-toc">
         <h2>On this page / Contents</h2>
-        <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#ftp-authentication-root-me" data-target-id="ftp-authentication-root-me" data-level="2">FTP - authentication (Root-Me)</a><a href="#challenge-info" data-target-id="challenge-info" data-level="2">Challenge Info</a><a href="#analysis" data-target-id="analysis" data-level="2">Analysis</a><div class="kb-toc-children"><a href="#the-trap-ebcdic-vs-ascii" data-target-id="the-trap-ebcdic-vs-ascii" data-level="3">The Trap: EBCDIC vs. ASCII</a><a href="#following-the-ftp-stream-port-21" data-target-id="following-the-ftp-stream-port-21" data-level="3">Following the FTP Stream (Port 21)</a><a href="#quick-verification-python" data-target-id="quick-verification-python" data-level="3">Quick Verification (Python)</a></div><a href="#flag-password" data-target-id="flag-password" data-level="2">Flag / Password</a></nav>
+        <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#challenge-info" data-target-id="challenge-info" data-level="2">Challenge Info</a><a href="#analysis" data-target-id="analysis" data-level="2">Analysis</a><div class="kb-toc-children"><a href="#the-trap-ebcdic-vs-ascii" data-target-id="the-trap-ebcdic-vs-ascii" data-level="3">The Trap: EBCDIC vs. ASCII</a><a href="#following-the-ftp-stream-port-21" data-target-id="following-the-ftp-stream-port-21" data-level="3">Following the FTP Stream (Port 21)</a><a href="#quick-verification-python" data-target-id="quick-verification-python" data-level="3">Quick Verification (Python)</a></div><a href="#flag-password" data-target-id="flag-password" data-level="2">Flag / Password</a></nav>
       </aside>
       <article class="kb-article" aria-labelledby="kb-writeup-title">
-        <div class="kb-markdown" id="kb-markdown"><h2 id="ftp-authentication-root-me">FTP - authentication (Root-Me)</h2>
+        <div class="kb-markdown" id="kb-markdown">
 <h2 id="challenge-info">Challenge Info</h2>
 <ul>
-<li><strong>Category:</strong> Network / Packet capture analysis</li>
-<li><strong>Points:</strong> 5</li>
+
+
 <li><strong>Goal:</strong> Recover the password used by the user in an authenticated FTP session.</li>
 </ul>
 <hr>

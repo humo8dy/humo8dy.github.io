@@ -27,8 +27,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261229-static-ctf4">
-  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261230-kofi">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261231-mobile-touch-targets">
+  <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261231-mobile-touch-targets">
   <script src="/assets/js/ctf-writeup.js?v=20261229-mobile-nav" defer></script>
   
   <script>
@@ -73,14 +73,14 @@
     <section class="kb-article-layout" aria-label="Write-up contents">
       <aside class="kb-toc">
         <h2>On this page / Contents</h2>
-        <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#wpa3-sae-root-me" data-target-id="wpa3-sae-root-me" data-level="2">WPA3 - SAE (Root-Me)</a><a href="#challenge-info" data-target-id="challenge-info" data-level="2">Challenge Info</a><a href="#background-mathematical-analysis" data-target-id="background-mathematical-analysis" data-level="2">Background &amp; Mathematical Analysis</a><a href="#methodology" data-target-id="methodology" data-level="2">Methodology</a><div class="kb-toc-children"><a href="#1-extract-sae-eapol-frames" data-target-id="1-extract-sae-eapol-frames" data-level="3">1. Extract SAE &amp; EAPOL Frames</a><a href="#2-recover-pmk-and-ptk" data-target-id="2-recover-pmk-and-ptk" data-level="3">2. Recover PMK and PTK</a><a href="#3-decrypt-traffic-locate-the-flag" data-target-id="3-decrypt-traffic-locate-the-flag" data-level="3">3. Decrypt Traffic &amp; Locate the Flag</a></div><a href="#flag" data-target-id="flag" data-level="2">Flag</a></nav>
+        <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#challenge-info" data-target-id="challenge-info" data-level="2">Challenge Info</a><a href="#background-mathematical-analysis" data-target-id="background-mathematical-analysis" data-level="2">Background &amp; Mathematical Analysis</a><a href="#methodology" data-target-id="methodology" data-level="2">Methodology</a><div class="kb-toc-children"><a href="#1-extract-sae-eapol-frames" data-target-id="1-extract-sae-eapol-frames" data-level="3">1. Extract SAE &amp; EAPOL Frames</a><a href="#2-recover-pmk-and-ptk" data-target-id="2-recover-pmk-and-ptk" data-level="3">2. Recover PMK and PTK</a><a href="#3-decrypt-traffic-locate-the-flag" data-target-id="3-decrypt-traffic-locate-the-flag" data-level="3">3. Decrypt Traffic &amp; Locate the Flag</a></div><a href="#flag" data-target-id="flag" data-level="2">Flag</a></nav>
       </aside>
       <article class="kb-article" aria-labelledby="kb-writeup-title">
-        <div class="kb-markdown" id="kb-markdown"><h2 id="wpa3-sae-root-me">WPA3 - SAE (Root-Me)</h2>
+        <div class="kb-markdown" id="kb-markdown">
 <h2 id="challenge-info">Challenge Info</h2>
 <ul>
-<li><strong>Category:</strong> Network / Simultaneous Authentication of Equals (SAE)</li>
-<li><strong>Points:</strong> 90</li>
+
+
 <li><strong>File:</strong> <code>ch33.zip</code> (<code>sae.pcap</code>)</li>
 <li><strong>Leaked Value:</strong> <code>mask</code> (256-bit value leaked from <code>wpa_supplicant</code>)</li>
 <li><strong>Goal:</strong> Decrypt the WPA3-SAE traffic capture using the leaked <code>mask</code> value and recover the flag.</li>
@@ -97,20 +97,20 @@
 <ol>
 <li>
 <p>Recover the secret <code>rand</code> value:
-   $<span class="arithmatex">\(\text{rand} = (\text{scalar}_{\text{own}} - \text{mask}) \bmod q\)</span>$</p>
+   <span class="arithmatex">\(\text{rand} = (\text{scalar}_{\text{own}} - \text{mask}) \bmod q\)</span></p>
 </li>
 <li>
 <p>Recover the Password Element (<span class="arithmatex">\(PWE\)</span>):
-   $<span class="arithmatex">\(PWE = (-\text{mask}^{-1} \bmod q) \cdot \text{element}_{\text{own}}\)</span>$</p>
+   <span class="arithmatex">\(PWE = (-\text{mask}^{-1} \bmod q) \cdot \text{element}_{\text{own}}\)</span></p>
 </li>
 <li>
 <p>Compute the Shared Secret (<span class="arithmatex">\(SS\)</span>):
-   $<span class="arithmatex">\(SS = \text{rand} \cdot (\text{scalar}_{\text{peer}} \cdot PWE + \text{element}_{\text{peer}})\)</span>$</p>
+   <span class="arithmatex">\(SS = \text{rand} \cdot (\text{scalar}_{\text{peer}} \cdot PWE + \text{element}_{\text{peer}})\)</span></p>
 </li>
 <li>
 <p>Derive <code>keyseed</code>, <code>KCK</code>, and <code>PMK</code> using the x-coordinate of <span class="arithmatex">\(SS\)</span> (<span class="arithmatex">\(K = SS_x\)</span>):
-   $<span class="arithmatex">\(\text{keyseed} = \text{HMAC-SHA256}(\text{salt}, K)\)</span>$
-   $<span class="arithmatex">\(KCK \parallel PMK = \text{KDF-SHA256}\big(\text{keyseed},\ \text{"SAE KCK and PMK"},\ (\text{scalar}_{\text{own}} + \text{scalar}_{\text{peer}}) \bmod q,\ 512\big)\)</span>$
+   <span class="arithmatex">\(\text{keyseed} = \text{HMAC-SHA256}(\text{salt}, K)\)</span>
+   <span class="arithmatex">\(KCK \parallel PMK = \text{KDF-SHA256}\big(\text{keyseed},\ \text{"SAE KCK and PMK"},\ (\text{scalar}_{\text{own}} + \text{scalar}_{\text{peer}}) \bmod q,\ 512\big)\)</span>
    <em>(Since the capture uses Hunting-and-Pecking with <code>Status code: 0x0000</code>, <code>salt</code> is 32 zero bytes.)</em></p>
 </li>
 <li>
