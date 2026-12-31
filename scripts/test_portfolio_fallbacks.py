@@ -105,8 +105,13 @@ def main() -> int:
 
     # Scan every public HTML page for unfinished editorial placeholders, not only the hero.
     placeholder_patterns = (
-        re.compile(r"\[\s*(?:TODO|TBD)(?:[^\]]*)\]|\b(?:TODO|TBD|FIXME)\b|Lorem ipsum", re.IGNORECASE),
-        re.compile(r"\bXXX\b"),
+        re.compile(
+            r"\[\s*(?:TODO|TBD|FIXME|PLACEHOLDER|INSERT|REPLACE|YOUR\b)[^\]]*\]"
+            r"|\b(?:TODO|TBD|FIXME|PLACEHOLDER|REPLACE_ME|CHANGE_ME|INSERT_HERE|"
+            r"YOUR_(?:NAME|EMAIL|URL)|TBA|TBC)\b|Lorem(?: ipsum)?",
+            re.IGNORECASE,
+        ),
+        re.compile(r"\bXXX\b", re.IGNORECASE),
     )
     public_html_pages = [
         path for path in ROOT.rglob("*.html")
@@ -146,6 +151,8 @@ def main() -> int:
         raise SystemExit(
             "Unresolved repository placeholders found:\n" + "\n".join(placeholder_findings[:30])
         )
+
+    print(f"No unresolved placeholder markers found across {len(public_text_files)} repository text files.")
 
     descriptions: dict[str, str] = {}
     titles: dict[str, str] = {}
