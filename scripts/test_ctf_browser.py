@@ -19,6 +19,7 @@ DEFAULT_ROUTES = [
     "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
     "/ctfs/cybertalents/threat-hunting/ghosted/",
     "/ctfs/root-me/steganography/png-emd/",
+    "/ctfs/root-me/network/wpa3-sae/",
 ]
 
 
@@ -72,6 +73,25 @@ def check_static_render(browser, base_url: str, route: str) -> tuple[int, int, i
         raise AssertionError(f"Static article headings or TOC are missing: {route}")
     if "Open the source Markdown" in article_text or "could not be fetched" in article_text:
         raise AssertionError(f"Article incorrectly rendered a fetch fallback: {route}")
+    first_heading = page.locator("#kb-markdown h2, #kb-markdown h3").first.inner_text().strip()
+    hero_title = page.locator("#kb-writeup-title").inner_text().strip()
+    normalized_heading = re.sub(r"\s+", " ", first_heading).casefold()
+    normalized_title = re.sub(r"\s+", " ", hero_title).casefold()
+    if normalized_heading == normalized_title or (
+        normalized_heading.startswith(normalized_title)
+        and normalized_heading[len(normalized_title):].strip()[:1] in {"—", "–", "-", ":", "|", "("}
+    ):
+        raise AssertionError(f"Write-up title is duplicated in the article body: {route}")
+    if re.search(r"\$\s*<span class=[\"']arithmatex[\"']", page.locator("#kb-markdown").inner_html()):
+        raise AssertionError(f"Math delimiters are visible around rendered formulas: {route}")
+    if re.search(r"\bwriteups?\b", article_text, flags=re.I):
+        raise AssertionError(f"Legacy Writeup terminology remains visible in {route}")
+    if route.endswith("/wpa3-sae/"):
+        if page.locator("#kb-markdown .arithmatex").count() < 8:
+            raise AssertionError("WPA3-SAE equations were not rendered as MathJax spans.")
+        visible_items = [value.casefold() for value in page.locator("#kb-markdown li").all_inner_texts()]
+        if any(value.startswith(("category:", "points:")) for value in visible_items):
+            raise AssertionError("WPA3 article repeats category/points metadata already displayed in the hero.")
 
     broken_targets = page.evaluate(
         """() => [...document.querySelectorAll('#kb-toc-list a[data-target-id]')]
@@ -302,6 +322,13 @@ def check_mobile_navigation(browser, base_url: str, route: str, ctf: bool = Fals
     if nav.is_visible():
         raise AssertionError(f"Mobile navigation should start closed: {route}")
 
+    if nav.locator('a[href="/contact/"]').count() != 1:
+        raise AssertionError(f"Contact must appear in the primary navigation: {route}")
+    toggle_size = toggle.evaluate(
+        "element => { const r = element.getBoundingClientRect(); return {width:r.width, height:r.height}; }"
+    )
+    if toggle_size["width"] < 44 or toggle_size["height"] < 44:
+        raise AssertionError(f"Mobile navigation toggle is below a 44px touch target: {route}: {toggle_size}")
     link_count = nav.locator("a").count()
     if link_count < 4:
         raise AssertionError(f"Expected the full navigation to be present on {route}; found {link_count} links.")
@@ -313,6 +340,14 @@ def check_mobile_navigation(browser, base_url: str, route: str, ctf: bool = Fals
     )
     if not nav.is_visible() or nav.locator("a:visible").count() != link_count:
         raise AssertionError(f"Not all navigation links are visible after opening the mobile menu: {route}")
+    contact_link = nav.locator('a[href="/contact/"]')
+    if not contact_link.is_visible():
+        raise AssertionError(f"Contact is not visible inside the opened mobile menu: {route}")
+    small_links = nav.locator("a").evaluate_all(
+        "items => items.filter(item => item.getBoundingClientRect().height < 44).map(item => ({text:item.textContent.trim(), height:item.getBoundingClientRect().height}))"
+    )
+    if small_links:
+        raise AssertionError(f"Mobile navigation contains undersized touch targets: {route}: {small_links}")
     if toggle.get_attribute("aria-expanded") != "true":
         raise AssertionError(f"Mobile menu did not update aria-expanded on open: {route}")
 
@@ -326,6 +361,34 @@ def check_mobile_navigation(browser, base_url: str, route: str, ctf: bool = Fals
 
     if page_errors:
         raise AssertionError(f"Browser errors on mobile navigation route {route}: {page_errors}")
+    context.close()
+
+
+def check_custom_404(browser, base_url: str) -> None:
+    """Verify the custom 404 document and its mobile Contact navigation."""
+    context = browser.new_context(viewport={"width": 390, "height": 844})
+    page = context.new_page()
+    mock_optional_cdn(page)
+    response = page.goto(base_url.rstrip("/") + "/__portfolio_missing_route__/", wait_until="domcontentloaded")
+    if response is None or response.status != 404:
+        raise AssertionError("A missing route must return HTTP 404.")
+    if "Page not found" not in page.locator("main").inner_text():
+        raise AssertionError("The custom 404 page did not render its expected message.")
+    nav = page.locator(".kb-top-nav")
+    if nav.locator('a[href="/contact/"]').count() != 1:
+        raise AssertionError("The custom 404 navigation is missing Contact.")
+    toggle = page.locator(".kb-menu-toggle")
+    toggle.wait_for(state="visible", timeout=5000)
+    size = toggle.evaluate(
+        "element => { const r = element.getBoundingClientRect(); return {width:r.width, height:r.height}; }"
+    )
+    if size["width"] < 44 or size["height"] < 44:
+        raise AssertionError(f"Custom 404 menu toggle is below a 44px touch target: {size}")
+    if page.evaluate("document.documentElement.scrollWidth > window.innerWidth"):
+        raise AssertionError("Custom 404 page overflows horizontally at 390px.")
+    toggle.click()
+    if not nav.locator('a[href="/contact/"]').is_visible():
+        raise AssertionError("Contact is not reachable in the custom 404 mobile menu.")
     context.close()
 
 
@@ -474,6 +537,10 @@ def check_private_provisioning_project(browser, base_url: str) -> None:
     inspect_button.click()
     dialog = page.locator("#project-dialog")
     page.wait_for_function("document.querySelector('#project-dialog')?.open === true", timeout=3000)
+    kicker = dialog.locator(".dialog-kicker").inner_text()
+    kicker_segments = [part.strip().casefold() for part in kicker.split("/") if part.strip()]
+    if len(kicker_segments) != len(set(kicker_segments)):
+        raise AssertionError(f"Project dialog eyebrow repeats a category segment: {kicker}")
     flow_steps = dialog.locator(".project-flow-diagram-compact > li").count()
     if flow_steps != 5:
         raise AssertionError(f"Expected five generalized architecture stages in the project dialog; found {flow_steps}.")
@@ -590,6 +657,7 @@ def check_social_previews(browser, base_url: str) -> None:
         "/case-studies/3g-cell-provisioning/",
         "/ctfs/",
         "/ctfs/cybertalents/threat-hunting/ghosted/",
+        "/ctfs/root-me/network/wpa3-sae/",
     ]
     context = browser.new_context(viewport={"width": 1280, "height": 900})
     page = context.new_page()
@@ -598,6 +666,16 @@ def check_social_previews(browser, base_url: str) -> None:
         response = page.goto(base_url.rstrip("/") + route, wait_until="domcontentloaded")
         if response is None or response.status != 200:
             raise AssertionError(f"Social-preview route did not return HTTP 200: {route}")
+        for selector in (
+            'meta[name="description"]',
+            'meta[property="og:title"]',
+            'meta[property="og:description"]',
+            'meta[name="twitter:title"]',
+            'meta[name="twitter:description"]',
+        ):
+            value = page.locator(selector).get_attribute("content")
+            if not value or not value.strip():
+                raise AssertionError(f"Missing or empty description/social metadata ({selector}): {route}")
         image = page.locator('meta[property="og:image"]').get_attribute("content")
         card = page.locator('meta[name="twitter:card"]').get_attribute("content")
         twitter_image = page.locator('meta[name="twitter:image"]').get_attribute("content")
@@ -619,7 +697,7 @@ def main() -> int:
     args = parser.parse_args()
 
     server = subprocess.Popen(
-        [sys.executable, "-m", "http.server", "8765", "--bind", "127.0.0.1"],
+        [sys.executable, "scripts/site_preview_server.py"],
         cwd=ROOT,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -637,12 +715,14 @@ def main() -> int:
                     f"interactive headings={interactive_headings}, TOC={interactive_toc}"
                 )
             check_explorer(browser, args.base_url)
+            check_custom_404(browser, args.base_url)
             print("PASS /ctfs/: 31 static cards, CyberTalents=28 filter deep link and dynamic headings.")
             responsive_routes = [
                 "/", "/experience/", "/projects/", "/ctfs/", "/contact/",
                 "/case-studies/sccp-gt-inspector/",
                 "/case-studies/3g-cell-provisioning/",
                 "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
+                "/ctfs/root-me/network/wpa3-sae/",
             ]
             for route in responsive_routes:
                 for width in (360, 390, 768):
@@ -651,7 +731,7 @@ def main() -> int:
             for route in ["/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/", "/case-studies/3g-cell-provisioning/"]:
                 check_mobile_navigation(browser, args.base_url, route)
                 print(f"PASS mobile portfolio navigation: {route}")
-            for route in ["/ctfs/", "/ctfs/cybertalents/threat-hunting/ghosted/"]:
+            for route in ["/ctfs/", "/ctfs/cybertalents/threat-hunting/ghosted/", "/ctfs/root-me/network/wpa3-sae/"]:
                 check_mobile_navigation(browser, args.base_url, route, ctf=True)
                 print(f"PASS mobile CTF navigation: {route}")
             check_private_provisioning_project(browser, args.base_url)

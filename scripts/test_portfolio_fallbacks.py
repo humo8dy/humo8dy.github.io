@@ -78,6 +78,21 @@ def main() -> int:
             raise SystemExit(f"The custom 404 page is missing its {route} navigation link.")
     if "Download CV (PDF)" not in home or "Download CV (PDF)" not in not_found:
         raise SystemExit("Direct CV PDF links are missing from the homepage hero/footer or 404 page.")
+    site_config = (ROOT / "assets/js/site-config.js").read_text(encoding="utf-8")
+    if 'noticePeriod: "1 month"' not in site_config:
+        raise SystemExit("Shared site config must define the notice period once as 1 month.")
+    if 'cvPdfPath: "/assets/Hussain_Mohamed_CV.pdf"' not in site_config:
+        raise SystemExit("Shared site config must retain the stable public CV asset path.")
+    for relative in ("index.html", "contact/index.html"):
+        markup = (ROOT / relative).read_text(encoding="utf-8")
+        if 'data-site-config="noticePeriod"' not in markup:
+            raise SystemExit(f"Notice period is not bound to the shared config: {relative}")
+        if 'data-site-config-href="cvPdfPath"' not in markup:
+            raise SystemExit(f"CV link is not bound to the shared config: {relative}")
+    not_found = (ROOT / "404.html").read_text(encoding="utf-8")
+    if 'href="/contact/"' not in not_found:
+        raise SystemExit("The custom 404 navigation must include Contact.")
+
     approved_hero_notice = (
         "Egypt-based · Open to international relocation (including Canada) · "
         'Notice period: <strong>1 month</strong>'
@@ -89,22 +104,48 @@ def main() -> int:
         raise SystemExit("Homepage hero must display the approved one-month notice period without a TODO marker.")
 
     # Scan every public HTML page for unfinished editorial placeholders, not only the hero.
-    placeholder_pattern = re.compile(
-        r"\[\s*(?:TODO|TBD)(?:[^\]]*)\]|\b(?:TODO|TBD|FIXME)\b|Lorem ipsum|\bXXX\b",
-        re.IGNORECASE,
+    placeholder_patterns = (
+        re.compile(r"\[\s*(?:TODO|TBD)(?:[^\]]*)\]|\b(?:TODO|TBD|FIXME)\b|Lorem ipsum", re.IGNORECASE),
+        re.compile(r"\bXXX\b"),
     )
     public_html_pages = [
         path for path in ROOT.rglob("*.html")
         if "scripts/templates" not in path.as_posix()
     ]
-    for html_path in public_html_pages:
-        source_html = html_path.read_text(encoding="utf-8")
-        source_html = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", " ", source_html, flags=re.S | re.I)
-        match = placeholder_pattern.search(source_html)
-        if match:
-            raise SystemExit(
-                f"Unresolved placeholder {match.group(0)!r} in public page: {html_path.relative_to(ROOT)}"
+    public_text_files = [
+        path for path in ROOT.rglob("*")
+        if path.is_file()
+        and path.suffix.lower() in {
+            ".html", ".md", ".txt", ".json", ".js", ".css", ".py",
+            ".yml", ".yaml", ".xml", ".svg", ".toml", ".ini"
+        }
+        and path.relative_to(ROOT).as_posix() != "scripts/test_portfolio_fallbacks.py"
+        and ".git" not in path.parts
+    ]
+    placeholder_findings: list[str] = []
+    for source_path in public_text_files:
+        try:
+            source_text = source_path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        if source_path.suffix.lower() == ".html":
+            source_text = re.sub(
+                r"<script\b.*?</script>|<style\b.*?</style>",
+                " ",
+                source_text,
+                flags=re.S | re.I,
             )
+        for pattern in placeholder_patterns:
+            match = pattern.search(source_text)
+            if match:
+                placeholder_findings.append(
+                    f"{source_path.relative_to(ROOT)}: {match.group(0)!r}"
+                )
+                break
+    if placeholder_findings:
+        raise SystemExit(
+            "Unresolved repository placeholders found:\n" + "\n".join(placeholder_findings[:30])
+        )
 
     descriptions: dict[str, str] = {}
     titles: dict[str, str] = {}
@@ -129,6 +170,13 @@ def main() -> int:
     linkedin_hrefs: list[str] = []
     for html_path in html_pages:
         source_html = html_path.read_text(encoding="utf-8")
+        primary_nav = re.search(
+            r'<nav class="(?:top-nav|kb-top-nav)"[^>]*>(.*?)</nav>',
+            source_html,
+            flags=re.S | re.I,
+        )
+        if primary_nav and 'href="/contact/"' not in primary_nav.group(1):
+            raise SystemExit(f"Primary navigation is missing Contact: {html_path.relative_to(ROOT)}")
         relative_html = html_path.relative_to(ROOT).as_posix()
         kofi_anchors = re.findall(r'<a[^>]*href="https://ko-fi[.]com/humo8dy"[^>]*>', source_html, flags=re.I)
         for kofi_anchor in kofi_anchors:

@@ -131,6 +131,222 @@ def normalize_list_spacing(source: str) -> str:
     return "\n".join(output)
 
 
+def normalize_plain_markdown_text(value: str) -> str:
+    value = html.unescape(value)
+    value = re.sub(r"\x60([^\x60]*)\x60", r"\1", value)
+    value = re.sub(r"[*_~]+", "", value)
+    return re.sub(r"\s+", " ", value).strip().casefold()
+
+
+def strip_duplicate_title(source: str, entry: dict) -> str:
+    """Remove the first Markdown title when it duplicates the page hero."""
+    lines = source.splitlines()
+    title = normalize_plain_markdown_text(str(entry.get("title") or ""))
+    first = next((i for i, line in enumerate(lines) if line.strip()), None)
+    if first is not None:
+        match = re.match(r"^ {0,3}#\s+(.+?)\s*#*\s*$", lines[first])
+        if match and title:
+            candidate = normalize_plain_markdown_text(match.group(1))
+            suffix = candidate[len(title):].strip() if candidate.startswith(title) else ""
+            if candidate == title or (suffix and suffix[0] in {"—", "–", "-", ":", "|", "("}):
+                del lines[first]
+                while first < len(lines) and not lines[first].strip():
+                    del lines[first]
+    return "\n".join(lines)
+
+
+def strip_duplicate_metadata(source: str, entry: dict) -> str:
+    """Remove challenge fields already shown in the page metadata bar."""
+    lines = source.splitlines()
+    values = {
+        "platform": entry.get("platformLabel") or entry.get("platform"),
+        "category": entry.get("category"),
+        "difficulty": entry.get("difficulty"),
+        "points": entry.get("points"),
+        "date": entry.get("date"),
+    }
+    heading_re = re.compile(r"^ {0,3}(#{2,6})\s+(.+?)\s*#*\s*$")
+    label_re = re.compile(r"^\s*(?:[-*+]\s+)?\*\*([^*]+)\*\*(?:\s*:\s*|\s+)(.*?)\s*$")
+    i = 0
+    while i < len(lines):
+        heading = heading_re.match(lines[i])
+        if not heading or normalize_plain_markdown_text(heading.group(2)) not in {
+            "challenge info", "challenge details", "challenge metadata", "metadata"
+        }:
+            i += 1
+            continue
+        level = len(heading.group(1))
+        end = i + 1
+        while end < len(lines):
+            next_heading = heading_re.match(lines[end])
+            if next_heading and len(next_heading.group(1)) <= level:
+                break
+            end += 1
+        kept = []
+        for line in lines[i + 1:end]:
+            match = label_re.match(line)
+            if not match:
+                kept.append(line)
+                continue
+            label = normalize_plain_markdown_text(match.group(1)).rstrip(":")
+            expected = values.get(label)
+            target = normalize_plain_markdown_text(str(expected)) if expected not in (None, "") else ""
+            actual = normalize_plain_markdown_text(match.group(2))
+            if target and (actual == target or any(
+                actual.startswith(target + sep) for sep in (" / ", " — ", " – ", " - ", " (")
+            )):
+                continue
+            kept.append(line)
+        if any(line.strip() for line in kept):
+            lines[i + 1:end] = kept
+            i += len(kept) + 1
+        else:
+            del lines[i:end]
+    # Some sources present the same metadata directly below the page title
+    # instead of grouping it under a Challenge Info heading.
+    prefix_end = next(
+        (i for i, line in enumerate(lines) if re.match(r"^ {0,3}#{1,6}\s+", line)),
+        len(lines),
+    )
+    kept_prefix = []
+    for line in lines[:prefix_end]:
+        match = label_re.match(line)
+        if not match:
+            kept_prefix.append(line)
+            continue
+        label = normalize_plain_markdown_text(match.group(1)).rstrip(":")
+        expected = values.get(label)
+        target = normalize_plain_markdown_text(str(expected)) if expected not in (None, "") else ""
+        actual = normalize_plain_markdown_text(match.group(2))
+        duplicate = target and (
+            actual == target or any(
+                actual.startswith(target + sep) for sep in (" / ", " — ", " – ", " - ", " (")
+            )
+        )
+        if not duplicate:
+            kept_prefix.append(line)
+    lines[:prefix_end] = kept_prefix
+
+    return "\n".join(lines)
+
+
+def normalize_list_math(source: str) -> str:
+    """Use inline TeX delimiters for display-style equations nested in ordered lists."""
+    lines = source.splitlines()
+    output = []
+    fenced = False
+    fence_char = ""
+    list_indent = None
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        fence = re.match(r"^\s*(\x60{3,}|~{3,})", line)
+        if fence:
+            char = fence.group(1)[0]
+            if not fenced:
+                fenced, fence_char = True, char
+            elif char == fence_char:
+                fenced, fence_char = False, ""
+            output.append(line)
+            i += 1
+            continue
+        if fenced:
+            output.append(line)
+            i += 1
+            continue
+
+        ordered = re.match(r"^( {0,3})\d+[.)]\s+", line)
+        if ordered:
+            list_indent = len(ordered.group(1))
+        elif line.strip() and list_indent is not None:
+            indent = len(line) - len(line.lstrip())
+            if indent <= list_indent:
+                list_indent = None
+
+        indent = len(line) - len(line.lstrip())
+        in_item = list_indent is not None and (bool(ordered) or indent > list_indent)
+        if in_item and line.strip() == "$":
+            formula = []
+            end = i + 1
+            while end < len(lines) and lines[end].strip() != "$":
+                formula.append(lines[end].strip())
+                end += 1
+            if end < len(lines) and any(formula):
+                output.append(line[:indent] + r"\(" + " ".join(part for part in formula if part) + r"\)")
+                i = end + 1
+                continue
+        if in_item:
+            stripped = line.strip()
+            match = re.search(r"\$\$(.+?)\$\$", stripped)
+            if match:
+                line = line[:indent] + stripped[:match.start()] + r"\(" + match.group(1) + r"\)" + stripped[match.end():]
+        output.append(line)
+        i += 1
+    return "\n".join(output)
+
+
+def strip_duplicate_summary(source: str, entry: dict) -> str:
+    """Drop a leading paragraph only when it exactly matches the hero summary."""
+    target = normalize_plain_markdown_text(str(entry.get("summary") or ""))
+    if not target:
+        return source
+    lines = source.splitlines()
+    i = 0
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    if i < len(lines) and re.match(r"^ {0,3}#{1,6}\s+", lines[i]):
+        i += 1
+        while i < len(lines) and not lines[i].strip():
+            i += 1
+    if i >= len(lines):
+        return source
+    if re.match(r"^ {0,3}(?:[-*+]\s|\d+[.)]\s|>|\x60{3,}|~~~)", lines[i]):
+        return source
+    start = i
+    paragraph = []
+    while i < len(lines) and lines[i].strip():
+        paragraph.append(lines[i])
+        i += 1
+    if normalize_plain_markdown_text(" ".join(paragraph)) == target:
+        del lines[start:i]
+    return "\n".join(lines)
+
+
+def normalize_writeup_terminology(source: str) -> str:
+    """Standardize visible Writeup wording, leaving code and file paths intact."""
+    def replacement(match: re.Match[str]) -> str:
+        word = match.group(0)
+        base = "Write-up" if word[0].isupper() else "write-up"
+        return base + ("s" if word.casefold().endswith("s") else "")
+
+    output = []
+    fenced = False
+    fence_char = ""
+    for line in source.splitlines():
+        fence = re.match(r"^\s*(\x60{3,}|~{3,})", line)
+        if fence:
+            char = fence.group(1)[0]
+            if not fenced:
+                fenced, fence_char = True, char
+            elif char == fence_char:
+                fenced, fence_char = False, ""
+            output.append(line)
+            continue
+        if fenced:
+            output.append(line)
+            continue
+        pieces = re.split(r"(\x60[^\x60]*\x60)", line)
+        for position in range(0, len(pieces), 2):
+            pieces[position] = re.sub(
+                r"(?<![\w./-])writeups?(?![\w./-])",
+                replacement,
+                pieces[position],
+                flags=re.I,
+            )
+        output.append("".join(pieces))
+    return "\n".join(output)
+
+
 def demote_top_level_headings(source: str) -> str:
     """Keep the page title as the sole H1; Markdown H1s become article H2s."""
     output: list[str] = []
@@ -285,6 +501,11 @@ def toc_nodes_to_html(nodes: list[dict]) -> str:
 
 def render_markdown(source: str, entry: dict) -> tuple[str, str, bool]:
     source = redact_flags(source.replace("\r\n", "\n").replace("\r", "\n"))
+    source = strip_duplicate_title(source, entry)
+    source = strip_duplicate_metadata(source, entry)
+    source = strip_duplicate_summary(source, entry)
+    source = normalize_writeup_terminology(source)
+    source = normalize_list_math(source)
     source = demote_top_level_headings(normalize_list_spacing(source))
     parser = markdown.Markdown(
         extensions=[

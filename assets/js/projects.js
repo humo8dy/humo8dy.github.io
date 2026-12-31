@@ -21,6 +21,20 @@
       card.addEventListener("pointerleave",()=>{card.style.removeProperty("transform");card.style.setProperty("--spot-x","50%");card.style.setProperty("--spot-y","50%");});
     });
   }
+  const dedupeKickerSegments=(...values)=>{
+    const seen=new Set();
+    return values
+      .flatMap(value=>String(value??"").split("/"))
+      .map(segment=>segment.trim())
+      .filter(segment=>{
+        const key=segment.toLocaleLowerCase();
+        if(!key||seen.has(key))return false;
+        seen.add(key);
+        return true;
+      })
+      .join(" / ");
+  };
+
 
   // Project index and filters
   const projectGrid = $("#projects-grid");
@@ -164,7 +178,7 @@
       ? `<section class="dialog-flow-block" aria-label="Generalized architecture flow"><b>ARCHITECTURE FLOW / GENERALIZED</b><ol class="project-flow-diagram project-flow-diagram-compact">${project.architectureFlow.map((step, index) => `<li><span class="project-flow-index">${String(index + 1).padStart(2, "0")}</span><strong>${escapeHTML(step.title)}</strong><small>${escapeHTML(step.detail)}</small></li>`).join("")}</ol></section>`
       : "";
     dialogContent.innerHTML = `
-      <span class="dialog-kicker">${escapeHTML(project.eyebrow)} / ${escapeHTML(project.type)}</span>
+      <span class="dialog-kicker">${escapeHTML(dedupeKickerSegments(project.eyebrow, project.type))}</span>
       ${project.badge ? `<span class="dialog-badge">${escapeHTML(project.badge)}</span>` : ""}
       <h2 id="dialog-title">${escapeHTML(project.title)}</h2>
       <p>${escapeHTML(project.detail)}</p>

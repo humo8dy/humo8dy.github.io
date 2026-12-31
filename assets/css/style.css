@@ -840,3 +840,25 @@ body{
 .case-study-support-copy p:last-child{margin:7px 0 0;color:#b2c0b8;font-size:12px;line-height:1.75}
 .case-study-support>.button{flex:0 0 auto;white-space:nowrap}
 @media(max-width:680px){.case-study-support{align-items:flex-start;flex-direction:column;gap:15px;padding:16px}.case-study-support>.button{width:100%;justify-content:space-between}}
+
+/* Mobile accessibility: keep primary navigation controls and menu links comfortably tappable. */
+@media (max-width: 720px) {
+  .menu-toggle,
+  .command-trigger {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .top-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .top-nav .nav-cta {
+    justify-content: center;
+  }
+}

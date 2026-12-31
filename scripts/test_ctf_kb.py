@@ -15,7 +15,7 @@ def html_escape_for_test(value: str) -> str:
     import html
     return html.escape(value)
 
-from build_ctf_kb import redact_flags as redact_build_flags, render_markdown
+from build_ctf_kb import normalize_writeup_terminology, redact_flags as redact_build_flags, render_markdown
 import sync_ctf_sources
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,6 +138,45 @@ print("renderer works")
         raise SystemExit("Markdown renderer fixture did not generate a TOC.")
     if "&amp;amp;" in toc or "Analysis &amp; output" not in toc:
         raise SystemExit("Markdown TOC labels are incorrectly escaped.")
+
+
+    wpa_fixture = """# WPA3 - SAE (Root-Me)
+
+## Challenge Info
+
+* **Category:** Network / Simultaneous Authentication of Equals
+* **Points:** 90
+* **File:** \x60ch33.zip\x60
+
+## SAE handshake overview
+
+1. Recover the secret value:
+   $
+   x = y \bmod q
+   $
+"""
+    wpa_entry = {
+        "title": "WPA3 - SAE",
+        "platformLabel": "Root-Me",
+        "category": "Network",
+        "points": 90,
+        "summary": "A unique summary for the WPA3 rendering fixture.",
+        "contentPath": "ctfs/content/test/wpa3-fixture.md",
+        "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Test/wpa3-fixture.md",
+    }
+    wpa_rendered, _, wpa_has_math = render_markdown(wpa_fixture, wpa_entry)
+    if 'id="wpa3-sae-root-me"' in wpa_rendered:
+        raise SystemExit("The page hero title was duplicated as the first article heading.")
+    if "<strong>Category:</strong>" in wpa_rendered or "<strong>Points:</strong>" in wpa_rendered:
+        raise SystemExit("Page metadata is duplicated inside the article's Challenge Info section.")
+    if "<strong>File:</strong>" not in wpa_rendered:
+        raise SystemExit("Unique Challenge Info fields must remain in the article.")
+    if not wpa_has_math or "arithmatex" not in wpa_rendered:
+        raise SystemExit("Inline math nested inside an ordered-list item was not rendered.")
+    if re.search(r"\$\s*<span class=[\"']arithmatex[\"']", wpa_rendered):
+        raise SystemExit("List math retained visible outer dollar delimiters.")
+    if normalize_writeup_terminology("Writeup") != "Write-up":
+        raise SystemExit("Write-up terminology normalization did not run.")
 
 
 
@@ -282,6 +321,29 @@ def main() -> int:
                 raise SystemExit("CAPTCHA Engineering still has a raw asterisk before the FTK Imager menu path.")
             if "   - **File** -> **Add Evidence Item**" not in source:
                 raise SystemExit("CAPTCHA Engineering FTK Imager menu path is not formatted as a nested list item.")
+        hero_title = re.search(r'<h1 id="kb-writeup-title">(.+?)</h1>', page, flags=re.S)
+        article = re.search(
+            r'<div class="kb-markdown" id="kb-markdown">(.*?)<div class="kb-article-end">',
+            page,
+            flags=re.S,
+        )
+        first_heading = re.search(r"<h[2-6]\b[^>]*>(.*?)</h[2-6]>", article.group(1), flags=re.S) if article else None
+        if hero_title and first_heading:
+            title_text = html.unescape(re.sub(r"<[^>]+>", "", hero_title.group(1))).strip().casefold()
+            heading_text = html.unescape(re.sub(r"<[^>]+>", "", first_heading.group(1))).strip().casefold()
+            suffix = heading_text[len(title_text):].strip() if heading_text.startswith(title_text) else ""
+            if heading_text == title_text or (
+                suffix and suffix[0] in {"—", "–", "-", ":", "|", "("}
+            ):
+                raise SystemExit(f"Duplicate hero/article title in {page_path}: {heading_text}")
+        if entry["id"] == "root-me-wpa3-sae":
+            if article and re.search(r"\$\s*<span class=[\"']arithmatex[\"']", article.group(1)):
+                raise SystemExit("WPA3-SAE still exposes literal dollar math delimiters.")
+            if article and (
+                "<strong>Category:</strong>" in article.group(1)
+                or "<strong>Points:</strong>" in article.group(1)
+            ):
+                raise SystemExit("WPA3-SAE repeats category/points metadata already shown in its hero.")
         if "{{WRITEUP_" in page:
             raise SystemExit(f"Unresolved template placeholder: {page_path}")
         if "Loading the write-up" in page or "Open the source Markdown" in page:
