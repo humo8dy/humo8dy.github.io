@@ -110,7 +110,7 @@ def main() -> int:
         "documented check count": "477 documented checks",
         "CyberTalents count": "28 CyberTalents",
         "Root-Me count": "3 Root-Me",
-        "internship overlap note": "Ran Mar–Jun 2022, alongside the start of the Huawei core role.",
+        "internship overlap note": "Ran Mar–Jun 2022, alongside the start of the Huawei core role",
     }
     missing = [label for label, value in required.items() if value not in document_text]
     if not re.search(r"Career Transition\s*&\s*Professional Development\s+Oct 2024\s*[–-]\s*Mar 2025", document_text):
