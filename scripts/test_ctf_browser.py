@@ -350,6 +350,11 @@ def check_mobile_navigation(browser, base_url: str, route: str, ctf: bool = Fals
     )
     if small_links:
         raise AssertionError(f"Mobile navigation contains undersized touch targets: {route}: {small_links}")
+    clipped_links = nav.locator("a").evaluate_all(
+        "items => items.filter(item => item.scrollWidth > item.clientWidth + 1 || item.scrollHeight > item.clientHeight + 1).map(item => ({text:item.textContent.trim(), clientWidth:item.clientWidth, scrollWidth:item.scrollWidth, clientHeight:item.clientHeight, scrollHeight:item.scrollHeight}))"
+    )
+    if clipped_links:
+        raise AssertionError(f"Mobile navigation link text is clipped at 390px: {route}: {clipped_links}")
     if toggle.get_attribute("aria-expanded") != "true":
         raise AssertionError(f"Mobile menu did not update aria-expanded on open: {route}")
 
@@ -460,6 +465,23 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
               position: item.style.position,
               overflowX: item.style.overflowX
             }));
+          const textCandidates = [...document.querySelectorAll(
+            "main h1, main h2, main h3, .top-nav a, .kb-top-nav a, .dialog-kicker"
+          )].filter(element => element.getClientRects().length);
+          const clippedText = textCandidates.filter(element => {
+            const style = getComputedStyle(element);
+            const clipsX = ["hidden", "clip"].includes(style.overflowX) || style.textOverflow === "ellipsis";
+            const clipsY = ["hidden", "clip"].includes(style.overflowY);
+            return (clipsX && element.scrollWidth > element.clientWidth + 1) ||
+              (clipsY && element.scrollHeight > element.clientHeight + 1);
+          }).map(element => ({
+            tag: element.tagName,
+            text: element.textContent.trim().slice(0, 100),
+            clientWidth: element.clientWidth,
+            scrollWidth: element.scrollWidth,
+            clientHeight: element.clientHeight,
+            scrollHeight: element.scrollHeight
+          }));
           const heading = document.querySelector("main h1");
           const headingStyle = heading ? getComputedStyle(heading) : null;
           return {
@@ -468,6 +490,7 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
             bodyWidth: document.body.scrollWidth,
             offenders,
             overflowNodes,
+            clippedText,
             headingSize: headingStyle ? parseFloat(headingStyle.fontSize) : 0,
             headingOpacity: headingStyle ? parseFloat(headingStyle.opacity) : 0
           };
@@ -477,6 +500,8 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
         raise AssertionError(f"Horizontal page overflow at {width}px on {route}: {metrics}")
     if metrics["offenders"]:
         raise AssertionError(f"Primary content exceeds the viewport at {width}px on {route}: {metrics['offenders']}")
+    if metrics["clippedText"]:
+        raise AssertionError(f"Important text is clipped at {width}px on {route}: {metrics['clippedText']}")
     if metrics["headingSize"] < 28:
         raise AssertionError(f"Primary heading is not immediately readable at {width}px on {route}: {metrics}")
     if route == "/":
