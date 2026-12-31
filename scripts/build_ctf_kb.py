@@ -182,76 +182,78 @@ def strip_duplicate_title(source: str, entry: dict) -> str:
 
 
 def strip_duplicate_metadata(source: str, entry: dict) -> str:
-    """Remove challenge fields already shown in the page metadata bar."""
+    """Remove hero metadata repeated in the article's introductory block."""
     lines = source.splitlines()
     values = {
         "platform": entry.get("platformLabel") or entry.get("platform"),
+        "platform name": entry.get("platformLabel") or entry.get("platform"),
         "category": entry.get("category"),
+        "challenge category": entry.get("category"),
         "difficulty": entry.get("difficulty"),
+        "difficulty level": entry.get("difficulty"),
         "points": entry.get("points"),
         "date": entry.get("date"),
     }
     heading_re = re.compile(r"^ {0,3}(#{2,6})\s+(.+?)\s*#*\s*$")
-    label_re = re.compile(r"^\s*(?:[-*+]\s+)?\*\*([^*]+)\*\*(?:\s*:\s*|\s+)(.*?)\s*$")
-    i = 0
-    while i < len(lines):
-        heading = heading_re.match(lines[i])
-        if not heading or normalize_plain_markdown_text(heading.group(2)) not in {
-            "challenge info", "challenge details", "challenge metadata", "metadata"
-        }:
-            i += 1
-            continue
-        level = len(heading.group(1))
-        end = i + 1
-        while end < len(lines):
-            next_heading = heading_re.match(lines[end])
-            if next_heading and len(next_heading.group(1)) <= level:
-                break
-            end += 1
-        kept = []
-        for line in lines[i + 1:end]:
-            match = label_re.match(line)
-            if not match:
-                kept.append(line)
-                continue
-            label = normalize_plain_markdown_text(match.group(1)).rstrip(":")
-            expected = values.get(label)
-            target = normalize_plain_markdown_text(str(expected)) if expected not in (None, "") else ""
-            actual = normalize_plain_markdown_text(match.group(2))
-            if target and (actual == target or any(
-                actual.startswith(target + sep) for sep in (" / ", " — ", " – ", " - ", " (")
-            )):
-                continue
-            kept.append(line)
-        if any(line.strip() for line in kept):
-            lines[i + 1:end] = kept
-            i += len(kept) + 1
-        else:
-            del lines[i:end]
-    # Some sources present the same metadata directly below the page title
-    # instead of grouping it under a Challenge Info heading.
-    prefix_end = next(
-        (i for i, line in enumerate(lines) if re.match(r"^ {0,3}#{1,6}\s+", line)),
-        len(lines),
+    label_re = re.compile(
+        r"^\s*(?:(?:\d+[.)]|[-*+])\s+)?\*\*([^*]+)\*\*(?:\s*:\s*|\s+)(.*?)\s*$"
     )
-    kept_prefix = []
-    for line in lines[:prefix_end]:
+
+    def is_repeated(line: str) -> bool:
         match = label_re.match(line)
         if not match:
-            kept_prefix.append(line)
-            continue
+            return False
         label = normalize_plain_markdown_text(match.group(1)).rstrip(":")
         expected = values.get(label)
-        target = normalize_plain_markdown_text(str(expected)) if expected not in (None, "") else ""
+        if expected in (None, ""):
+            return False
+        target = normalize_plain_markdown_text(str(expected))
         actual = normalize_plain_markdown_text(match.group(2))
-        duplicate = target and (
-            actual == target or any(
-                actual.startswith(target + sep) for sep in (" / ", " — ", " – ", " - ", " (")
-            )
+        if not target:
+            return False
+        if actual == target:
+            return True
+        if not actual.startswith(target):
+            return False
+        suffix = actual[len(target):]
+        return bool(suffix) and (
+            suffix[0].isspace() or suffix[0] in {"/", "—", "–", "-", "(", ":"}
         )
-        if not duplicate:
-            kept_prefix.append(line)
-    lines[:prefix_end] = kept_prefix
+
+    # First remove duplicate fields that appear before the first article heading.
+    first_heading = next(
+        (index for index, line in enumerate(lines) if heading_re.match(line)),
+        len(lines),
+    )
+    lines[:first_heading] = [
+        line for line in lines[:first_heading] if not is_repeated(line)
+    ]
+
+    # Then inspect the first section. Many sources place an overview heading first,
+    # followed by a metadata list mixed with genuine challenge details.
+    first_heading = next(
+        (index for index, line in enumerate(lines) if heading_re.match(line)),
+        None,
+    )
+    if first_heading is not None:
+        heading = heading_re.match(lines[first_heading])
+        assert heading is not None
+        level = len(heading.group(1))
+        section_end = first_heading + 1
+        while section_end < len(lines):
+            next_heading = heading_re.match(lines[section_end])
+            if next_heading and len(next_heading.group(1)) <= level:
+                break
+            section_end += 1
+
+        filtered = [
+            line for line in lines[first_heading + 1:section_end]
+            if not is_repeated(line)
+        ]
+        if any(line.strip() for line in filtered):
+            lines[first_heading + 1:section_end] = filtered
+        else:
+            del lines[first_heading:section_end]
 
     return "\n".join(lines)
 

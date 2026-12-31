@@ -239,6 +239,34 @@ A unique investigation body must remain.
     if "CyberTalents - Threat Hunting" in ghosted_rendered:
         raise SystemExit("The platform-prefixed Ghosted title remained in the article.")
 
+    overview_metadata_fixture = """# Drop Challenge
+
+## Challenge Overview
+
+* **Platform:** CyberTalents Labs
+* **Challenge:** Drop
+* **Category:** Machines / Drupal
+* **Difficulty Level:** Medium
+* **Points:** 100
+* **Vulnerability:** CVE-2018-7600
+"""
+    overview_metadata_entry = {
+        "title": "Drop",
+        "platformLabel": "CyberTalents",
+        "category": "Machines",
+        "difficulty": "Medium",
+        "points": 100,
+        "summary": "A unique Drop summary for the metadata fixture.",
+        "contentPath": "ctfs/content/test/drop-metadata-fixture.md",
+        "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Test/drop-metadata-fixture.md",
+    }
+    overview_rendered, _, _ = render_markdown(overview_metadata_fixture, overview_metadata_entry)
+    for repeated_label in ("Platform:", "Category:", "Difficulty Level:", "Points:"):
+        if f"<strong>{repeated_label}</strong>" in overview_rendered:
+            raise SystemExit(f"Overview-style repeated metadata was not removed: {repeated_label}")
+    if "<strong>Challenge:</strong>" not in overview_rendered or "<strong>Vulnerability:</strong>" not in overview_rendered:
+        raise SystemExit("Unique challenge-name and vulnerability fields must remain in the overview.")
+
     duplicate_heading_cases = [
         (
             "CyberTalents - Fisherman CTF Write-up",
@@ -478,15 +506,20 @@ def main() -> int:
             )
             for label, value in metadata_pattern.findall(article.group(1)):
                 key = html.unescape(re.sub(r"<[^>]+>", "", label)).strip().rstrip(":").casefold()
+                key = {
+                    "difficulty level": "difficulty",
+                    "platform name": "platform",
+                    "challenge category": "category",
+                }.get(key, key)
                 expected = hero_meta.get(key)
                 actual = re.sub(
                     r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value)).strip()
                 ).casefold()
                 if not expected:
                     continue
-                if actual == expected or any(
-                    actual.startswith(expected + separator)
-                    for separator in (" / ", " — ", " – ", " - ", " (")
+                suffix = actual[len(expected):] if actual.startswith(expected) else ""
+                if actual == expected or (
+                    suffix and (suffix[0].isspace() or suffix[0] in {"/", "—", "–", "-", "(", ":"})
                 ):
                     repeated_metadata.append(key)
             if repeated_metadata:
