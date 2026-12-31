@@ -293,7 +293,7 @@ def normalize_writeup_terminology(source: str) -> str:
 
 
 def normalize_list_math(source: str) -> str:
-    """Use inline TeX delimiters for display-style equations nested in lists."""
+    """Normalize single-line TeX pairs and display blocks nested in Markdown lists."""
     lines = source.splitlines()
     output = []
     fenced = False
@@ -332,7 +332,18 @@ def normalize_list_math(source: str) -> str:
         in_item = bool(list_indents) and (
             bool(list_item) or indent > list_indents[-1]
         )
-        if in_item and line.strip() == chr(36) * 2:
+        stripped = line.strip()
+
+        # A same-line $$formula$$ is inline math even when it is not in a list.
+        single_line_math = re.fullmatch(r"\$\$(.+?)\$\$", stripped)
+        if single_line_math:
+            output.append(line[:indent] + r"\(" + single_line_math.group(1) + r"\)")
+            i += 1
+            continue
+
+        # A multi-line display block nested inside a list item cannot be parsed
+        # reliably by the Markdown math extension, so render it as inline math.
+        if in_item and stripped == chr(36) * 2:
             formula = []
             end = i + 1
             while end < len(lines) and lines[end].strip() != chr(36) * 2:
@@ -342,18 +353,7 @@ def normalize_list_math(source: str) -> str:
                 output.append(line[:indent] + r"\(" + " ".join(part for part in formula if part) + r"\)")
                 i = end + 1
                 continue
-        if in_item:
-            stripped = line.strip()
-            match = re.search(r"\$\$(.+?)\$\$", stripped)
-            if match:
-                line = (
-                    line[:indent]
-                    + stripped[:match.start()]
-                    + r"\("
-                    + match.group(1)
-                    + r"\)"
-                    + stripped[match.end():]
-                )
+
         output.append(line)
         i += 1
     return "\n".join(output)
