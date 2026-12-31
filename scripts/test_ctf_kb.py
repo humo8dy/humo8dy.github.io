@@ -447,6 +447,13 @@ def main() -> int:
         page = page_path.read_text(encoding="utf-8")
         source = source_path.read_text(encoding="utf-8")
         validate_fenced_code_blocks(source, entry["contentPath"])
+        if entry["id"] == "cybertalents-sky-fall":
+            if len(re.findall(r"^#\s+", source, flags=re.M)) != 1:
+                raise SystemExit("Sky Fall source must contain exactly one top-level article title.")
+            if len(re.findall(r"^## Challenge Overview\s*$", source, flags=re.M)) != 1:
+                raise SystemExit("Sky Fall source must not repeat its Challenge Overview section.")
+            if "* \x60FlagFall\x60#" in source:
+                raise SystemExit("Sky Fall source contains a concatenated duplicate article boundary.")
         if entry["id"] == "root-me-ftp-authentication":
             if re.search(r"(?i)cdts3500|SFLAN1|SF05SAF", source + page):
                 raise SystemExit("Root-Me FTP credentials must stay redacted in source and rendered HTML.")
