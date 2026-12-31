@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Responsive and metadata smoke tests for the public GitHub Pages routes."""
+from __future__ import annotations
+
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE_URL = "http://127.0.0.1:8765"
+ROUTES = [
+    ("/", 200, "website"),
+    ("/experience/", 200, "website"),
+    ("/projects/", 200, "website"),
+    ("/case-studies/sccp-gt-inspector/", 200, "website"),
+    ("/ctfs/", 200, "website"),
+    ("/ctfs/cybertalents/threat-hunting/captcha-engineering/", 200, "article"),
+    ("/contact/", 200, "website"),
+    ("/__portfolio-responsive-404-check__/", 404, "website"),
+]
+VIEWPORTS = [(390, 844), (1440, 960)]
+
+
+def wait_for_server(process: subprocess.Popen[bytes]) -> None:
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError("The local Pages preview server exited before becoming ready.")
+        try:
+            with urllib.request.urlopen(BASE_URL, timeout=1):
+                return
+        except (urllib.error.URLError, TimeoutError):
+            time.sleep(0.2)
+    raise TimeoutError("The local Pages preview server did not start.")
+
+
+def mock_optional_cdn(page) -> None:
+    page.route(
+        "https://fonts.googleapis.com/**",
+        lambda route: route.fulfill(status=200, content_type="text/css", body=""),
+    )
+    page.route(
+        "https://fonts.gstatic.com/**",
+        lambda route: route.fulfill(status=200, content_type="font/woff2", body=b""),
+    )
+    page.route(
+        "https://cdn.jsdelivr.net/**",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/javascript",
+            body="window.MathJax = window.MathJax || {};",
+        ),
+    )
+
+
+def inspect_metadata(page, route: str, expected_og_type: str, base_url: str) -> None:
+    required = {
+        "title": "title",
+        "description": 'meta[name="description"]',
+        "canonical": 'link[rel="canonical"]',
+        "og:title": 'meta[property="og:title"]',
+        "og:description": 'meta[property="og:description"]',
+        "og:type": 'meta[property="og:type"]',
+        "og:url": 'meta[property="og:url"]',
+        "og:image": 'meta[property="og:image"]',
+        "twitter:card": 'meta[name="twitter:card"]',
+        "twitter:title": 'meta[name="twitter:title"]',
+        "twitter:description": 'meta[name="twitter:description"]',
+        "twitter:image": 'meta[name="twitter:image"]',
+    }
+    values = {}
+    for label, selector in required.items():
+        locator = page.locator(selector)
+        count = locator.count()
+        if count != 1:
+            raise AssertionError(f"{route}: expected one {label} tag, found {count}.")
+        if label == "title":
+            values[label] = locator.inner_text().strip()
+        elif label == "canonical":
+            values[label] = locator.get_attribute("href") or ""
+        else:
+            values[label] = locator.get_attribute("content") or ""
+        if not values[label]:
+            raise AssertionError(f"{route}: {label} metadata is empty.")
+
+    if values["og:type"] != expected_og_type:
+        raise AssertionError(f"{route}: unexpected Open Graph type.")
+    if values["og:url"] != values["canonical"]:
+        raise AssertionError(f"{route}: canonical URL and og:url do not match.")
+    if not values["canonical"].startswith("https://humo8dy.github.io/"):
+        raise AssertionError(f"{route}: canonical URL is outside the portfolio domain.")
+    expected_image = "https://humo8dy.github.io/assets/images/og-card.png"
+    if values["og:image"] != expected_image or values["twitter:image"] != expected_image:
+        raise AssertionError(f"{route}: Open Graph / Twitter image URL is not the canonical site image.")
+    image_response = page.request.get(base_url + urlsplit(expected_image).path)
+    if image_response.status != 200:
+        raise AssertionError(f"{route}: Open Graph image does not resolve in the local site output.")
+    if values["twitter:card"] != "summary_large_image":
+        raise AssertionError(f"{route}: unexpected Twitter card type.")
+
+
+def check_no_horizontal_overflow(page, route: str, width: int) -> None:
+    dimensions = page.evaluate(
+        """() => ({
+          viewport: document.documentElement.clientWidth,
+          root: document.documentElement.scrollWidth,
+          body: document.body ? document.body.scrollWidth : 0
+        })"""
+    )
+    if dimensions["root"] > width + 1 or dimensions["body"] > width + 1:
+        offenders = page.evaluate(
+            """() => [...document.body.querySelectorAll("*")]
+              .map(element => {
+                const rect = element.getBoundingClientRect();
+                return {
+                  tag: element.tagName.toLowerCase(),
+                  id: element.id || "",
+                  className: typeof element.className === "string" ? element.className : "",
+                  left: Math.round(rect.left),
+                  right: Math.round(rect.right),
+                  width: Math.round(rect.width)
+                };
+              })
+              .filter(item => item.width > 0 && (item.right > innerWidth + 2 || item.left < -2))
+              .slice(0, 8)"""
+        )
+        raise AssertionError(
+            f"{route} overflows at {width}px: root={dimensions['root']}, "
+            f"body={dimensions['body']}, elements={offenders}"
+        )
+
+
+def check_primary_mobile_navigation(page, route: str) -> None:
+    toggle = page.locator(".menu-toggle")
+    if toggle.count() == 0:
+        return
+    if not toggle.is_visible():
+        raise AssertionError(f"{route}: mobile navigation toggle is not visible.")
+    size = toggle.bounding_box()
+    if not size or min(size["width"], size["height"]) < 24:
+        raise AssertionError(f"{route}: mobile navigation tap target is too small.")
+    toggle.click()
+    contact = page.locator('#primary-nav a[href="/contact/"]')
+    if not contact.is_visible():
+        raise AssertionError(f"{route}: Contact is not visible after opening mobile navigation.")
+    toggle.click()
+
+
+def check_projects_dialog(page, width: int, height: int) -> None:
+    button = page.locator('button[data-project-id="sccp-gt-inspector"]').first
+    if button.count() == 0:
+        raise AssertionError("Projects: interactive SCCP detail button is missing.")
+    button.click()
+    dialog = page.locator("#project-dialog")
+    dialog.wait_for(state="visible")
+    bounds = dialog.bounding_box()
+    if not bounds:
+        raise AssertionError("Projects: SCCP dialog has no layout box.")
+    if bounds["left"] < -1 or bounds["top"] < -1 or bounds["right"] > width + 1 or bounds["bottom"] > height + 1:
+        raise AssertionError(f"Projects: SCCP dialog is clipped at {width}px: {bounds}.")
+    close = page.locator(".dialog-close")
+    close_box = close.bounding_box()
+    if not close_box or min(close_box["width"], close_box["height"]) < 24:
+        raise AssertionError("Projects: dialog close control is too small.")
+    close.click()
+    dialog.wait_for(state="hidden")
+
+
+def main() -> int:
+    server = subprocess.Popen(
+        [sys.executable, str(ROOT / "scripts" / "site_preview_server.py")],
+        cwd=ROOT,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        wait_for_server(server)
+        checked = 0
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                for width, height in VIEWPORTS:
+                    for route, expected_status, expected_og_type in ROUTES:
+                        page = browser.new_page(viewport={"width": width, "height": height})
+                        mock_optional_cdn(page)
+                        response = page.goto(BASE_URL + route, wait_until="domcontentloaded")
+                        if response is None or response.status != expected_status:
+                            actual = None if response is None else response.status
+                            raise AssertionError(f"{route}: expected HTTP {expected_status}, got {actual}.")
+                        page.wait_for_timeout(100)
+                        inspect_metadata(page, route, expected_og_type, BASE_URL)
+                        check_no_horizontal_overflow(page, route, width)
+                        if width <= 400 and route in {"/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/"}:
+                            check_primary_mobile_navigation(page, route)
+                        if route == "/projects/":
+                            check_projects_dialog(page, width, height)
+                            check_no_horizontal_overflow(page, route, width)
+                        checked += 1
+                        page.close()
+                print(f"Responsive and head-metadata checks passed for {checked} page/viewport combinations.")
+            finally:
+                browser.close()
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            server.wait(timeout=5)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

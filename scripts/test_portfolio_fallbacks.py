@@ -64,6 +64,46 @@ def main() -> int:
     transition = "Career Transition &amp; Professional Development"
     if transition not in experience or "Oct 2024 – Mar 2025" not in experience:
         raise SystemExit("The approved career-transition entry is missing from the Experience timeline.")
+    internship_note = "Ran Mar–Jun 2022, alongside the start of the Huawei core role."
+    if internship_note not in experience:
+        raise SystemExit("The Huawei internship/core-role date overlap is not explained factually.")
+    if "Mar 2022 – Jun 2022" not in experience or "Mar 2022 – Sep 2024" not in experience:
+        raise SystemExit("The Huawei internship and core-role date ranges must remain unchanged.")
+
+    # The same semantic category must not be repeated in the eyebrow and type rows.
+    project_blocks = re.finditer(
+        r'^    \\{\\s*\\n\\s+id: "([^"]+)"([\\s\\S]*?)(?=^    \\},?$)',
+        data,
+        flags=re.MULTILINE,
+    )
+    duplicate_categories = []
+    for project_match in project_blocks:
+        project_id, block = project_match.groups()
+        eyebrow_match = re.search(r'\\beyebrow:\\s*"([^"]+)"', block)
+        type_match = re.search(r'\\btype:\\s*"([^"]+)"', block)
+        if not eyebrow_match or not type_match:
+            continue
+        eyebrow_parts = {part.strip().casefold() for part in eyebrow_match.group(1).split("/")}
+        type_parts = {part.strip().casefold() for part in type_match.group(1).split("/")}
+        overlaps = sorted(eyebrow_parts & type_parts)
+        if overlaps:
+            duplicate_categories.append(f"{project_id}: {', '.join(overlaps)}")
+    if duplicate_categories:
+        raise SystemExit("Project eyebrow/type category duplication remains: " + "; ".join(duplicate_categories))
+    home_sccp = re.search(
+        r'<article\\b[^>]*data-project="sccp-gt-inspector"[^>]*>([\\s\\S]*?)</article>',
+        home,
+    )
+    sccp_project_card = re.search(
+        r'<article id="project-sccp-gt-inspector"[^>]*>([\\s\\S]*?)</article>',
+        fallback_html,
+    )
+    if not home_sccp or len(re.findall(r"TELECOM TOOLING", home_sccp.group(1))) != 1:
+        raise SystemExit("The Home SCCP card must show TELECOM TOOLING once.")
+    if not sccp_project_card or len(re.findall(r"TELECOM TOOLING", sccp_project_card.group(1))) != 1:
+        raise SystemExit("The Projects SCCP card must show TELECOM TOOLING once.")
+    if "CORE NETWORK / SS7 / SIGTRAN / C++17" not in sccp_project_card.group(1):
+        raise SystemExit("The Projects SCCP card must retain its SS7 / SIGTRAN context.")
     home = (ROOT / "index.html").read_text(encoding="utf-8")
     if transition not in home or "Oct 2024 – Mar 2025" not in home:
         raise SystemExit("The approved career-transition entry is missing from the homepage snapshot.")

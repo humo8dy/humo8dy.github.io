@@ -84,7 +84,7 @@ jobs:
 
       - name: Compile Python sources
         run: |
-          python -m py_compile scripts/build_ctf_kb.py scripts/sync_ctf_sources.py scripts/test_ctf_kb.py scripts/test_ctf_browser.py scripts/test_portfolio_fallbacks.py scripts/test_site_links.py scripts/check_public_cv_privacy.py scripts/site_preview_server.py
+          python -m py_compile scripts/build_ctf_kb.py scripts/sync_ctf_sources.py scripts/test_ctf_kb.py scripts/test_ctf_browser.py scripts/test_portfolio_fallbacks.py scripts/test_site_links.py scripts/check_public_cv_privacy.py scripts/site_preview_server.py scripts/test_responsive_layout.py
           python scripts/test_portfolio_fallbacks.py
           python scripts/test_site_links.py
           python scripts/check_public_cv_privacy.py
@@ -94,6 +94,9 @@ jobs:
 
       - name: Test static rendering, TOC navigation and scroll spy
         run: python scripts/test_ctf_browser.py
+
+      - name: Test responsive layout and project dialog
+        run: python scripts/test_responsive_layout.py
 
       - name: Report generated CTF HTML drift
         run: |
