@@ -703,7 +703,7 @@
 .project-flow-diagram li:not(:last-child)::after{content:"→";position:absolute;z-index:1;right:-10px;top:43%;color:var(--amber,#f59e0b);font:600 15px var(--mono,"JetBrains Mono",monospace)}
 .dialog-flow-block{margin-top:22px;padding:15px;border:1px solid rgba(16,185,129,.18);border-radius:9px;background:rgba(5,12,14,.42)}
 .dialog-flow-block>b{display:block;color:var(--emerald,#10b981);font:600 8px/1.5 var(--mono,"JetBrains Mono",monospace);letter-spacing:.12em}
-.project-flow-diagram-compact{grid-template-columns:1fr;gap:8px;margin-top:12px}
+.project-flow-diagram.project-flow-diagram-compact{grid-template-columns:1fr;gap:8px;margin-top:12px}
 .project-flow-diagram-compact li{min-height:0;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 9px;padding:10px 12px}
 .project-flow-diagram-compact .project-flow-index{grid-row:1 / span 2;align-self:start;padding-top:2px}
 .project-flow-diagram-compact li strong{font-size:11px}
