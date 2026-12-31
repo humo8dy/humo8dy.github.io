@@ -184,6 +184,33 @@ print("renderer works")
         raise SystemExit("Write-up terminology normalization did not run.")
 
 
+    summary_fixture = """# Summary Fixture
+
+A short summary sentence that also appears in the page hero.
+
+## Details
+
+This writeup documents the investigation.
+"""
+    summary_entry = {
+        "title": "Summary Fixture",
+        "platformLabel": "CyberTalents",
+        "category": "Threat Hunting",
+        "summary": "A short summary sentence that also appears in the page hero.",
+        "contentPath": "ctfs/content/test/summary-fixture.md",
+        "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Test/summary-fixture.md",
+    }
+    summary_rendered, _, _ = render_markdown(summary_fixture, summary_entry)
+    if "A short summary sentence" in summary_rendered:
+        raise SystemExit("A summary repeated between the hero and article was not removed.")
+    if "This write-up documents the investigation." not in summary_rendered:
+        raise SystemExit("Visible Writeup terminology was not standardized in article prose.")
+    inline_code = chr(96) + "writeup.md" + chr(96)
+    original = "The " + inline_code + " source stays unchanged."
+    if normalize_writeup_terminology(original) != original:
+        raise SystemExit("Terminology normalization changed a source filename inside inline code.")
+
+
 
 def validate_fenced_code_blocks(source: str, label: str) -> None:
     """Fail fast when Markdown contains an unclosed or malformed fenced block."""

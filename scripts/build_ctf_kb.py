@@ -230,6 +230,68 @@ def strip_duplicate_metadata(source: str, entry: dict) -> str:
     return "\n".join(lines)
 
 
+def strip_duplicate_summary(source: str, entry: dict) -> str:
+    """Drop an opening paragraph only when it exactly matches the hero summary."""
+    target = normalize_plain_markdown_text(str(entry.get("summary") or ""))
+    if not target:
+        return source
+    lines = source.splitlines()
+    i = 0
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    if i < len(lines) and re.match(r"^ {0,3}#{1,6}\s+", lines[i]):
+        i += 1
+        while i < len(lines) and not lines[i].strip():
+            i += 1
+    if i >= len(lines):
+        return source
+    if re.match(r"^ {0,3}(?:[-*+]\s|\d+[.)]\s|>)", lines[i]):
+        return source
+    start = i
+    paragraph = []
+    while i < len(lines) and lines[i].strip():
+        paragraph.append(lines[i])
+        i += 1
+    if normalize_plain_markdown_text(" ".join(paragraph)) == target:
+        del lines[start:i]
+    return "\n".join(lines)
+
+
+def normalize_writeup_terminology(source: str) -> str:
+    """Standardize visible Writeup wording while preserving code and file paths."""
+    def replacement(match: re.Match[str]) -> str:
+        word = match.group(0)
+        base = "Write-up" if word[0].isupper() else "write-up"
+        return base + ("s" if word.casefold().endswith("s") else "")
+
+    output = []
+    fenced = False
+    fence_char = ""
+    for line in source.splitlines():
+        fence = re.match(r"^\s*(\x60{3,}|~{3,})", line)
+        if fence:
+            char = fence.group(1)[0]
+            if not fenced:
+                fenced, fence_char = True, char
+            elif char == fence_char:
+                fenced, fence_char = False, ""
+            output.append(line)
+            continue
+        if fenced:
+            output.append(line)
+            continue
+        segments = re.split(r"(\x60[^\x60]*\x60)", line)
+        for index in range(0, len(segments), 2):
+            segments[index] = re.sub(
+                r"(?<![\w./-])writeups?(?![\w./-])",
+                replacement,
+                segments[index],
+                flags=re.I,
+            )
+        output.append("".join(segments))
+    return "\n".join(output)
+
+
 def normalize_list_math(source: str) -> str:
     """Use inline TeX delimiters for display-style equations nested in lists."""
     lines = source.splitlines()
