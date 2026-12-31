@@ -234,6 +234,10 @@ The evidence is unique article content and must remain.
             "CAPTCHA Engineering — Threat Hunting Write-up",
             {"title": "CAPTCHA Engineering", "platformLabel": "CyberTalents", "category": "Threat Hunting"},
         ),
+        (
+            "Ezez Keygen — Full Challenge Write-up",
+            {"title": "Ezez Keygen", "platformLabel": "CyberTalents", "category": "Malware Reverse Engineering"},
+        ),
     ]
     for duplicate_heading, duplicate_entry in duplicate_heading_cases:
         if not is_duplicate_title_heading(duplicate_heading, duplicate_entry):
