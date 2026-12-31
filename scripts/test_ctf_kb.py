@@ -360,6 +360,16 @@ def main() -> int:
             flags=re.S,
         )
         first_heading = re.search(r"<h[2-6]\b[^>]*>(.*?)</h[2-6]>", article.group(1), flags=re.S) if article else None
+        if article:
+            visible_article = re.sub(
+                r"<(?:pre|code)\b[^>]*>.*?</(?:pre|code)>",
+                " ",
+                article.group(1),
+                flags=re.S | re.I,
+            )
+            visible_article = html.unescape(re.sub(r"<[^>]+>", " ", visible_article))
+            if re.search(r"\bwriteups?\b", visible_article, flags=re.I):
+                raise SystemExit(f"Legacy Writeup terminology remains visible in {page_path}")
         if hero_title and first_heading:
             title_text = html.unescape(re.sub(r"<[^>]+>", "", hero_title.group(1))).strip().casefold()
             heading_text = html.unescape(re.sub(r"<[^>]+>", "", first_heading.group(1))).strip().casefold()
