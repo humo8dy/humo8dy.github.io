@@ -512,10 +512,16 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
         )
         if hero_notice.count() != 1 or hero_notice.inner_text().strip() != expected_notice:
             raise AssertionError(f"Homepage hero notice period is not the approved text at {width}px.")
-        config_values = page.locator('[data-site-config="noticePeriod"]').all_inner_texts()
+        notice_occurrences = page.locator('[data-site-config="noticePeriod"]').evaluate_all(
+            "elements => elements.map(element => ({tag:element.tagName.toLowerCase(), className:element.className, text:element.textContent.trim(), visible:getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden'}))"
+        )
         shared_notice = page.evaluate("window.SITE_CONFIG?.noticePeriod || null")
-        if shared_notice != "1 month" or len(config_values) < 2 or any(value.strip() != shared_notice for value in config_values):
-            raise AssertionError(f"Homepage notice period instances do not share the configured value: config={shared_notice}, values={config_values}")
+        if shared_notice != "1 month" or len(notice_occurrences) != 2 or any(
+            item["text"] != shared_notice or not item["visible"] for item in notice_occurrences
+        ):
+            raise AssertionError(f"Homepage notice period instances do not share the configured value: config={shared_notice}, occurrences={notice_occurrences}")
+        if width == 390:
+            print(f"NOTICE / — Home: {notice_occurrences}")
         kofi_link = page.locator('.social-icon-bar a[href="https://ko-fi.com/humo8dy"]')
         if kofi_link.count() != 1 or not kofi_link.is_visible():
             raise AssertionError(f"Homepage Ko-fi footer link is not rendered at {width}px.")
@@ -528,10 +534,16 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
         if link_rect["width"] <= 0 or link_rect["height"] <= 0 or link_rect["left"] < 0 or link_rect["right"] > width + 1:
             raise AssertionError(f"Homepage Ko-fi footer link is clipped or outside the viewport at {width}px: {link_rect}")
     if route == "/contact/":
-        config_values = page.locator('[data-site-config="noticePeriod"]').all_inner_texts()
+        notice_occurrences = page.locator('[data-site-config="noticePeriod"]').evaluate_all(
+            "elements => elements.map(element => ({tag:element.tagName.toLowerCase(), className:element.className, text:element.textContent.trim(), visible:getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden'}))"
+        )
         shared_notice = page.evaluate("window.SITE_CONFIG?.noticePeriod || null")
-        if shared_notice != "1 month" or len(config_values) < 2 or any(value.strip() != shared_notice for value in config_values):
-            raise AssertionError(f"Contact notice period instances do not share the configured value: config={shared_notice}, values={config_values}")
+        if shared_notice != "1 month" or len(notice_occurrences) != 2 or any(
+            item["text"] != shared_notice or not item["visible"] for item in notice_occurrences
+        ):
+            raise AssertionError(f"Contact notice period instances do not share the configured value: config={shared_notice}, occurrences={notice_occurrences}")
+        if width == 390:
+            print(f"NOTICE /contact/ — Contact: {notice_occurrences}")
         contact_heading = page.locator("#contact-title")
         style = contact_heading.evaluate(
             "element => ({opacity: getComputedStyle(element).opacity, filter: getComputedStyle(element).filter})"

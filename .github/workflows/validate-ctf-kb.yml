@@ -94,3 +94,24 @@ jobs:
 
       - name: Test static rendering, TOC navigation and scroll spy
         run: python scripts/test_ctf_browser.py
+
+      - name: Verify generated CTF HTML is committed
+        run: |
+          dirty_generated="$(git status --porcelain --untracked-files=all -- ctfs assets/data/ctf-manifest.json sitemap.xml | grep -E ' (ctfs/.*\.html|assets/data/ctf-manifest\.json|sitemap\.xml) || true)"
+          if [ -n "$dirty_generated" ]; then
+            echo "The checked-in CTF HTML/manifest/sitemap are stale relative to the clean build:"
+            printf '%s\n' "$dirty_generated"
+            exit 1
+          fi
+          echo "All generated CTF HTML, manifest and sitemap files match the clean build."
+
+      - name: Upload freshly generated CTF output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-ctf-output
+          path: |
+            ctfs/**/*.html
+            assets/data/ctf-manifest.json
+            sitemap.xml
+          retention-days: 1

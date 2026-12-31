@@ -184,9 +184,9 @@ print("renderer works")
         raise SystemExit("Write-up terminology normalization did not run.")
     prefix_metadata_fixture = """# CyberTalents - Sample Challenge Write-up
 
-**Platform**: CyberTalents
-**Category**: Threat Hunting
-**Points**: 20
+**Platform:** CyberTalents
+**Category:** Threat Hunting
+**Points:** 20
 **Evidence**: evidence.zip
 
 ## Overview
@@ -208,6 +208,36 @@ The evidence is unique article content and must remain.
             raise SystemExit(f"Page metadata is duplicated before the first article heading: {duplicate_label}")
     if "<strong>Evidence</strong>" not in prefix_rendered:
         raise SystemExit("Unique prefix evidence metadata should remain in the article.")
+
+    ghosted_metadata_fixture = """# CyberTalents - Threat Hunting: "Ghosted" Writeup
+
+**Author:** Example
+**Category:** Threat Hunting / Digital Forensics
+**Platform:** CyberTalents
+**Artifact Format:** AccessData AD1 Custom Content Image
+**Difficulty:** Easy
+
+## 1. Executive Summary
+
+A unique investigation body must remain.
+"""
+    ghosted_entry = {
+        "title": "Ghosted",
+        "platformLabel": "CyberTalents",
+        "category": "Threat Hunting",
+        "difficulty": "Easy",
+        "summary": "A unique Ghosted summary for the metadata fixture.",
+        "contentPath": "ctfs/content/test/ghosted-metadata-fixture.md",
+        "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Test/ghosted-metadata-fixture.md",
+    }
+    ghosted_rendered, _, _ = render_markdown(ghosted_metadata_fixture, ghosted_entry)
+    for repeated_label in ("Category:", "Platform:", "Difficulty:"):
+        if f"<strong>{repeated_label}</strong>" in ghosted_rendered:
+            raise SystemExit(f"Ghosted-style repeated metadata was not removed: {repeated_label}")
+    if "<strong>Author:</strong>" not in ghosted_rendered or "<strong>Artifact Format:</strong>" not in ghosted_rendered:
+        raise SystemExit("Unique author and artifact-format metadata must remain in the article.")
+    if "CyberTalents - Threat Hunting" in ghosted_rendered:
+        raise SystemExit("The platform-prefixed Ghosted title remained in the article.")
 
     duplicate_heading_cases = [
         (
@@ -431,6 +461,54 @@ def main() -> int:
         )
         first_heading = re.search(r"<h[2-6]\b[^>]*>(.*?)</h[2-6]>", article.group(1), flags=re.S) if article else None
         if article:
+            hero_meta = {
+                label.strip().casefold(): re.sub(
+                    r"\s+", " ", html.unescape(value).strip()
+                ).casefold()
+                for label, value in re.findall(
+                    r'<span class="kb-meta-item"><strong>([^<]+)</strong>(.*?)</span>',
+                    page,
+                    flags=re.S,
+                )
+            }
+            repeated_metadata = []
+            metadata_pattern = re.compile(
+                r"<(?:p|li)\b[^>]*>\s*<strong>([^<]+)</strong>\s*(.*?)</(?:p|li)>",
+                flags=re.S | re.I,
+            )
+            for label, value in metadata_pattern.findall(article):
+                key = html.unescape(re.sub(r"<[^>]+>", "", label)).strip().rstrip(":").casefold()
+                expected = hero_meta.get(key)
+                actual = re.sub(
+                    r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value)).strip()
+                ).casefold()
+                if not expected:
+                    continue
+                if actual == expected or any(
+                    actual.startswith(expected + separator)
+                    for separator in (" / ", " — ", " – ", " - ", " (")
+                ):
+                    repeated_metadata.append(key)
+            if repeated_metadata:
+                labels = ", ".join(sorted(set(repeated_metadata)))
+                raise SystemExit(f"Repeated hero metadata in {page_path}: {labels}")
+
+            hero_summary = re.search(
+                r'<p class="kb-writeup-summary" id="kb-writeup-summary">(.*?)</p>',
+                page,
+                flags=re.S,
+            )
+            first_article_paragraph = re.search(r"<p\b[^>]*>(.*?)</p>", article, flags=re.S)
+            if hero_summary and first_article_paragraph:
+                summary_text = re.sub(
+                    r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", hero_summary.group(1))).strip()
+                ).casefold()
+                paragraph_text = re.sub(
+                    r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", first_article_paragraph.group(1))).strip()
+                ).casefold()
+                if summary_text and summary_text == paragraph_text:
+                    raise SystemExit(f"Hero description is duplicated in the article: {page_path}")
+
             visible_article = re.sub(
                 r"<(?:pre|code)\b[^>]*>.*?</(?:pre|code)>",
                 " ",
@@ -441,12 +519,8 @@ def main() -> int:
             if re.search(r"\bwriteups?\b", visible_article, flags=re.I):
                 raise SystemExit(f"Legacy Writeup terminology remains visible in {page_path}")
         if hero_title and first_heading:
-            title_text = html.unescape(re.sub(r"<[^>]+>", "", hero_title.group(1))).strip().casefold()
-            heading_text = html.unescape(re.sub(r"<[^>]+>", "", first_heading.group(1))).strip().casefold()
-            suffix = heading_text[len(title_text):].strip() if heading_text.startswith(title_text) else ""
-            if heading_text == title_text or (
-                suffix and suffix[0] in {"—", "–", "-", ":", "|", "("}
-            ):
+            heading_text = html.unescape(re.sub(r"<[^>]+>", "", first_heading.group(1))).strip()
+            if is_duplicate_title_heading(heading_text, entry):
                 raise SystemExit(f"Duplicate hero/article title in {page_path}: {heading_text}")
         if entry["id"] == "root-me-wpa3-sae":
             if article and re.search(r"\$\s*<span class=[\"']arithmatex[\"']", article.group(1)):
@@ -520,7 +594,7 @@ def main() -> int:
     if not (ROOT / "robots.txt").is_file() or not (ROOT / "sitemap.xml").is_file():
         raise SystemExit("robots.txt or sitemap.xml is missing.")
 
-    print(f"Validated {len(writeups)} static write-up pages, TOC anchors, code blocks, Markdown features, metadata, and local images.")
+    print(f"Validated all {len(writeups)} generated write-up pages for title/description/metadata duplication, terminology, math delimiters, TOC anchors, code blocks, Markdown features, and local images.")
     return 0
 
 
