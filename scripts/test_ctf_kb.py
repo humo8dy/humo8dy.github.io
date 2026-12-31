@@ -242,6 +242,10 @@ The evidence is unique article content and must remain.
             "Black Inc. — CyberTalents Web Security Write-up",
             {"title": "Black Inc.", "platformLabel": "CyberTalents", "category": "Web"},
         ),
+        (
+            "PNG - EMD (exploiting modification direction)",
+            {"title": "PNG - EMD", "platformLabel": "Root-Me", "category": "Steganography"},
+        ),
     ]
     for duplicate_heading, duplicate_entry in duplicate_heading_cases:
         if not is_duplicate_title_heading(duplicate_heading, duplicate_entry):

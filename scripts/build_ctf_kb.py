@@ -148,6 +148,12 @@ def is_duplicate_title_heading(heading: str, entry: dict) -> bool:
     if not title_tokens:
         return False
 
+    normalized_heading = normalize_plain_markdown_text(heading)
+    normalized_title = normalize_plain_markdown_text(str(entry.get("title") or ""))
+    suffix = normalized_heading[len(normalized_title):].strip() if normalized_heading.startswith(normalized_title) else ""
+    if suffix.startswith("(") and suffix.endswith(")"):
+        return True
+
     noise = {
         "write", "up", "writeup", "writeups", "challenge", "challenges", "full", "security",
         "ctf", "ctfs", "malware", "reverse", "engineering",
