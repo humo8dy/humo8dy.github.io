@@ -642,7 +642,6 @@ def main() -> int:
                 "/", "/experience/", "/projects/", "/ctfs/", "/contact/",
                 "/case-studies/sccp-gt-inspector/",
                 "/case-studies/3g-cell-provisioning/",
-        "/case-studies/3g-cell-provisioning/",
                 "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
             ]
             for route in responsive_routes:
