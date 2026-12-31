@@ -182,6 +182,29 @@ print("renderer works")
         raise SystemExit("List math retained visible outer dollar delimiters.")
     if normalize_writeup_terminology("Writeup") != "Write-up":
         raise SystemExit("Write-up terminology normalization did not run.")
+    duplicate_heading_cases = [
+        (
+            "CyberTalents - Fisherman CTF Write-up",
+            {"title": "fisherman", "platformLabel": "CyberTalents", "category": "Digital Forensics"},
+        ),
+        (
+            'CyberTalents: "D00r" Malware Reverse Engineering Write-up',
+            {"title": "D00r", "platformLabel": "CyberTalents", "category": "Malware Reverse Engineering"},
+        ),
+        (
+            "Write-up: CyberTalents Reverse Engineering - r0t4t0r",
+            {"title": "r0t4t0r", "platformLabel": "CyberTalents", "category": "Malware Reverse Engineering"},
+        ),
+        (
+            'CyberTalents - Threat Hunting: "Ghosted" Write-up',
+            {"title": "Ghosted", "platformLabel": "CyberTalents", "category": "Threat Hunting"},
+        ),
+    ]
+    for duplicate_heading, duplicate_entry in duplicate_heading_cases:
+        if not is_duplicate_title_heading(duplicate_heading, duplicate_entry):
+            raise SystemExit(f"Platform-prefixed duplicate title was not recognized: {duplicate_heading}")
+    if is_duplicate_title_heading("Challenge Overview", {"title": "Fisherman", "platformLabel": "CyberTalents", "category": "Digital Forensics"}):
+        raise SystemExit("A genuine article section heading was incorrectly classified as a duplicate title.")
 
 
     summary_fixture = """# Summary Fixture

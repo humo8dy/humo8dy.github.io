@@ -138,20 +138,39 @@ def normalize_plain_markdown_text(value: str) -> str:
     return re.sub(r"\s+", " ", value).strip().casefold()
 
 
+def is_duplicate_title_heading(heading: str, entry: dict) -> bool:
+    """Recognize a source H1 that only repeats the hero title with platform/category labels."""
+    def tokens(value: str) -> list[str]:
+        normalized = normalize_plain_markdown_text(value)
+        return re.findall(r"[a-z0-9]+", normalized)
+
+    title_tokens = tokens(str(entry.get("title") or ""))
+    if not title_tokens:
+        return False
+
+    noise = {
+        "write", "up", "writeup", "writeups", "challenge", "challenges",
+        "ctf", "ctfs", "malware", "reverse", "engineering",
+    }
+    noise.update(tokens(str(entry.get("platformLabel") or entry.get("platform") or "")))
+    noise.update(tokens(str(entry.get("category") or "")))
+
+    candidate_tokens = [token for token in tokens(heading) if token not in noise]
+    return candidate_tokens == title_tokens
+
+
 def strip_duplicate_title(source: str, entry: dict) -> str:
-    """Remove the first Markdown title when it duplicates the page hero."""
+    """Remove a first source heading when it only repeats the hero title and labels."""
     lines = source.splitlines()
-    title = normalize_plain_markdown_text(str(entry.get("title") or ""))
-    first = next((i for i, line in enumerate(lines) if line.strip()), None)
-    if first is not None:
-        match = re.match(r"^ {0,3}#\s+(.+?)\s*#*\s*$", lines[first])
-        if match and title:
-            candidate = normalize_plain_markdown_text(match.group(1))
-            suffix = candidate[len(title):].strip() if candidate.startswith(title) else ""
-            if candidate == title or (suffix and suffix[0] in {"—", "–", "-", ":", "|", "("}):
-                del lines[first]
-                while first < len(lines) and not lines[first].strip():
-                    del lines[first]
+    first = next((index for index, line in enumerate(lines) if line.strip()), None)
+    if first is None:
+        return source
+
+    heading = re.match(r"^ {0,3}#\s+(.+?)\s*#*\s*$", lines[first])
+    if heading and is_duplicate_title_heading(heading.group(1), entry):
+        del lines[first]
+        while first < len(lines) and not lines[first].strip():
+            del lines[first]
     return "\n".join(lines)
 
 
