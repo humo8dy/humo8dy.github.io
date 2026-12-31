@@ -285,6 +285,10 @@ A unique investigation body must remain.
             {"title": "Ghosted", "platformLabel": "CyberTalents", "category": "Threat Hunting"},
         ),
         (
+            "CyberTalents — Ghosted (Threat Hunting / Easy) Writeup",
+            {"title": "Ghosted", "platformLabel": "CyberTalents", "category": "Threat Hunting", "difficulty": "Easy"},
+        ),
+        (
             "Root-Me - Network Write-up",
             {"title": "Network", "platformLabel": "Root-Me", "category": "Network"},
         ),
