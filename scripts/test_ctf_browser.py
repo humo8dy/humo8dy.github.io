@@ -342,11 +342,11 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
 
     if route == "/projects/":
         page.wait_for_function(
-            "document.querySelectorAll('#featured-project-grid .project-accent, #projects-grid .project-accent').length === 9",
+            "document.querySelectorAll('#featured-project-grid .project-accent, #projects-grid .project-accent').length === 10",
             timeout=5000,
         )
         numbers = page.locator("#featured-project-grid .project-accent, #projects-grid .project-accent").all_inner_texts()
-        if numbers != [f"{index:02d}" for index in range(1, 10)]:
+        if numbers != [f"{index:02d}" for index in range(1, 11)]:
             raise AssertionError(f"Dynamic project numbers are not unique and sequential: {numbers}")
         page.wait_for_function(
             "document.querySelectorAll('#github-heatmap .contribution-cell:not(.is-outside-range)').length === 365",
