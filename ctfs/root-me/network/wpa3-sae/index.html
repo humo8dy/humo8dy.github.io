@@ -76,11 +76,8 @@
         <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#challenge-info" data-target-id="challenge-info" data-level="2">Challenge Info</a><a href="#background-mathematical-analysis" data-target-id="background-mathematical-analysis" data-level="2">Background &amp; Mathematical Analysis</a><a href="#methodology" data-target-id="methodology" data-level="2">Methodology</a><div class="kb-toc-children"><a href="#1-extract-sae-eapol-frames" data-target-id="1-extract-sae-eapol-frames" data-level="3">1. Extract SAE &amp; EAPOL Frames</a><a href="#2-recover-pmk-and-ptk" data-target-id="2-recover-pmk-and-ptk" data-level="3">2. Recover PMK and PTK</a><a href="#3-decrypt-traffic-locate-the-flag" data-target-id="3-decrypt-traffic-locate-the-flag" data-level="3">3. Decrypt Traffic &amp; Locate the Flag</a></div><a href="#flag" data-target-id="flag" data-level="2">Flag</a></nav>
       </aside>
       <article class="kb-article" aria-labelledby="kb-writeup-title">
-        <div class="kb-markdown" id="kb-markdown">
-<h2 id="challenge-info">Challenge Info</h2>
+        <div class="kb-markdown" id="kb-markdown"><h2 id="challenge-info">Challenge Info</h2>
 <ul>
-
-
 <li><strong>File:</strong> <code>ch33.zip</code> (<code>sae.pcap</code>)</li>
 <li><strong>Leaked Value:</strong> <code>mask</code> (256-bit value leaked from <code>wpa_supplicant</code>)</li>
 <li><strong>Goal:</strong> Decrypt the WPA3-SAE traffic capture using the leaked <code>mask</code> value and recover the flag.</li>

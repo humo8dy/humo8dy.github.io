@@ -65,13 +65,7 @@
         <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#1-challenge-overview" data-target-id="1-challenge-overview" data-level="2">1. Challenge Overview</a><a href="#2-initial-reconnaissance" data-target-id="2-initial-reconnaissance" data-level="2">2. Initial Reconnaissance</a><div class="kb-toc-children"><a href="#step-1-exploring-the-web-application" data-target-id="step-1-exploring-the-web-application" data-level="3">Step 1: Exploring the Web Application</a><a href="#step-2-inspecting-the-session-and-url-structure" data-target-id="step-2-inspecting-the-session-and-url-structure" data-level="3">Step 2: Inspecting the Session and URL Structure</a></div><a href="#3-testing-and-automation" data-target-id="3-testing-and-automation" data-level="2">3. Testing and Automation</a><div class="kb-toc-children"><a href="#step-3-checking-authentication-and-http-methods-with-curl" data-target-id="step-3-checking-authentication-and-http-methods-with-curl" data-level="3">Step 3: Checking Authentication and HTTP Methods with curl</a><div class="kb-toc-children"><a href="#observed-output-sanitized" data-target-id="observed-output-sanitized" data-level="4">Observed Output (Sanitized)</a><a href="#what-i-learned-from-this-output" data-target-id="what-i-learned-from-this-output" data-level="4">What I Learned from This Output</a></div><a href="#step-4-enumerating-profile-ids" data-target-id="step-4-enumerating-profile-ids" data-level="3">Step 4: Enumerating Profile IDs</a><div class="kb-toc-children"><a href="#sample-output-redacted" data-target-id="sample-output-redacted" data-level="4">Sample Output (Redacted)</a></div></div><a href="#4-vulnerability-analysis" data-target-id="4-vulnerability-analysis" data-level="2">4. Vulnerability Analysis</a><a href="#5-how-to-fix-it" data-target-id="5-how-to-fix-it" data-level="2">5. How to Fix It</a></nav>
       </aside>
       <article class="kb-article" aria-labelledby="kb-writeup-title">
-        <div class="kb-markdown" id="kb-markdown">
-<ul>
-
-<li><strong>Category:</strong> Web Security</li>
-
-</ul>
-<hr>
+        <div class="kb-markdown" id="kb-markdown"><hr>
 <h2 id="1-challenge-overview">1. Challenge Overview</h2>
 <p>When I opened the <code>haixrf</code> challenge, the description mentioned: <em>"We are haixrf done? Not get me."</em></p>
 <p>At first glance, the name <code>haixrf</code> looks like a play on <strong>CSRF</strong> (Cross-Site Request Forgery), and the note about an unfinished site with "Not get me" nudges me to pay attention to HTTP methods, endpoints, and how the application handles user identifiers and requests.</p>

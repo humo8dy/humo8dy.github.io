@@ -65,12 +65,9 @@
         <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#challenge-overview" data-target-id="challenge-overview" data-level="2">Challenge Overview</a><a href="#1-initial-reconnaissance" data-target-id="1-initial-reconnaissance" data-level="2">1. Initial Reconnaissance</a><a href="#2-understanding-the-serialized-object" data-target-id="2-understanding-the-serialized-object" data-level="2">2. Understanding the Serialized Object</a><a href="#3-testing-the-privilege-property" data-target-id="3-testing-the-privilege-property" data-level="2">3. Testing the Privilege Property</a><a href="#4-tracing-the-active-property" data-target-id="4-tracing-the-active-property" data-level="2">4. Tracing the active Property</a><a href="#5-sending-the-request" data-target-id="5-sending-the-request" data-level="2">5. Sending the Request</a><a href="#6-interpreting-the-result" data-target-id="6-interpreting-the-result" data-level="2">6. Interpreting the Result</a><a href="#technical-analysis" data-target-id="technical-analysis" data-level="2">Technical Analysis</a><div class="kb-toc-children"><a href="#a-insecure-deserialization" data-target-id="a-insecure-deserialization" data-level="3">A. Insecure deserialization</a><a href="#b-trusting-client-controlled-authorization-data" data-target-id="b-trusting-client-controlled-authorization-data" data-level="3">B. Trusting client-controlled authorization data</a><a href="#c-command-injection" data-target-id="c-command-injection" data-level="3">C. Command injection</a><a href="#d-the-exploitation-chain" data-target-id="d-the-exploitation-chain" data-level="3">D. The exploitation chain</a></div><a href="#defensive-recommendations" data-target-id="defensive-recommendations" data-level="2">Defensive Recommendations</a><a href="#conclusion" data-target-id="conclusion" data-level="2">Conclusion</a></nav>
       </aside>
       <article class="kb-article" aria-labelledby="kb-writeup-title">
-        <div class="kb-markdown" id="kb-markdown">
-<h2 id="challenge-overview">Challenge Overview</h2>
+        <div class="kb-markdown" id="kb-markdown"><h2 id="challenge-overview">Challenge Overview</h2>
 <ul>
 <li><strong>Challenge:</strong> Game Zone</li>
-<li><strong>Category:</strong> Web Security</li>
-
 <li><strong>Core vulnerabilities:</strong> PHP insecure deserialization and command injection</li>
 <li><strong>Objective:</strong> Identify the weakness in the profile mechanism and use it to demonstrate the impact of unsafe command execution.</li>
 </ul>
