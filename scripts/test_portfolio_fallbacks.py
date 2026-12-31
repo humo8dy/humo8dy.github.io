@@ -90,7 +90,7 @@ def main() -> int:
 
     # Scan every public HTML page for unfinished editorial placeholders, not only the hero.
     placeholder_pattern = re.compile(
-        r"\\[\\s*(?:TODO|TBD)(?:[^\\]]*)\\]|\\b(?:TODO|TBD|FIXME)\\b|Lorem ipsum|\\bXXX\\b",
+        r"\[\s*(?:TODO|TBD)(?:[^\]]*)\]|\b(?:TODO|TBD|FIXME)\b|Lorem ipsum|\bXXX\b",
         re.IGNORECASE,
     )
     public_html_pages = [
@@ -99,7 +99,7 @@ def main() -> int:
     ]
     for html_path in public_html_pages:
         source_html = html_path.read_text(encoding="utf-8")
-        source_html = re.sub(r"<script\\b.*?</script>|<style\\b.*?</style>", " ", source_html, flags=re.S | re.I)
+        source_html = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", " ", source_html, flags=re.S | re.I)
         match = placeholder_pattern.search(source_html)
         if match:
             raise SystemExit(
