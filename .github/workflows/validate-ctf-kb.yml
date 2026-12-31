@@ -15,6 +15,7 @@ on:
       - "requirements-ctf.txt"
       - "projects/index.html"
       - "experience/index.html"
+      - "experience/index.html"
       - "assets/js/data.js"
       - "assets/js/projects.js"
       - "assets/css/pages.css"
