@@ -15,7 +15,7 @@ def html_escape_for_test(value: str) -> str:
     import html
     return html.escape(value)
 
-from build_ctf_kb import normalize_writeup_terminology, redact_flags as redact_build_flags, render_markdown
+from build_ctf_kb import is_duplicate_title_heading, normalize_writeup_terminology, redact_flags as redact_build_flags, render_markdown
 import sync_ctf_sources
 
 ROOT = Path(__file__).resolve().parents[1]
