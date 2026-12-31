@@ -81,7 +81,7 @@ def inspect_metadata(page, route: str, expected_og_type: str, base_url: str) -> 
         if count != 1:
             raise AssertionError(f"{route}: expected one {label} tag, found {count}.")
         if label == "title":
-            values[label] = locator.inner_text().strip()
+            values[label] = page.title().strip()
         elif label == "canonical":
             values[label] = locator.get_attribute("href") or ""
         else:

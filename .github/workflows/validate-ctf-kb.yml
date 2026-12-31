@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "assets/data/ctf-manifest.json"
+      - "assets/Hussain_Mohamed_CV.pdf"
       - "assets/js/ctf-kb.js"
       - "assets/js/ctf-writeup.js"
       - "assets/css/ctf-kb.css"
@@ -21,6 +22,7 @@ on:
   pull_request:
     paths:
       - "assets/data/ctf-manifest.json"
+      - "assets/Hussain_Mohamed_CV.pdf"
       - "assets/js/ctf-kb.js"
       - "assets/js/ctf-writeup.js"
       - "assets/css/ctf-kb.css"
