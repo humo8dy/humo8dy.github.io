@@ -182,6 +182,33 @@ print("renderer works")
         raise SystemExit("List math retained visible outer dollar delimiters.")
     if normalize_writeup_terminology("Writeup") != "Write-up":
         raise SystemExit("Write-up terminology normalization did not run.")
+    prefix_metadata_fixture = """# CyberTalents - Sample Challenge Write-up
+
+**Platform**: CyberTalents
+**Category**: Threat Hunting
+**Points**: 20
+**Evidence**: evidence.zip
+
+## Overview
+
+The evidence is unique article content and must remain.
+"""
+    prefix_metadata_entry = {
+        "title": "Sample Challenge",
+        "platformLabel": "CyberTalents",
+        "category": "Threat Hunting",
+        "points": 20,
+        "summary": "A unique summary for the prefix metadata fixture.",
+        "contentPath": "ctfs/content/test/prefix-metadata.md",
+        "rawMarkdownUrl": "https://raw.githubusercontent.com/humo8dy/CTF/main/Test/prefix-metadata.md",
+    }
+    prefix_rendered, _, _ = render_markdown(prefix_metadata_fixture, prefix_metadata_entry)
+    for duplicate_label in ("Platform", "Category", "Points"):
+        if f"<strong>{duplicate_label}</strong>" in prefix_rendered:
+            raise SystemExit(f"Page metadata is duplicated before the first article heading: {duplicate_label}")
+    if "<strong>Evidence</strong>" not in prefix_rendered:
+        raise SystemExit("Unique prefix evidence metadata should remain in the article.")
+
     duplicate_heading_cases = [
         (
             "CyberTalents - Fisherman CTF Write-up",
