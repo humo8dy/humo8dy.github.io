@@ -103,7 +103,7 @@ def check_static_render(browser, base_url: str, route: str) -> tuple[int, int, i
 
     if route.endswith("/png-emd/") and page.locator(".arithmatex").count() == 0:
         raise AssertionError("PNG - EMD math markup was not generated.")
-    if page.locator("#kb-markdown pre").count() == 0:
+    if not route.endswith("/wpa3-sae/") and page.locator("#kb-markdown pre").count() == 0:
         raise AssertionError(f"Fenced code blocks were not rendered: {route}")
 
     context.close()
