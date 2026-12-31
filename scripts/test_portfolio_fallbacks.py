@@ -117,13 +117,14 @@ def main() -> int:
         path for path in ROOT.rglob("*.html")
         if "scripts/templates" not in path.as_posix()
     ]
+    binary_suffixes = {
+        ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp",
+        ".woff", ".woff2", ".ttf", ".otf", ".zip", ".exe", ".dll", ".bin",
+    }
     public_text_files = [
         path for path in ROOT.rglob("*")
         if path.is_file()
-        and path.suffix.lower() in {
-            ".html", ".md", ".txt", ".json", ".js", ".css", ".py",
-            ".yml", ".yaml", ".xml", ".svg", ".toml", ".ini"
-        }
+        and path.suffix.lower() not in binary_suffixes
         and path.relative_to(ROOT).as_posix() != "scripts/test_portfolio_fallbacks.py"
         and ".git" not in path.parts
     ]
@@ -131,7 +132,9 @@ def main() -> int:
     for source_path in public_text_files:
         try:
             source_text = source_path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
+        except (UnicodeDecodeError, OSError):
+            continue
+        if "\x00" in source_text:
             continue
         if source_path.suffix.lower() == ".html":
             source_text = re.sub(
