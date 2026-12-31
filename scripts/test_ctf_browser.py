@@ -556,8 +556,8 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
 
 
 def check_private_provisioning_project(browser, base_url: str) -> None:
-    """Verify the private project card, source-free dialog, filter and case-study route."""
-    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    """Verify the private card, balanced filter layout, source-free dialog and case-study route."""
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
     page = context.new_page()
     mock_optional_cdn(page)
     errors: list[str] = []
@@ -581,6 +581,65 @@ def check_private_provisioning_project(browser, base_url: str) -> None:
     if page.locator('[data-count-for="software-engineering"]').inner_text() != "03":
         raise AssertionError("Software Engineering filter count should include the private provisioning tool.")
 
+    featured_ids = page.locator("#featured-project-grid > article").evaluate_all(
+        "(cards) => cards.map(card => card.id)"
+    )
+    regular_ids = page.locator("#projects-grid > article").evaluate_all(
+        "(cards) => cards.map(card => card.id)"
+    )
+    if featured_ids != ["project-sccp-gt-inspector"]:
+        raise AssertionError(f"SCCP must remain the only Featured project: {featured_ids}")
+    expected_regular_ids = ["project-source-decoder", "project-3g-cell-provisioning-generator"]
+    if regular_ids != expected_regular_ids:
+        raise AssertionError(f"Expected XML and 3G cards beneath the SCCP spotlight: {regular_ids}")
+
+    for width, expected_columns in ((1440, 2), (768, 2), (390, 1)):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.wait_for_timeout(80)
+        layout = page.evaluate(
+            """() => {
+              const grid = document.querySelector("#projects-grid");
+              const cards = [...grid.querySelectorAll(":scope > article")];
+              const featured = document.querySelector("#featured-project-grid");
+              const badge = document.querySelector(
+                '#project-3g-cell-provisioning-generator .project-badge'
+              );
+              const rects = cards.map(card => {
+                const rect = card.getBoundingClientRect();
+                return {left: rect.left, top: rect.top, right: rect.right, width: rect.width};
+              });
+              return {
+                columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length,
+                rects,
+                featuredBottom: featured.getBoundingClientRect().bottom,
+                badgeColor: badge ? getComputedStyle(badge).color : null,
+                viewportWidth: document.documentElement.clientWidth,
+                documentWidth: document.documentElement.scrollWidth
+              };
+            }"""
+        )
+        if layout["columns"] != expected_columns:
+            raise AssertionError(
+                f"Expected {expected_columns} project columns at {width}px; got {layout['columns']}."
+            )
+        if len(layout["rects"]) != 2:
+            raise AssertionError(f"Expected exactly two regular cards at {width}px: {layout['rects']}")
+        if abs(layout["rects"][0]["width"] - layout["rects"][1]["width"]) > 1:
+            raise AssertionError(f"XML and 3G cards are not equal width at {width}px: {layout['rects']}")
+        if layout["rects"][0]["left"] < 0 or layout["rects"][1]["right"] > layout["viewportWidth"] + 1:
+            raise AssertionError(f"Project cards overflow the viewport at {width}px: {layout['rects']}")
+        if layout["featuredBottom"] > layout["rects"][0]["top"] + 1:
+            raise AssertionError(f"SCCP Featured card is not above the regular grid at {width}px.")
+        if layout["badgeColor"] != "rgb(240, 205, 140)":
+            raise AssertionError(
+                f"Private status badge should use the restrained amber accent at {width}px; "
+                f"got {layout['badgeColor']}."
+            )
+        if layout["documentWidth"] > layout["viewportWidth"] + 1:
+            raise AssertionError(f"Projects page has horizontal overflow at {width}px.")
+        print(f"PASS balanced Projects layout at {width}px: Featured SCCP + {expected_columns} regular column(s).")
+
+    page.set_viewport_size({"width": 1440, "height": 900})
     inspect_button.click()
     dialog = page.locator("#project-dialog")
     page.wait_for_function("document.querySelector('#project-dialog')?.open === true", timeout=3000)
@@ -629,7 +688,7 @@ def check_private_provisioning_project(browser, base_url: str) -> None:
         raise AssertionError("Private case-study confidentiality note is incomplete.")
     if errors:
         raise AssertionError(f"Browser errors on the private provisioning project: {errors}")
-    print("PASS private provisioning project: filter, source-free dialog, five-stage flow and NDA-safe case-study route.")
+    print("PASS private provisioning project: balanced layout, source-free dialog, five-stage flow and NDA-safe case-study route.")
     context.close()
 
 
