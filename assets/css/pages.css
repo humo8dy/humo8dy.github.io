@@ -773,3 +773,9 @@
     min-height:44px;
   }
 }
+
+
+/* MSC DT Generator has four confirmed workflow stages, so its case-study flow uses four columns. */
+.case-study-flow.msc-workflow{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.case-study-flow.msc-workflow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.case-study-flow.msc-workflow{grid-template-columns:1fr}}
