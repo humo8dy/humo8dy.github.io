@@ -17,7 +17,7 @@ BASE_URL = "http://127.0.0.1:8765"
 ROUTES = [
     "/", "/experience/", "/projects/",
     "/case-studies/sccp-gt-inspector/",
-    "/case-studies/3g-cell-provisioning/",
+    "/case-studies/msc-dt-generator/",
     "/ctfs/",
     "/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/",
     "/ctfs/root-me/network/wpa3-sae/",
