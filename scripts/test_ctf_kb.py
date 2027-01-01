@@ -461,8 +461,8 @@ def main() -> int:
                     "$logPath", "$env:USERPROFILE", "$_.Id", "$_.Message",
                     "$($_.TimeCreated)", "$($_.Id)",
                 )
-            code_blocks = re.findall(r"<pre\\b[^>]*>(.*?)</pre>", page, flags=re.S)
-            code_text = html.unescape(re.sub(r"<[^>]+>", "", "\\n".join(code_blocks)))
+            code_blocks = re.findall(r"<pre\b[^>]*>(.*?)</pre>", page, flags=re.S)
+            code_text = html.unescape(re.sub(r"<[^>]+>", "", "\n".join(code_blocks)))
             missing_variables = [value for value in expected_variables if value not in code_text]
             if missing_variables:
                 raise SystemExit(
