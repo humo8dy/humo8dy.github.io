@@ -16,6 +16,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROUTES = [
+    "/ctfs/cybertalents/threat-hunting/safe-stage-2-retrieval-script/",
+    "/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/",
     "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
     "/ctfs/cybertalents/threat-hunting/ghosted/",
     "/ctfs/root-me/steganography/png-emd/",
@@ -86,6 +88,20 @@ def check_static_render(browser, base_url: str, route: str) -> tuple[int, int, i
         raise AssertionError(f"Math delimiters are visible around rendered formulas: {route}")
     if re.search(r"\bwriteups?\b", article_text, flags=re.I):
         raise AssertionError(f"Legacy Writeup terminology remains visible in {route}")
+    if route.endswith("/safe-stage-2-retrieval-script/"):
+        expected_variables = ("$base64Url", "$decodedUrl")
+    elif route.endswith("/powershell-event-log-hunter/"):
+        expected_variables = ("$logPath", "$env:USERPROFILE", "$_.Id", "$_.Message", "$($_.TimeCreated)", "$($_.Id)")
+    else:
+        expected_variables = ()
+    if expected_variables:
+        code_text = "\n".join(page.locator("#kb-markdown pre code").all_inner_texts())
+        missing = [value for value in expected_variables if value not in code_text]
+        if missing:
+            raise AssertionError(f"PowerShell variables lost their leading dollar in {route}: {missing}")
+        math_text = " ".join(page.locator("#kb-markdown .arithmatex").all_inner_texts())
+        if any(value in math_text for value in expected_variables):
+            raise AssertionError(f"PowerShell variables were parsed as math in {route}")
     if route.endswith("/wpa3-sae/"):
         if page.locator("#kb-markdown .arithmatex").count() < 8:
             raise AssertionError("WPA3-SAE equations were not rendered as MathJax spans.")
@@ -783,6 +799,8 @@ def main() -> int:
                 "/case-studies/3g-cell-provisioning/",
                 "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
                 "/ctfs/root-me/network/wpa3-sae/",
+                "/ctfs/cybertalents/threat-hunting/safe-stage-2-retrieval-script/",
+                "/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/",
             ]
             for route in responsive_routes:
                 for width in (360, 390, 768):
