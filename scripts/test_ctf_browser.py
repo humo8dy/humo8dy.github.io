@@ -692,8 +692,8 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
     context.close()
 
 
-def check_private_provisioning_project(browser, base_url: str) -> None:
-    """Verify the private project card, source-free dialog, filter and case-study route."""
+def check_msc_dt_generator_project(browser, base_url: str) -> None:
+    """Verify the current MSC project card, source-free dialog, filter and canonical case study."""
     context = browser.new_context(viewport={"width": 1280, "height": 900})
     page = context.new_page()
     mock_optional_cdn(page)
@@ -701,22 +701,25 @@ def check_private_provisioning_project(browser, base_url: str) -> None:
     page.on("pageerror", lambda error: errors.append(str(error)))
     response = page.goto(base_url.rstrip("/") + "/projects/", wait_until="domcontentloaded")
     if response is None or response.status != 200:
-        raise AssertionError("Projects page did not return HTTP 200 for the private provisioning card.")
+        raise AssertionError("Projects page did not return HTTP 200 for MSC DT Generator.")
 
-    card = page.locator("#project-3g-cell-provisioning-generator")
+    card = page.locator("#project-msc-dt-generator")
     card.wait_for(state="visible", timeout=5000)
-    inspect_button = card.locator('button[data-project-id="3g-cell-provisioning-generator"]')
+    inspect_button = card.locator('button[data-project-id="msc-dt-generator"]')
     inspect_button.wait_for(state="visible", timeout=5000)
     card_text = card.inner_text()
-    if "3G Cell Provisioning Batch Generator" not in card_text or "PRIVATE / INTERNAL TOOL" not in card_text:
-        raise AssertionError(f"Private provisioning card title or status is missing: {card_text}")
+    if "MSC DT Generator" not in card_text or "PRIVATE / INTERNAL TOOL" not in card_text:
+        raise AssertionError(f"MSC DT Generator card title or status is missing: {card_text}")
+    for capability in ("Cell Definition", "Define Outer LACs", "Monthly Accounting", "Access Migration"):
+        if capability not in card_text:
+            raise AssertionError(f"MSC DT Generator card is missing the confirmed capability: {capability}")
     if card.locator('a[href*="github.com"]').count():
-        raise AssertionError("Private provisioning card must not expose a GitHub repository link.")
+        raise AssertionError("Private MSC DT Generator card must not expose a GitHub repository link.")
 
     page.locator('[data-filter="software-engineering"]').click()
     card.wait_for(state="visible", timeout=5000)
     if page.locator('[data-count-for="software-engineering"]').inner_text() != "03":
-        raise AssertionError("Software Engineering filter count should include the private provisioning tool.")
+        raise AssertionError("Software Engineering filter count should include MSC DT Generator.")
 
     inspect_button.click()
     dialog = page.locator("#project-dialog")
@@ -725,21 +728,21 @@ def check_private_provisioning_project(browser, base_url: str) -> None:
     kicker_segments = [part.strip().casefold() for part in kicker.split("/") if part.strip()]
     if len(kicker_segments) != len(set(kicker_segments)):
         raise AssertionError(f"Project dialog eyebrow repeats a category segment: {kicker}")
-    flow_steps = dialog.locator(".project-flow-diagram-compact > li").count()
-    if flow_steps != 5:
-        raise AssertionError(f"Expected five generalized architecture stages in the project dialog; found {flow_steps}.")
+    if dialog.locator(".project-flow-diagram-compact > li").count() != 4:
+        raise AssertionError("MSC DT Generator dialog must show the four-stage generic workflow.")
     dialog_text = dialog.inner_text()
-    for expected in ("Schema & Duplicate Validation", "Template Engine", "Dry-Run Audit Report", "Provisioning Script Batch"):
-        if expected not in dialog_text:
-            raise AssertionError(f"Private project dialog is missing architecture or validation detail: {expected}")
+    for expected in ("Cell Definition", "Define Outer LACs", "Monthly Accounting", "Access Migration", "engineer review"):
+        if expected.casefold() not in dialog_text.casefold():
+            raise AssertionError(f"MSC DT Generator dialog is missing confirmed scope or review context: {expected}")
+    if "not been independently verified" not in dialog_text:
+        raise AssertionError("MSC DT Generator dialog must disclose unverified implementation details.")
     dialog_links = dialog.locator(".dialog-links a").evaluate_all("(links) => links.map(link => link.getAttribute('href'))")
     if any("github.com" in str(href).lower() for href in dialog_links):
-        raise AssertionError(f"Private project dialog exposes a GitHub link: {dialog_links}")
-    if dialog_links != ["/case-studies/3g-cell-provisioning/"]:
-        raise AssertionError(f"Private project dialog should expose only its internal case-study route: {dialog_links}")
+        raise AssertionError(f"Private MSC DT Generator dialog exposes a GitHub link: {dialog_links}")
+    if dialog_links != ["/case-studies/msc-dt-generator/"]:
+        raise AssertionError(f"MSC DT Generator dialog should expose only its internal case-study route: {dialog_links}")
 
     dialog.locator(".dialog-close").click()
-
     sccp_button = page.locator('#featured-project-grid button[data-project-id="sccp-gt-inspector"]')
     sccp_button.wait_for(state="visible", timeout=5000)
     sccp_button.click()
@@ -752,22 +755,25 @@ def check_private_provisioning_project(browser, base_url: str) -> None:
         raise AssertionError(f"SCCP project dialog lost its distinct eyebrow context: {sccp_kicker}")
     dialog.locator(".dialog-close").click()
 
-    case_response = page.goto(base_url.rstrip("/") + "/case-studies/3g-cell-provisioning/", wait_until="domcontentloaded")
+    case_response = page.goto(base_url.rstrip("/") + "/case-studies/msc-dt-generator/", wait_until="domcontentloaded")
     if case_response is None or case_response.status != 200:
-        raise AssertionError("New 3G provisioning case-study route did not return HTTP 200.")
+        raise AssertionError("MSC DT Generator case-study route did not return HTTP 200.")
+    if page.locator("h1.case-study-title").inner_text().replace("\\n", " ").replace("\n", " ").strip() != "MSC DT Generator.":
+        raise AssertionError("MSC DT Generator case-study title is missing.")
+    if page.locator(".case-study-flow > li").count() != 4:
+        raise AssertionError("MSC DT Generator case study must show four generic workflow stages.")
+    if page.locator("#capabilities .case-study-card").count() != 4:
+        raise AssertionError("MSC DT Generator case study must show four confirmed capability cards.")
     case_links = page.locator("a").evaluate_all("(links) => links.map(link => link.getAttribute('href'))")
     if any("github.com" in str(href).lower() for href in case_links):
-        raise AssertionError("New private case-study page must not expose a GitHub repository URL.")
-    stage_count = page.locator(".case-study-flow > li").count()
-    if stage_count != 5:
-        raise AssertionError(f"Expected five architecture stages on the case-study page; found {stage_count}.")
+        raise AssertionError("Private MSC DT Generator case study must not expose a GitHub repository URL.")
     case_text = page.locator("body").inner_text().lower()
-    for phrase in ("nda-safe", "without disclosing", "without revealing", "client-specific network details", "operator-specific templates", "real network parameters"):
+    for phrase in ("customer-specific logs", "real cell values", "credentials", "live network execution"):
         if phrase in case_text:
-            raise AssertionError(f"Retired defensive wording remains in the 3G case study: {phrase}")
+            raise AssertionError(f"Unexpected operational detail appears in the MSC case study: {phrase}")
     if errors:
-        raise AssertionError(f"Browser errors on the private provisioning project: {errors}")
-    print("PASS private provisioning project: filter, source-free dialog, five-stage flow and NDA-safe case-study route.")
+        raise AssertionError(f"Browser errors on MSC DT Generator project: {errors}")
+    print("PASS MSC DT Generator: filter, source-free dialog, four generic workflow stages and canonical case-study route.")
     context.close()
 
 
@@ -780,7 +786,7 @@ def check_accessibility_smoke(browser, base_url: str) -> None:
         "/ctfs/",
         "/contact/",
         "/case-studies/sccp-gt-inspector/",
-        "/case-studies/3g-cell-provisioning/",
+        "/case-studies/msc-dt-generator/",
         "/ctfs/cybertalents/threat-hunting/ghosted/",
     ]
     for route in routes:
@@ -852,7 +858,7 @@ def check_social_previews(browser, base_url: str) -> None:
         "/projects/",
         "/contact/",
         "/case-studies/sccp-gt-inspector/",
-        "/case-studies/3g-cell-provisioning/",
+        "/case-studies/msc-dt-generator/",
         "/ctfs/",
         "/ctfs/cybertalents/threat-hunting/ghosted/",
         "/ctfs/root-me/network/wpa3-sae/",
@@ -920,7 +926,7 @@ def main() -> int:
             responsive_routes = [
                 "/", "/experience/", "/projects/", "/ctfs/", "/contact/",
                 "/case-studies/sccp-gt-inspector/",
-                "/case-studies/3g-cell-provisioning/",
+                "/case-studies/msc-dt-generator/",
                 "/ctfs/cybertalents/threat-hunting/captcha-engineering/",
                 "/ctfs/root-me/network/wpa3-sae/",
                 "/ctfs/cybertalents/threat-hunting/safe-stage-2-retrieval-script/",
@@ -930,13 +936,13 @@ def main() -> int:
                 for width in (360, 390, 768):
                     check_responsive_layout(browser, args.base_url, route, width)
                     print(f"PASS responsive layout {width}px: {route}")
-            for route in ["/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/", "/case-studies/3g-cell-provisioning/"]:
+            for route in ["/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/", "/case-studies/msc-dt-generator/"]:
                 check_mobile_navigation(browser, args.base_url, route)
                 print(f"PASS mobile portfolio navigation: {route}")
             for route in ["/ctfs/", "/ctfs/cybertalents/threat-hunting/ghosted/", "/ctfs/root-me/network/wpa3-sae/"]:
                 check_mobile_navigation(browser, args.base_url, route, ctf=True)
                 print(f"PASS mobile CTF navigation: {route}")
-            check_private_provisioning_project(browser, args.base_url)
+            check_msc_dt_generator_project(browser, args.base_url)
             check_accessibility_smoke(browser, args.base_url)
             check_social_previews(browser, args.base_url)
             print("PASS social preview metadata: portfolio pages, CTF explorer and generated write-up.")
