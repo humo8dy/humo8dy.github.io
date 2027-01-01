@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Browser regression tests for the persistent dark/light theme."""
+from __future__ import annotations
+
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE_URL = "http://127.0.0.1:8765"
+ROUTES = [
+    "/", "/experience/", "/projects/",
+    "/case-studies/sccp-gt-inspector/",
+    "/case-studies/3g-cell-provisioning/",
+    "/ctfs/",
+    "/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/",
+    "/ctfs/root-me/network/wpa3-sae/",
+    "/contact/", "/__theme-test-404__/",
+]
+VIEWPORTS = [(360, 800), (390, 844), (1440, 960)]
+
+
+def wait_for_server(process: subprocess.Popen[bytes]) -> None:
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError("The local Pages preview server exited before becoming ready.")
+        try:
+            with urllib.request.urlopen(BASE_URL, timeout=1):
+                return
+        except (urllib.error.URLError, TimeoutError):
+            time.sleep(0.2)
+    raise TimeoutError("The local Pages preview server did not start.")
+
+
+def mock_optional_cdn(page) -> None:
+    page.route("https://fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
+    page.route("https://fonts.gstatic.com/**", lambda route: route.fulfill(status=200, content_type="font/woff2", body=b""))
+    page.route("https://cdn.jsdelivr.net/**", lambda route: route.fulfill(status=200, content_type="application/javascript", body="window.MathJax = window.MathJax || {};"))
+
+
+def check_overflow(page, route: str, width: int, theme: str) -> None:
+    values = page.evaluate("() => ({root:document.documentElement.scrollWidth,body:document.body.scrollWidth})")
+    if values["root"] > width + 1 or values["body"] > width + 1:
+        raise AssertionError(f"{route} {theme} overflows at {width}px: {values}")
+
+
+def check_toggle(page, route: str) -> None:
+    button = page.locator(".theme-toggle")
+    if button.count() != 1 or not button.is_visible():
+        raise AssertionError(f"{route}: expected exactly one visible theme toggle.")
+    if button.get_attribute("aria-label") != "Switch to light theme" or button.get_attribute("aria-pressed") != "false":
+        raise AssertionError(f"{route}: dark-theme accessible state is incorrect.")
+    order = page.evaluate("""() => {
+      const init=document.querySelector('script[src*="theme-init.js"]');
+      const css=document.querySelector('link[href*="theme.css"]');
+      return Boolean(init && css && init.compareDocumentPosition(css) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }""")
+    if not order:
+        raise AssertionError(f"{route}: synchronous theme bootstrap is not before the theme stylesheet.")
+
+
+def check_mobile_menu(page, route: str) -> None:
+    toggle = page.locator(".menu-toggle, .kb-menu-toggle").first
+    if toggle.count() == 0:
+        return
+    if not toggle.is_visible():
+        raise AssertionError(f"{route}: mobile navigation toggle is hidden.")
+    toggle.click()
+    nav = page.locator(".top-nav.is-open, .kb-top-nav.is-open")
+    if not nav.is_visible():
+        raise AssertionError(f"{route}: mobile navigation did not open.")
+    toggle.click()
+    if nav.is_visible():
+        raise AssertionError(f"{route}: mobile navigation did not close.")
+
+
+def run() -> int:
+    server = subprocess.Popen([sys.executable, str(ROOT / "scripts" / "site_preview_server.py")], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        wait_for_server(server)
+        screenshots = ROOT / "artifacts" / "theme-evidence"
+        screenshots.mkdir(parents=True, exist_ok=True)
+        checked = 0
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                for width, height in VIEWPORTS:
+                    for route in ROUTES:
+                        context = browser.new_context(viewport={"width": width, "height": height})
+                        page = context.new_page()
+                        mock_optional_cdn(page)
+                        response = page.goto(BASE_URL + route, wait_until="domcontentloaded")
+                        expected = 404 if route == "/__theme-test-404__/" else 200
+                        if response is None or response.status != expected:
+                            raise AssertionError(f"{route}: expected HTTP {expected}.")
+                        page.wait_for_selector(".theme-toggle", state="visible")
+                        check_toggle(page, route)
+                        if page.locator("html").get_attribute("data-theme") != "dark":
+                            raise AssertionError(f"{route}: first visit did not default to dark.")
+                        if page.evaluate("getComputedStyle(document.documentElement).colorScheme") != "dark":
+                            raise AssertionError(f"{route}: dark color-scheme is not active.")
+                        check_overflow(page, route, width, "dark")
+                        if width <= 400:
+                            check_mobile_menu(page, route)
+
+                        button = page.locator(".theme-toggle")
+                        button.focus()
+                        page.keyboard.press("Enter")
+                        if page.locator("html").get_attribute("data-theme") != "light":
+                            raise AssertionError(f"{route}: keyboard activation did not switch to light.")
+                        if button.get_attribute("aria-label") != "Switch to dark theme" or button.get_attribute("aria-pressed") != "true":
+                            raise AssertionError(f"{route}: light-theme accessible state is incorrect.")
+                        if page.evaluate("getComputedStyle(document.documentElement).colorScheme") != "light":
+                            raise AssertionError(f"{route}: light color-scheme is not active.")
+                        meta_color = page.locator('meta[name="theme-color"]').get_attribute("content")
+                        if meta_color != "#f5f8f6":
+                            raise AssertionError(f"{route}: light theme-color metadata is incorrect.")
+                        check_overflow(page, route, width, "light")
+
+                        if route.endswith("/powershell-event-log-hunter/") or route.endswith("/wpa3-sae/"):
+                            if page.locator(".kb-code-block").count():
+                                code_bg = page.locator(".kb-code-block").first.evaluate("(e)=>getComputedStyle(e).backgroundColor")
+                                if code_bg not in {"rgb(16, 24, 32)", "rgb(16, 24, 32)"}:
+                                    raise AssertionError(f"{route}: code block lost its dark readable backing in light mode: {code_bg}")
+                        if route == "/ctfs/root-me/network/wpa3-sae/" and page.locator(".arithmatex").count() < 8:
+                            raise AssertionError("WPA3-SAE math markup is missing in light mode.")
+
+                        if width in (390, 1440) and route == "/":
+                            page.screenshot(path=str(screenshots / f"home-{width}-light.png"), full_page=True)
+                        if width in (390, 1440) and route == "/":
+                            page.keyboard.press("Enter")
+                            page.wait_for_load_state("domcontentloaded")
+                            if page.locator("html").get_attribute("data-theme") != "dark":
+                                raise AssertionError("Switching back to dark did not persist on Home.")
+                            page.screenshot(path=str(screenshots / f"home-{width}-dark.png"), full_page=True)
+
+                        page.reload(wait_until="domcontentloaded")
+                        if page.locator("html").get_attribute("data-theme") != "light":
+                            raise AssertionError(f"{route}: light preference did not persist after reload.")
+                        page.locator(".theme-toggle").click()
+                        if page.locator("html").get_attribute("data-theme") != "dark":
+                            raise AssertionError(f"{route}: toggle did not return to dark.")
+                        page.evaluate("localStorage.removeItem('humo8dy-theme')")
+                        page.reload(wait_until="domcontentloaded")
+                        if page.locator("html").get_attribute("data-theme") != "dark":
+                            raise AssertionError(f"{route}: clearing storage did not restore dark default.")
+                        checked += 1
+                        context.close()
+
+                reduced = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+                page = reduced.new_page()
+                page.goto(BASE_URL + "/", wait_until="domcontentloaded")
+                duration = page.locator(".theme-toggle").evaluate("(e)=>getComputedStyle(e).transitionDuration")
+                if duration not in {"0s", "0.01ms"}:
+                    raise AssertionError(f"Reduced-motion theme toggle still transitions: {duration}")
+                page.locator(".theme-toggle").click()
+                if page.locator("html").get_attribute("data-theme") != "light":
+                    raise AssertionError("Reduced-motion theme switching failed.")
+                reduced.close()
+                print(f"Theme checks passed for {checked} route/viewport combinations; screenshots: {screenshots}")
+            finally:
+                browser.close()
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            server.wait(timeout=5)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(run())
