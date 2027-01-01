@@ -185,34 +185,28 @@ window.PORTFOLIO_DATA = {
       symbol: "C++"
     },
     {
-      id: "3g-cell-provisioning-generator",
-      title: "3G Cell Provisioning Batch Generator",
-      eyebrow: "PRIVATE / INTERNAL TOOL · CORE NETWORK AUTOMATION",
+      id: "msc-dt-generator",
+      title: "MSC DT Generator",
+      eyebrow: "PRIVATE / INTERNAL TOOL · MSC OPERATIONS AUTOMATION",
       badge: "PRIVATE / INTERNAL TOOL",
-      type: "CORE NETWORK / TELECOM TOOLING / C++17",
+      type: "MSC OPERATIONS / DT GENERATION / ACCOUNTING REPORTING",
       category: "software-engineering",
       categories: ["software-engineering", "tooling", "core-network"],
-      summary: "A C++17 batch provisioning utility that converts structured CSV / XLSX input sheets into validated DT-style batch definitions for 3G cells in circuit-switched core switching environments—reducing manual data-entry risk and accelerating rollout preparation.",
-      tags: ["Core Network", "Telecom Tooling", "C++17", "Automation", "3G Provisioning", "CSV / XLSX"],
-      detail: "An internal C++17 utility for preparing 3G cell-provisioning batches from structured CSV / XLSX input. It validates required fields and duplicates, generates repeatable DT-style definitions, and supports dry-run review and summary reporting.",
-      architecture: "CSV / XLSX tabular input → schema, required-field and duplicate validation → C++17 generation → deterministic DT-style definitions → dry-run review and summary report.",
-      architectureFlow: [
-        { title: "Tabular Input", detail: "Structured CSV / XLSX sheets" },
-        { title: "Schema & Duplicate Validation", detail: "Required fields, format sanity and duplicate checks" },
-        { title: "Template Engine", detail: "C++17 deterministic script generation" },
-        { title: "Dry-Run Audit Report", detail: "Preview, validation summary and review" },
-        { title: "Provisioning Script Batch", detail: "DT-style definitions ready for controlled handling" }
-      ],
+      summary: "An MSC operations automation tool that generates Cell Definition and Define Outer LACs DTs, prepares Access Migration DTs, and turns MSC accounting logs into monthly customer reports.",
+      tags: ["MSC Operations", "DT Generation", "Cell Definition", "Define Outer LACs", "Access Migration", "Monthly Accounting"],
+      detail: "MSC DT Generator is an internal MSC operations automation tool. It brings together three DT-generation workflows—Cell Definition, Define Outer LACs and Access Migration—with a monthly accounting-report workflow that turns MSC accounting logs into a customer report.",
+      architecture: "Operational task data or MSC accounting logs → select the relevant workflow → generate the requested DT or monthly accounting report → engineer review → normal change or reporting process.",
       takeaways: [
-        "Parse structured CSV / XLSX input against an expected schema before any script is generated.",
-        "Check mandatory fields, format sanity rules and duplicate cell entries up front to catch data-entry issues during preparation rather than during manual command assembly.",
-        "Generate consistent DT-style batch definitions through a C++17 template engine, keeping output deterministic for equivalent validated input.",
-        "Provide a dry-run review workflow and summary reporting before the generated batch is handed over for controlled execution.",
-        "Keep generated batches reviewable through deterministic output and a dry-run report."
+        "Generate the DTs for Cell Definition.",
+        "Generate the Define Outer LACs DT.",
+        "Take accounting logs from MSCs and produce the Monthly Accounting report for the customer.",
+        "Generate the Access Migration DT.",
+        "Keep generated outputs subject to engineer review and the normal operational change process."
       ],
+      notice: "Private/internal tool. This portfolio entry is limited to owner-confirmed capabilities. Current input formats, validation and preview behavior, export formats, interfaces, release status and version have not been independently verified. No live-network connection or command-execution capability is claimed.",
       author: "Engineering case study / Hussain Mohamed (humo8dy)",
-      caseStudyLink: "/case-studies/3g-cell-provisioning/",
-      caseStudyLabel: "Architecture / Case Study",
-      symbol: "3G"
+      caseStudyLink: "/case-studies/msc-dt-generator/",
+      caseStudyLabel: "MSC DT Generator case study",
+      symbol: "MSC"
     }
   ]};
