@@ -547,3 +547,6 @@ html[data-theme="light"] .github-heatmap-legend i.level-1 { background:rgba(8,12
 html[data-theme="light"] .github-heatmap-legend i.level-2 { background:rgba(8,127,91,.38); }
 html[data-theme="light"] .github-heatmap-legend i.level-3 { background:rgba(8,127,91,.62); }
 html[data-theme="light"] .github-heatmap-legend i.level-4 { background:#087f5b; }
+
+/* Keep project filter touch targets at a stable 44px CSS height on mobile. */
+@media(max-width:760px){.filter-btn{min-height:44px;}}
