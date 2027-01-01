@@ -25,8 +25,8 @@
 .sccp-demo-group h3 { margin:0 0 10px; color:var(--theme-text); font:600 12px var(--mono); }
 .sccp-demo-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:12px; }
 .sccp-demo-table th,.sccp-demo-table td { padding:7px 5px; border-bottom:1px solid var(--theme-border); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
-.sccp-demo-table th { width:42%; color:var(--theme-muted); font-weight:500; }
-.sccp-demo-table td { color:var(--theme-text); font-family:var(--mono); }
+.sccp-demo-table th { width:34%; color:var(--theme-muted); font-weight:500; }
+.sccp-demo-table td { color:var(--theme-text); font-family:var(--mono); } .sccp-demo-table th:nth-child(3),.sccp-demo-table td:nth-child(3) { width:21%; color:var(--theme-muted); font-size:10px; }
 .sccp-demo-findings { margin:14px 0 0; padding:12px 14px; border:1px solid var(--theme-border); border-radius:9px; color:var(--theme-text); background:var(--theme-elevated); font-size:12px; line-height:1.6; }
 .sccp-demo-findings ul { margin:8px 0 0; padding-left:19px; }
 .sccp-demo-raw { margin-top:14px; }
