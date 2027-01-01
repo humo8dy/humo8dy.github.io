@@ -139,6 +139,11 @@ def run() -> int:
                         page.reload(wait_until="domcontentloaded")
                         if page.locator("html").get_attribute("data-theme") != "light":
                             raise AssertionError(f"{route}: light preference did not persist after reload.")
+                        if route == "/":
+                            page.goto(BASE_URL + "/experience/", wait_until="domcontentloaded")
+                            if page.locator("html").get_attribute("data-theme") != "light":
+                                raise AssertionError("Light preference did not persist across page navigation.")
+                            page.goto(BASE_URL + "/", wait_until="domcontentloaded")
                         page.locator(".theme-toggle").click()
                         if page.locator("html").get_attribute("data-theme") != "dark":
                             raise AssertionError(f"{route}: toggle did not return to dark.")
@@ -159,6 +164,26 @@ def run() -> int:
                 if page.locator("html").get_attribute("data-theme") != "light":
                     raise AssertionError("Reduced-motion theme switching failed.")
                 reduced.close()
+
+                unavailable = browser.new_context(viewport={"width": 390, "height": 844})
+                unavailable.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw new Error('blocked')}});")
+                blocked_page = unavailable.new_page()
+                blocked_page.goto(BASE_URL + "/", wait_until="domcontentloaded")
+                if blocked_page.locator("html").get_attribute("data-theme") != "dark":
+                    raise AssertionError("Storage failure did not safely fall back to dark.")
+                blocked_page.locator(".theme-toggle").click()
+                if blocked_page.locator("html").get_attribute("data-theme") != "light":
+                    raise AssertionError("Theme toggle failed when localStorage was unavailable.")
+                unavailable.close()
+
+                sync_context = browser.new_context(viewport={"width": 390, "height": 844})
+                first_tab = sync_context.new_page()
+                second_tab = sync_context.new_page()
+                first_tab.goto(BASE_URL + "/", wait_until="domcontentloaded")
+                second_tab.goto(BASE_URL + "/contact/", wait_until="domcontentloaded")
+                first_tab.locator(".theme-toggle").click()
+                second_tab.wait_for_function("document.documentElement.dataset.theme === 'light'")
+                sync_context.close()
                 print(f"Theme checks passed for {checked} route/viewport combinations; screenshots: {screenshots}")
             finally:
                 browser.close()
