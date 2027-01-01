@@ -1,5 +1,6 @@
 "use strict";
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const parser = require("../assets/js/sccp-browser-parser.js");
 let checks = 0;
 function check(fn) { fn(); checks += 1; }
@@ -44,4 +45,8 @@ bad.forEach(([name, hex, kind]) => check(() => assert.throws(() => parser.decode
 check(() => assert.equal(parser.decode(samples[0][1] + " FF FF").paddingOctets, 2));
 check(() => assert.throws(() => parser.decode("02 48 00 51 12 06 00 12 08 99 F9 10 21 32 43"), /Unexpected filler/));
 check(() => assert.throws(() => parser.decode("02 48 00 51 12 06 00 12 08 99 09 10 21 32 54 76 98"), /15-digit/));
+const uiSource = fs.readFileSync("assets/js/sccp-demo.js", "utf8");
+check(() => assert.doesNotMatch(uiSource, /innerHTML|outerHTML|insertAdjacentHTML|localStorage|sessionStorage|sendBeacon|XMLHttpRequest|fetch\s*\(/));
+check(() => assert.match(uiSource, /textContent/));
+check(() => assert.match(uiSource, /navigator\.clipboard\.writeText/));
 console.log("SCCP browser parser: " + checks + " checks passed.");
