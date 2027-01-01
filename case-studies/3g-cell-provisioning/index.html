@@ -3,111 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080b10">
-  <script src="/assets/js/theme-init.js?v=20270101-theme"></script>
-  <meta name="description" content="A C++17 utility for validating structured 3G cell-provisioning input, producing repeatable batch definitions and reviewing output before handover.">
-  <meta property="og:title" content="3G Cell Provisioning Batch Generator — Case Study | Hussain Mohamed">
-  <meta property="og:description" content="A C++17 3G provisioning workflow for structured input validation, deterministic batch generation and review.">
+  <meta name="robots" content="noindex,follow">
+  <meta http-equiv="refresh" content="0; url=/case-studies/msc-dt-generator/">
+  <meta name="description" content="The former 3G Cell Provisioning Batch Generator case study has moved to the MSC DT Generator case study.">
+  <meta property="og:title" content="MSC DT Generator — Engineering Case Study | Hussain Mohamed">
+  <meta property="og:description" content="The MSC operations automation case study is available at its new canonical URL.">
   <meta property="og:type" content="article">
-  <meta property="og:url" content="https://humo8dy.github.io/case-studies/3g-cell-provisioning/">
+  <meta property="og:url" content="https://humo8dy.github.io/case-studies/msc-dt-generator/">
   <meta property="og:image" content="https://humo8dy.github.io/assets/images/og-card.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:alt" content="Hussain Mohamed — Core Network Engineer, Voice Core and IMS, Software Engineering and Security Research">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="3G Cell Provisioning Batch Generator — Case Study | Hussain Mohamed">
-  <meta name="twitter:description" content="A C++17 3G provisioning workflow for structured input validation, deterministic batch generation and review.">
+  <meta name="twitter:title" content="MSC DT Generator — Engineering Case Study | Hussain Mohamed">
+  <meta name="twitter:description" content="The MSC operations automation case study is available at its new canonical URL.">
   <meta name="twitter:image" content="https://humo8dy.github.io/assets/images/og-card.png">
-  <link rel="canonical" href="https://humo8dy.github.io/case-studies/3g-cell-provisioning/">
-  <title>3G Cell Provisioning Batch Generator — Case Study | Hussain Mohamed</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261231-mobile-touch-targets">
-  <link rel="stylesheet" href="/assets/css/phase-two.css?v=20261231-3g-case-study">
-  <link rel="stylesheet" href="/assets/css/pages.css?v=20261231-3g-case-study">
-  <script src="/assets/js/site.js?v=20261229-accessibility" defer></script>
-  <link rel="stylesheet" href="/assets/css/theme.css?v=20270101-theme">
-  <script src="/assets/js/theme.js?v=20270101-theme" defer></script>
+  <link rel="canonical" href="https://humo8dy.github.io/case-studies/msc-dt-generator/">
+  <title>MSC DT Generator — Engineering Case Study | Hussain Mohamed</title>
+  <script>window.location.replace("/case-studies/msc-dt-generator/");</script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <div class="ambient ambient-a" aria-hidden="true"></div><div class="ambient ambient-b" aria-hidden="true"></div><div class="noise-layer" aria-hidden="true"></div>
-  <div class="scroll-beam" aria-hidden="true"><span id="scroll-progress"></span></div>
-  <header class="topbar" id="top">
-    <a class="wordmark" href="/" aria-label="Hussain Mohamed home">HM<span>/</span><small>HUMO8DY</small></a>
-    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
-    <nav class="top-nav" id="primary-nav" aria-label="Case study navigation">
-      <a href="/projects/" class="is-active" aria-current="page">Projects</a><a href="/experience/">Experience</a><a href="/ctfs/">CTFs</a><a class="nav-cta" href="/contact/">Contact <span>↗</span></a>
-    </nav>
-  </header>
-  <main class="case-study-main" id="main">
-    <div class="case-study-shell">
-      <header class="case-study-hero">
-        <div class="case-study-kicker"><i></i> ENGINEERING CASE STUDY / PRIVATE TELECOM TOOLING / 02</div>
-        <h1 class="case-study-title">3G Cell Provisioning<br><em>Batch Generator.</em></h1>
-        <p class="case-study-intro">A C++17 batch provisioning utility that converts structured tabular input into validated DT-style definitions for 3G cells in circuit-switched core environments.</p>
-        <div class="case-study-actions">
-          <a class="button button-primary" href="/projects/">Back to projects <span>↗</span></a>
-          <a class="button button-quiet" href="/experience/">Core network experience <span>↗</span></a>
-        </div>
-        <div class="case-study-facts" aria-label="Project facts">
-          <div class="case-study-fact"><b>C++17</b><span>IMPLEMENTATION STANDARD</span></div>
-          <div class="case-study-fact"><b>CSV / XLSX</b><span>STRUCTURED INPUT</span></div>
-          <div class="case-study-fact"><b>5 STAGES</b><span>VALIDATE → GENERATE → REVIEW</span></div>
-          <div class="case-study-fact"><b>PRIVATE</b><span>INTERNAL TOOL</span></div>
-        </div>
-      </header>
-
-      <section class="case-study-section" id="scope">
-        <p class="eyebrow">01 / PROBLEM &amp; SCOPE</p>
-        <h2>Move provisioning preparation from manual entry to a <em>validated workflow.</em></h2>
-        <p>Preparing cell provisioning batches from structured input can involve repetitive field transfer, format checking and command assembly. The utility centralizes those preparation steps so input quality is checked before a batch is produced, reducing avoidable manual transcription and formatting errors.</p>
-        <div class="case-study-grid">
-          <article class="case-study-card"><p class="eyebrow">INPUT</p><h3>Structured cell data</h3><p>CSV / XLSX worksheets provide the tabular input for validation and batch preparation.</p></article>
-          <article class="case-study-card"><p class="eyebrow">OUTPUT</p><h3>DT-style batch definitions</h3><p>Validated rows are rendered into consistent batch definition scripts. Generated output is reviewed through a dry-run workflow and summary report before any controlled execution step.</p></article>
-        </div>
-      </section>
-
-      <section class="case-study-section" id="architecture">
-        <p class="eyebrow">02 / ARCHITECTURE</p>
-        <h2>A deterministic five-stage <em>pipeline.</em></h2>
-        <p>The five stages connect structured input to a validated, reviewable output.</p>
-        <ol class="project-flow-diagram case-study-flow" aria-label="Generalized provisioning workflow">
-          <li><span class="project-flow-index">01 / INPUT</span><strong>Tabular Input</strong><small>Structured CSV / XLSX sheets</small></li>
-          <li><span class="project-flow-index">02 / VALIDATION</span><strong>Schema &amp; Duplicate Validation</strong><small>Required fields, format sanity and duplicate checks</small></li>
-          <li><span class="project-flow-index">03 / GENERATION</span><strong>Template Engine</strong><small>C++17 deterministic script generation</small></li>
-          <li><span class="project-flow-index">04 / REVIEW</span><strong>Dry-Run Audit Report</strong><small>Preview, validation summary and review</small></li>
-          <li><span class="project-flow-index">05 / OUTPUT</span><strong>Provisioning Script Batch</strong><small>DT-style definitions for controlled handling</small></li>
-        </ol>
-      </section>
-
-      <section class="case-study-section" id="validation">
-        <p class="eyebrow">03 / INPUT VALIDATION</p>
-        <h2>Catch data issues <em>before generation.</em></h2>
-        <div class="case-study-grid">
-          <article class="case-study-card"><p class="eyebrow">SCHEMA</p><h3>Expected structure</h3><p>Validate tabular columns and structured records against the expected input schema before processing rows.</p></article>
-          <article class="case-study-card"><p class="eyebrow">REQUIRED FIELDS</p><h3>Mandatory data checks</h3><p>Reject or report rows with missing required values rather than silently substituting values during script generation.</p></article>
-          <article class="case-study-card"><p class="eyebrow">FORMAT SANITY</p><h3>Consistent values</h3><p>Apply field-format sanity rules before a row can be accepted into the generation stage.</p></article>
-          <article class="case-study-card"><p class="eyebrow">DUPLICATES</p><h3>Repeated-entry detection</h3><p>Identify duplicate cell entries before producing the batch, keeping duplicate handling visible during preparation.</p></article>
-        </div>
-      </section>
-
-      <section class="case-study-section" id="review">
-        <p class="eyebrow">04 / DETERMINISTIC OUTPUT &amp; REVIEW</p>
-        <h2>Generate once, <em>inspect before handover.</em></h2>
-        <p>For equivalent validated input, the template-driven stage produces consistent batch definitions. A dry-run review presents the proposed output and validation summary before handover.</p>
-        <div class="case-study-grid">
-          <article class="case-study-card"><p class="eyebrow">REPEATABILITY</p><h3>Deterministic rendering</h3><p>Consistent generation makes the output easier to compare and review across repeated preparation runs.</p></article>
-          <article class="case-study-card"><p class="eyebrow">CONTROL POINT</p><h3>Dry-run audit</h3><p>Review the generated batch and validation summary before it is used in a controlled provisioning process.</p></article>
-        </div>
-      </section>
-
-
-      <footer class="case-study-footer"><span>CASE STUDY / 3G CELL PROVISIONING BATCH GENERATOR</span><a href="/projects/">HUMO8DY PROJECT INDEX ↗</a></footer>
-    </div>
+  <main>
+    <h1>MSC DT Generator</h1>
+    <p>This case study has moved to its new canonical address.</p>
+    <p><a href="/case-studies/msc-dt-generator/">Continue to the MSC DT Generator case study</a></p>
   </main>
 </body>
 </html>
