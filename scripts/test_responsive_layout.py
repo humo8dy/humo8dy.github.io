@@ -21,6 +21,9 @@ ROUTES = [
     ("/case-studies/sccp-gt-inspector/", 200, "website"),
     ("/ctfs/", 200, "website"),
     ("/ctfs/cybertalents/threat-hunting/captcha-engineering/", 200, "article"),
+    ("/ctfs/cybertalents/threat-hunting/safe-stage-2-retrieval-script/", 200, "article"),
+    ("/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/", 200, "article"),
+    ("/ctfs/root-me/network/wpa3-sae/", 200, "article"),
     ("/contact/", 200, "website"),
     ("/__portfolio-responsive-404-check__/", 404, "website"),
 ]
