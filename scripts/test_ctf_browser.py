@@ -404,6 +404,7 @@ def check_mobile_explorer(browser, base_url: str) -> None:
             raise AssertionError("Mobile CTF category filter unexpectedly expanded the search result set.")
 
     search.fill("")
+    page.locator("#kb-filters .kb-filter").first.click()
     page.wait_for_function(
         "document.querySelectorAll('#kb-results a.kb-result').length === 31",
         timeout=5000,
