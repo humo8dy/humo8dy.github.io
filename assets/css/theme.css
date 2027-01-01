@@ -11,6 +11,29 @@
   --theme-accent-contrast: #04120b;
   --theme-link: #34d399;
   --theme-code-bg: #050a10;
+  --theme-code-text: #e7f0eb;
+  --theme-toolbar-bg: #101820;
+  --theme-toolbar-border: #66776e;
+  --theme-filter-label: #a8b4b0;
+  --theme-filter-text: #b7c4bc;
+  --theme-filter-hover-text: #f1f5f9;
+  --theme-filter-active-text: #c6f7df;
+  --theme-filter-active-bg: #103326;
+  --theme-filter-active-border: #168c64;
+  --theme-filter-count: #f5b942;
+  --theme-meta-bg: #121c23;
+  --theme-meta-label: #34d399;
+  --theme-meta-text: #dbe5df;
+  --theme-footer-mark: #e4eee8;
+  --theme-footer-link: #cbd5e1;
+  --theme-footer-link-hover: #e4eee8;
+  --theme-quiet-bg: rgba(148,163,184,.07);
+  --theme-quiet-text: #e4eee8;
+  --theme-quiet-border: #66776e;
+  --theme-control-border: #66776e;
+  --theme-floating-bg: #101820;
+  --theme-floating-text: #34d399;
+  --theme-floating-border: #168c64;
   --theme-shadow: 0 18px 55px rgba(0,0,0,.24);
 }
 html[data-theme="light"] {
@@ -38,6 +61,29 @@ html[data-theme="light"] {
   --theme-accent-contrast: #ffffff;
   --theme-link: #086b50;
   --theme-code-bg: #101820;
+  --theme-code-text: #e7f0eb;
+  --theme-toolbar-bg: #edf3ef;
+  --theme-toolbar-border: #74877b;
+  --theme-filter-label: #52625a;
+  --theme-filter-text: #40574a;
+  --theme-filter-hover-text: #173d2b;
+  --theme-filter-active-text: #075d42;
+  --theme-filter-active-bg: #dcece2;
+  --theme-filter-active-border: #087f5b;
+  --theme-filter-count: #784900;
+  --theme-meta-bg: #f3f7f4;
+  --theme-meta-label: #075d42;
+  --theme-meta-text: #354b3e;
+  --theme-footer-mark: #17251d;
+  --theme-footer-link: #086b50;
+  --theme-footer-link-hover: #075d42;
+  --theme-quiet-bg: #ffffff;
+  --theme-quiet-text: #263b30;
+  --theme-quiet-border: #74877b;
+  --theme-control-border: #74877b;
+  --theme-floating-bg: #ffffff;
+  --theme-floating-text: #075d42;
+  --theme-floating-border: #087f5b;
 }
 html[data-theme="light"] body {
   background:
@@ -550,3 +596,49 @@ html[data-theme="light"] .github-heatmap-legend i.level-4 { background:#087f5b; 
 
 /* Keep project filter touch targets at a stable 44px CSS height on mobile. */
 @media(max-width:760px){.filter-btn{min-height:44px;}}
+
+/* Shared semantic surfaces for controls that previously retained dark-only colors in light mode. */
+.project-toolbar {
+  background: var(--theme-toolbar-bg);
+  border-color: var(--theme-toolbar-border);
+}
+.filter-label,
+.filter-hint { color: var(--theme-filter-label); }
+.filter-btn { color: var(--theme-filter-text); }
+.filter-btn:hover,
+.filter-btn:focus-visible { color: var(--theme-filter-hover-text); }
+.filter-btn.is-active {
+  color: var(--theme-filter-active-text);
+  background: var(--theme-filter-active-bg);
+  border-color: var(--theme-filter-active-border);
+}
+.filter-btn span { color: var(--theme-filter-count); }
+.filter-btn:disabled { color: var(--theme-muted); opacity: .72; cursor: not-allowed; }
+
+.dialog-detail {
+  background: var(--theme-meta-bg);
+  border-color: var(--theme-control-border);
+}
+.dialog-detail b { color: var(--theme-meta-label); }
+.dialog-detail span { color: var(--theme-meta-text); }
+
+.footer-mark { color: var(--theme-footer-mark); }
+.footer-top,
+.footer-availability a { color: var(--theme-footer-link); }
+.footer-top:hover,
+.footer-availability a:hover { color: var(--theme-footer-link-hover); }
+.footer-availability { color: var(--theme-muted); }
+.footer-availability small { color: var(--theme-muted); }
+.button-quiet {
+  color: var(--theme-quiet-text);
+  background: var(--theme-quiet-bg);
+  border-color: var(--theme-quiet-border);
+}
+.back-to-top {
+  color: var(--theme-floating-text);
+  background: var(--theme-floating-bg);
+  border-color: var(--theme-floating-border);
+}
+html[data-theme="light"] input,
+html[data-theme="light"] textarea,
+html[data-theme="light"] select { border-color: var(--theme-control-border); }
