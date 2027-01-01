@@ -409,3 +409,31 @@ html[data-theme="light"] .architecture-matrix-wrap p { color: #40574a; }
 
 html[data-theme="light"] .case-study-kicker { color:#52665a; }
 html[data-theme="light"] .case-study-intro { color:#40574a; }
+
+/* Timeline, experience tracks and contact surfaces. */
+html[data-theme="light"] .timeline-content>p,
+html[data-theme="light"] .timeline-engagement p,
+html[data-theme="light"] .timeline-subrole-content p,
+html[data-theme="light"] .track-card p,
+html[data-theme="light"] .tracks-note { color:#40574a; }
+html[data-theme="light"] .timeline-top h3,
+html[data-theme="light"] .timeline-engagement h4,
+html[data-theme="light"] .timeline-subrole-content h4,
+html[data-theme="light"] .track-card h3 { color:#1b3023; }
+html[data-theme="light"] .timeline-details { border-color:var(--theme-border); }
+html[data-theme="light"] .timeline-details summary,
+html[data-theme="light"] .timeline-engagement-heading,
+html[data-theme="light"] .timeline-engagement>span,
+html[data-theme="light"] .track-status { color:#52665a; }
+html[data-theme="light"] .timeline-engagement-heading span:last-child,
+html[data-theme="light"] .timeline-subrole-heading { color:#784900; }
+html[data-theme="light"] .timeline-subrole-wrap,
+html[data-theme="light"] .timeline-engagement {
+  background:linear-gradient(145deg,#fff,#edf4ef);
+  border-color:rgba(30,55,43,.16);
+}
+html[data-theme="light"] .timeline-subrole-heading span:last-child { color:#52665a; }
+html[data-theme="light"] .contact-section {
+  background:radial-gradient(ellipse at 18% 55%,rgba(8,127,91,.06),transparent 38%),linear-gradient(110deg,#f0f5f1,#e8f0eb);
+}
+html[data-theme="light"] .contact-copy>p:last-child { color:#40574a; }
