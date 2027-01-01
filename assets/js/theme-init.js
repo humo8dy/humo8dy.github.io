@@ -10,5 +10,8 @@
   document.documentElement.setAttribute("data-theme", theme);
   document.documentElement.style.colorScheme = theme;
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = theme === "light" ? "#f5f8f6" : "#080b10";
+  if (meta) {
+    if (!meta.dataset.themeDarkColor) meta.dataset.themeDarkColor = meta.content;
+    if (theme === "light") meta.content = "#f5f8f6";
+  }
 })();
