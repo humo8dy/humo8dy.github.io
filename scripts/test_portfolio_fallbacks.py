@@ -74,6 +74,28 @@ def main() -> int:
     if "Mar 2022 – Jun 2022" not in experience or "Mar 2022 – Sep 2024" not in experience:
         raise SystemExit("The Huawei internship and core-role date ranges must remain unchanged.")
 
+    c08_caselet = re.search(
+        r'<details class="timeline-details c08-caselet">(.*?)</details>',
+        experience,
+        flags=re.S,
+    )
+    if not c08_caselet:
+        raise SystemExit("The structured legacy outage recovery caselet is missing.")
+    for required_caselet_detail in (
+        "more than 30 boards of different types",
+        "approximately 90% of fixed traffic",
+        "replaced the failed board with a new one",
+        "the backup supplied by the customer was also faulty",
+        "faulty RAM and CPU cooling fans",
+        "working components from another server",
+        "Transferred that backup to the replacement server",
+        "returned the environment to its previous operating state",
+    ):
+        if required_caselet_detail not in c08_caselet.group(1):
+            raise SystemExit(f"The legacy outage caselet is missing a confirmed detail: {required_caselet_detail}")
+    if "AFFECTED FIXED TRAFFIC RESTORED WITHIN 4 DAYS" not in home:
+        raise SystemExit("Home must identify the restored traffic as fixed traffic.")
+
     home = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # The same semantic category must not be repeated in the eyebrow and type rows.
