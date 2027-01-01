@@ -17,6 +17,8 @@
   var groups = root.querySelector("#sccp-groups");
   var findings = root.querySelector("#sccp-findings");
   var raw = root.querySelector("#sccp-raw");
+  var rawPanel = raw.closest(".sccp-demo-raw");
+  var resultPanel = root.querySelector(".sccp-demo-result");
   var copy = root.querySelector("#sccp-copy");
   var lastResult = null;
   Object.keys(samples).forEach(function (key) {
@@ -31,8 +33,16 @@
     if (className) node.className = className;
     return node;
   }
-  function renderResult(result) {
+  function clearResultDetails() {
     groups.replaceChildren();
+    findings.replaceChildren();
+    raw.textContent = "";
+    groups.hidden = true;
+    findings.hidden = true;
+    rawPanel.hidden = true;
+  }
+  function renderResult(result) {
+    clearResultDetails();
     var buckets = {};
     result.fields.forEach(function (field) {
       if (field.group === "Validation findings") return;
@@ -62,6 +72,7 @@
       section.appendChild(table);
       groups.appendChild(section);
     });
+    groups.hidden = groups.childElementCount === 0;
     status.dataset.state = "ok";
     status.textContent = "VALID · " + result.byteLength + " bytes · " + result.gt.digits.length + " GT digits · " + result.framing;
     findings.replaceChildren();
@@ -72,35 +83,49 @@
       allFindings.forEach(function (item) { list.appendChild(el("li", item)); });
       findings.appendChild(list);
     }
+    findings.hidden = false;
     raw.textContent = result.normalizedHex.match(/.{1,2}/g).join(" ");
+    rawPanel.hidden = false;
+    resultPanel.hidden = false;
   }
   function inspect() {
+    resultPanel.hidden = false;
     try {
       lastResult = parser.decode(input.value);
       renderResult(lastResult);
       copy.disabled = false;
     } catch (error) {
       lastResult = null;
-      groups.replaceChildren();
-      findings.replaceChildren();
-      raw.textContent = "";
+      clearResultDetails();
       status.dataset.state = "error";
       status.textContent = "INVALID · " + error.message + (Number.isInteger(error.offset) ? " (byte offset " + error.offset + ")" : "");
       copy.disabled = true;
     }
   }
   selector.addEventListener("change", function () {
+    mask.checked = true;
     input.value = samples[selector.value].hex;
     inspect();
+  });
+  input.addEventListener("input", function () {
+    // Editing or pasting starts a fresh record transaction with masking enabled.
+    mask.checked = true;
+    selector.value = "";
+    lastResult = null;
+    clearResultDetails();
+    resultPanel.hidden = true;
+    status.dataset.state = "idle";
+    status.textContent = "Input changed · Press Inspect record to decode this record.";
+    copy.disabled = true;
   });
   root.querySelector("#sccp-inspect").addEventListener("click", inspect);
   root.querySelector("#sccp-clear").addEventListener("click", function () {
     input.value = "";
     selector.value = "";
+    mask.checked = true;
     lastResult = null;
-    groups.replaceChildren();
-    findings.replaceChildren();
-    raw.textContent = "";
+    clearResultDetails();
+    resultPanel.hidden = true;
     status.dataset.state = "idle";
     status.textContent = "Ready · Load a synthetic sample or paste a sanitized record.";
     copy.disabled = true;
@@ -119,5 +144,6 @@
   });
   selector.value = "gti4";
   input.value = samples.gti4.hex;
+  mask.checked = true;
   inspect();
 })();
