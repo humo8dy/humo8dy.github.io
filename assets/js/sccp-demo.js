@@ -42,14 +42,20 @@
       var section = el("section", null, "sccp-demo-group");
       section.appendChild(el("h3", name));
       var table = el("table", null, "sccp-demo-table");
+      var head = document.createElement("thead");
+      var heading = document.createElement("tr");
+      heading.appendChild(el("th", "Field"));
+      heading.appendChild(el("th", "Decoded value"));
+      heading.appendChild(el("th", "Byte offset"));
+      head.appendChild(heading);
+      table.appendChild(head);
       var body = document.createElement("tbody");
       buckets[name].forEach(function (field) {
         var tr = document.createElement("tr");
         tr.appendChild(el("th", field.name));
         tr.appendChild(el("td", parser.displayValue(field, mask.checked)));
-        var offset = field.start === null ? "—" : (field.start === field.end ? "byte " + field.start : "bytes " + field.start + "–" + field.end);
-        var th = tr.querySelector("th");
-        th.setAttribute("title", "Source offset: " + offset);
+        var offset = field.start === null ? "—" : (field.start === field.end ? String(field.start) : field.start + "–" + field.end);
+        tr.appendChild(el("td", offset));
         body.appendChild(tr);
       });
       table.appendChild(body);
