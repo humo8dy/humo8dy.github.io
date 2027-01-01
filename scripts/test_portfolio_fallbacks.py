@@ -125,6 +125,8 @@ def main() -> int:
             raise SystemExit(f"An individual customer name remains in public content: {customer_name}")
     if "I use Arch btw" not in home:
         raise SystemExit("The exact Arch Linux line must remain on Home.")
+    if "hero-console" in home or "console-tab" in home:
+        raise SystemExit("Home should keep the short intro, not the multi-tab technical profile console.")
     if experience.count("DUAL DEGREE") != 2:
         raise SystemExit("Both July 2021 B.Sc. cards must be labelled as a dual degree.")
 
