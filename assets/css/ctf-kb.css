@@ -119,3 +119,49 @@ body[data-writeup-id] .kb-home-link{border-color:transparent;color:var(--kb-mute
     min-height: 44px;
   }
 }
+
+
+/* Mobile reading and explorer controls: keep interactive targets at least 44px tall. */
+@media(max-width:760px) {
+  .kb-search,
+  .kb-select {
+    min-height:44px;
+  }
+  .kb-filter {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:44px;
+  }
+  .kb-toc-list a {
+    display:flex;
+    align-items:center;
+    min-height:44px;
+    padding-top:8px;
+    padding-bottom:8px;
+  }
+  .kb-writeup-actions {
+    align-items:stretch;
+  }
+  .kb-raw-link {
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+  }
+  .kb-prev-next {
+    align-items:stretch;
+  }
+  .kb-prev-next a {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:1 1 0;
+    min-width:0;
+    max-width:none;
+    min-height:44px;
+    padding:9px;
+    text-align:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+}

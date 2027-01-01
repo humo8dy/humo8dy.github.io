@@ -27,7 +27,7 @@ ROUTES = [
     ("/contact/", 200, "website"),
     ("/__portfolio-responsive-404-check__/", 404, "website"),
 ]
-VIEWPORTS = [(390, 844), (1440, 960)]
+VIEWPORTS = [(360, 800), (390, 844), (1440, 960)]
 
 
 def wait_for_server(process: subprocess.Popen[bytes]) -> None:
@@ -175,8 +175,9 @@ def check_projects_dialog(page, width: int, height: int) -> None:
         raise AssertionError(f"Projects: SCCP dialog is clipped at {width}px: {edges}.")
     close = page.locator(".dialog-close")
     close_box = close.bounding_box()
-    if not close_box or min(close_box["width"], close_box["height"]) < 24:
-        raise AssertionError("Projects: dialog close control is too small.")
+    min_close_size = 44 if width <= 400 else 24
+    if not close_box or min(close_box["width"], close_box["height"]) < min_close_size:
+        raise AssertionError(f"Projects: dialog close control is too small at {width}px.")
     close.click()
     dialog.wait_for(state="hidden")
 
