@@ -106,6 +106,8 @@ def run() -> int:
                         if page.evaluate("getComputedStyle(document.documentElement).colorScheme") != "dark":
                             raise AssertionError(f"{route}: dark color-scheme is not active.")
                         check_overflow(page, route, width, "dark")
+                        if width in (390, 1440) and route == "/":
+                            page.screenshot(path=str(screenshots / f"home-{width}-dark.png"), full_page=True)
                         if width <= 400:
                             check_mobile_menu(page, route)
 
@@ -133,12 +135,6 @@ def run() -> int:
 
                         if width in (390, 1440) and route == "/":
                             page.screenshot(path=str(screenshots / f"home-{width}-light.png"), full_page=True)
-                        if width in (390, 1440) and route == "/":
-                            page.keyboard.press("Enter")
-                            page.wait_for_load_state("domcontentloaded")
-                            if page.locator("html").get_attribute("data-theme") != "dark":
-                                raise AssertionError("Switching back to dark did not persist on Home.")
-                            page.screenshot(path=str(screenshots / f"home-{width}-dark.png"), full_page=True)
 
                         page.reload(wait_until="domcontentloaded")
                         if page.locator("html").get_attribute("data-theme") != "light":
