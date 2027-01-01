@@ -112,7 +112,7 @@
     var summary = parser.buildSummary(lastResult, mask.checked);
     try {
       await navigator.clipboard.writeText(summary);
-      status.textContent = "VALID · Mask-aware decoded summary copied.";
+      status.textContent = "VALID · Decoded summary copied using the current masking setting.";
     } catch (error) {
       status.textContent = "Copy unavailable in this browser context. Select the visible fields and copy them manually.";
     }
