@@ -112,7 +112,16 @@ def run() -> int:
                             check_mobile_menu(page, route)
 
                         button = page.locator(".theme-toggle")
-                        button.focus()
+                        page.evaluate("document.activeElement && document.activeElement.blur()")
+                        for _ in range(20):
+                            page.keyboard.press("Tab")
+                            if page.evaluate("document.activeElement && document.activeElement.classList.contains('theme-toggle')"):
+                                break
+                        else:
+                            raise AssertionError(f"{route}: theme toggle is not reachable by keyboard.")
+                        focus_style = button.evaluate("(e)=>({width:getComputedStyle(e).outlineWidth,style:getComputedStyle(e).outlineStyle})")
+                        if focus_style["width"] == "0px" or focus_style["style"] == "none":
+                            raise AssertionError(f"{route}: keyboard focus ring is not visible.")
                         page.keyboard.press("Enter")
                         if page.locator("html").get_attribute("data-theme") != "light":
                             raise AssertionError(f"{route}: keyboard activation did not switch to light.")
