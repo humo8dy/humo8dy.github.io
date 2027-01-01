@@ -74,6 +74,7 @@ def main() -> int:
     if "Mar 2022 – Jun 2022" not in experience or "Mar 2022 – Sep 2024" not in experience:
         raise SystemExit("The Huawei internship and core-role date ranges must remain unchanged.")
 
+    home = (ROOT / "index.html").read_text(encoding="utf-8")
     c08_caselet = re.search(
         r'<details class="timeline-details c08-caselet">(.*?)</details>',
         experience,
@@ -81,9 +82,13 @@ def main() -> int:
     )
     if not c08_caselet:
         raise SystemExit("The structured legacy outage recovery caselet is missing.")
-    for required_caselet_detail in (
+    for required_service_impact in (
         "more than 30 boards of different types",
         "approximately 90% of fixed traffic",
+    ):
+        if required_service_impact not in experience:
+            raise SystemExit(f"The legacy outage impact is missing a confirmed detail: {required_service_impact}")
+    for required_caselet_detail in (
         "replaced the failed board with a new one",
         "the backup supplied by the customer was also faulty",
         "faulty RAM and CPU cooling fans",
@@ -95,8 +100,6 @@ def main() -> int:
             raise SystemExit(f"The legacy outage caselet is missing a confirmed detail: {required_caselet_detail}")
     if "AFFECTED FIXED TRAFFIC RESTORED WITHIN 4 DAYS" not in home:
         raise SystemExit("Home must identify the restored traffic as fixed traffic.")
-
-    home = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # The same semantic category must not be repeated in the eyebrow and type rows.
     project_blocks = re.finditer(
@@ -147,8 +150,22 @@ def main() -> int:
             raise SystemExit(f"An individual customer name remains in public content: {customer_name}")
     if "I use Arch btw" not in home:
         raise SystemExit("The exact Arch Linux line must remain on Home.")
-    if "hero-console" in home or "console-tab" in home:
-        raise SystemExit("Home should keep the short intro, not the multi-tab technical profile console.")
+    if '<div class="hero-console reveal" aria-label="Interactive technical profile">' not in home:
+        raise SystemExit("The Home interactive technical profile console is missing.")
+    for focus_tab in (
+        'data-focus="core"',
+        'data-focus="security"',
+        'data-focus="systems"',
+    ):
+        if focus_tab not in home:
+            raise SystemExit(f"The Home profile console is missing its {focus_tab} tab.")
+    if 'id="focus-panel"' not in home or 'src="/assets/js/home.js' not in home:
+        raise SystemExit("The Home profile console is missing its content panel or interaction script.")
+    style_source = (ROOT / "assets/css/style.css").read_text(encoding="utf-8")
+    if "grid-template-columns:minmax(0,1fr) minmax(360px,.82fr)" not in style_source:
+        raise SystemExit("The desktop Home hero must restore its two-column profile-console layout.")
+    if ".hero-console{width:min(620px,100%)" not in style_source:
+        raise SystemExit("The responsive Home hero console layout is missing.")
     if experience.count("DUAL DEGREE") != 2:
         raise SystemExit("Both July 2021 B.Sc. cards must be labelled as a dual degree.")
 
