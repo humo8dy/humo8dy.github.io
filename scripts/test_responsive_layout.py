@@ -187,7 +187,7 @@ def check_projects_dialog(page, width: int, height: int) -> None:
 
 
 def check_sccp_demo(page, width: int) -> None:
-    root = page.locator("#sccp-live-demo")
+    root = page.locator("#live-demo")
     if root.count() != 1:
         raise AssertionError("SCCP case study: browser demo is missing.")
     status = page.locator("#sccp-status")
