@@ -15,7 +15,6 @@ on:
       - "requirements-ctf.txt"
       - "projects/index.html"
       - "experience/index.html"
-      - "experience/index.html"
       - "assets/js/data.js"
       - "assets/js/projects.js"
       - "assets/css/pages.css"
@@ -33,6 +32,7 @@ on:
       - "scripts/**"
       - "requirements-ctf.txt"
       - "projects/index.html"
+      - "experience/index.html"
       - "assets/js/data.js"
       - "assets/js/projects.js"
       - "assets/css/pages.css"
@@ -91,7 +91,6 @@ jobs:
           python -m py_compile scripts/build_ctf_kb.py scripts/sync_ctf_sources.py scripts/test_ctf_kb.py scripts/test_ctf_browser.py scripts/test_portfolio_fallbacks.py scripts/test_site_links.py scripts/check_public_cv_privacy.py scripts/site_preview_server.py scripts/test_responsive_layout.py
           python scripts/test_portfolio_fallbacks.py
           python scripts/test_site_links.py
-          python scripts/check_public_cv_privacy.py
 
       - name: Install Chromium for browser regression tests
         run: python -m playwright install --with-deps chromium
@@ -101,6 +100,9 @@ jobs:
 
       - name: Test responsive layout and project dialog
         run: python scripts/test_responsive_layout.py
+
+      - name: Check public CV privacy and approved content
+        run: python scripts/check_public_cv_privacy.py
 
       - name: Report generated CTF HTML drift
         run: |
