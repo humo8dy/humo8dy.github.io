@@ -510,3 +510,40 @@ html[data-theme="light"] .kb-hero-copy strong { color:#172b20; }
 
 html[data-theme="light"] .arch-badge,
 html[data-theme="light"] .avatar-index { color:#34d399; }
+
+/* GitHub activity cards and charts use light surfaces; the green heatmap remains semantic. */
+html[data-theme="light"] .github-metric,
+html[data-theme="light"] .github-panel {
+  color:#24382b;
+  background:linear-gradient(145deg,#fff,#edf4ef);
+  border-color:rgba(30,55,43,.16);
+  box-shadow:0 12px 34px rgba(31,57,42,.05);
+}
+html[data-theme="light"] .github-metric>span,
+html[data-theme="light"] .github-metric small,
+html[data-theme="light"] .github-heatmap-legend,
+html[data-theme="light"] .github-coverage-note,
+html[data-theme="light"] .github-language-value,
+html[data-theme="light"] .github-repo-meta,
+html[data-theme="light"] .github-dashboard-footer { color:#52665a; }
+html[data-theme="light"] .github-metric strong,
+html[data-theme="light"] .github-panel-heading h3,
+html[data-theme="light"] .github-repo>a { color:#172b20; }
+html[data-theme="light"] .github-panel-heading>a,
+html[data-theme="light"] .github-dashboard-footer a { color:#086b50; }
+html[data-theme="light"] .github-panel-period { color:#075d42; border-color:rgba(8,127,91,.24); }
+html[data-theme="light"] .github-language-name { color:#294235; }
+html[data-theme="light"] .github-language-track { background:rgba(30,55,43,.1); }
+html[data-theme="light"] .github-repo { background:rgba(255,255,255,.72); border-color:rgba(30,55,43,.15); }
+html[data-theme="light"] .github-repo>p { color:#40574a; }
+html[data-theme="light"] .contribution-cell { background:#e8efea; border-color:#d7e2da; }
+html[data-theme="light"] .contribution-cell.is-outside-range { background:transparent; border-color:transparent; }
+html[data-theme="light"] .contribution-cell.level-1 { background:rgba(8,127,91,.2); border-color:rgba(8,127,91,.22); }
+html[data-theme="light"] .contribution-cell.level-2 { background:rgba(8,127,91,.38); border-color:rgba(8,127,91,.3); }
+html[data-theme="light"] .contribution-cell.level-3 { background:rgba(8,127,91,.62); border-color:rgba(8,127,91,.42); }
+html[data-theme="light"] .contribution-cell.level-4 { background:#087f5b; border-color:#087f5b; box-shadow:none; }
+html[data-theme="light"] .github-heatmap-legend i { background:#e8efea; border-color:#d7e2da; }
+html[data-theme="light"] .github-heatmap-legend i.level-1 { background:rgba(8,127,91,.2); }
+html[data-theme="light"] .github-heatmap-legend i.level-2 { background:rgba(8,127,91,.38); }
+html[data-theme="light"] .github-heatmap-legend i.level-3 { background:rgba(8,127,91,.62); }
+html[data-theme="light"] .github-heatmap-legend i.level-4 { background:#087f5b; }
