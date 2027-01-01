@@ -281,6 +281,12 @@ def main() -> int:
     linkedin_hrefs: list[str] = []
     for html_path in html_pages:
         source_html = html_path.read_text(encoding="utf-8")
+        if re.search(r"\\bnotice\\s*period\\b|noticePeriod|notice_period", source_html, flags=re.I) or re.search(
+            r"\\b1\\s*month\\b", source_html, flags=re.I
+        ):
+            raise SystemExit(
+                f"Retired notice-period wording remains in HTML, metadata or structured data: {html_path.relative_to(ROOT)}"
+            )
         primary_nav = re.search(
             r'<nav class="(?:top-nav|kb-top-nav)"[^>]*>(.*?)</nav>',
             source_html,
