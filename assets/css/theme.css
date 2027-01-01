@@ -406,3 +406,6 @@ html[data-theme="light"] .architecture-caselet h3,
 html[data-theme="light"] .architecture-matrix-wrap h3 { color: #1b3023; }
 html[data-theme="light"] .architecture-caselet p,
 html[data-theme="light"] .architecture-matrix-wrap p { color: #40574a; }
+
+html[data-theme="light"] .case-study-kicker { color:#52665a; }
+html[data-theme="light"] .case-study-intro { color:#40574a; }
