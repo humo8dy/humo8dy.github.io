@@ -64,7 +64,7 @@ def mock_optional_cdn(page) -> None:
 
 def inspect_metadata(page, route: str, expected_og_type: str, base_url: str) -> None:
     required = {
-        "title": "title",
+        "title": "head > title",
         "description": 'meta[name="description"]',
         "canonical": 'link[rel="canonical"]',
         "og:title": 'meta[property="og:title"]',
