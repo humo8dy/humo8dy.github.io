@@ -60,7 +60,6 @@
     status.textContent = "VALID · " + result.byteLength + " bytes · " + result.gt.digits.length + " GT digits · " + result.framing;
     findings.replaceChildren();
     var allFindings = result.warnings.slice();
-    if (result.paddingOctets) allFindings.unshift(result.paddingOctets + " trailing 0xFF padding octet(s) ignored.");
     findings.appendChild(el("strong", allFindings.length ? "Validation findings" : "Validation findings: none"));
     if (allFindings.length) {
       var list = document.createElement("ul");
