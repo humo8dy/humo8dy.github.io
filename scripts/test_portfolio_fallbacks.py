@@ -61,8 +61,9 @@ def main() -> int:
     for capability in ("Cell Definition", "Define Outer LACs", "Monthly Accounting", "Access Migration"):
         if capability not in msc_data.group(0) or capability not in msc_card.group(0):
             raise SystemExit(f"MSC DT Generator is missing the owner-confirmed capability: {capability}")
-    if "3g-cell-provisioning-generator" in data or "3G Cell Provisioning Batch Generator" in msc_card.group(0):
-        raise SystemExit("The old project identity remains in current project data or card content.")
+    card_title = re.search(r'<h3>(.*?)</h3>', msc_card.group(0), flags=re.S)
+    if "3g-cell-provisioning-generator" in data or not card_title or html.unescape(card_title.group(1)).strip() != "MSC DT Generator":
+        raise SystemExit("The current project card title or data identity is stale.")
     if 'caseStudyLink: "/case-studies/msc-dt-generator/"' not in msc_data.group(0):
         raise SystemExit("MSC DT Generator data does not link to its canonical case study.")
     if "v1." in msc_data.group(0) or "VERSION" in msc_card.group(0):
