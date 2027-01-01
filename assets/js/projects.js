@@ -192,6 +192,7 @@
         ${project.link ? `<a class="dialog-link" href="${escapeHTML(project.link)}" ${linkAttrs}>${escapeHTML(project.linkLabel || "Open project")} <span>↗</span></a>` : ""}
         ${project.releaseLink ? `<a class="dialog-link dialog-link-secondary" href="${escapeHTML(project.releaseLink)}" ${releaseLinkAttrs}>${escapeHTML(project.releaseLinkLabel || "Browse releases")} <span>↗</span></a>` : ""}
         ${project.caseStudyLink ? `<a class="dialog-link dialog-link-case-study" href="${escapeHTML(project.caseStudyLink)}">${escapeHTML(project.caseStudyLabel || "Read engineering case study")} <span>↗</span></a>` : ""}
+        ${project.demoLink ? `<a class="dialog-link" href="${escapeHTML(project.demoLink)}">${escapeHTML(project.demoLinkLabel || "Try browser demo")} <span>↗</span></a>` : ""}
       </div>
     `;
     projectDialog.dataset.returnFocus = trigger?.dataset.projectId || "";

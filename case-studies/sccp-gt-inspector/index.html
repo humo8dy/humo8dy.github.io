@@ -29,7 +29,10 @@
   <link rel="stylesheet" href="/assets/css/phase-two.css?v=20261231-site-audit-fix">
   <script src="/assets/js/site.js?v=20261231-site-audit-fix" defer></script>
   <link rel="stylesheet" href="/assets/css/theme.css?v=20270101-theme">
+  <link rel="stylesheet" href="/assets/css/sccp-demo.css?v=20270101-sccp-demo">
   <script src="/assets/js/theme.js?v=20270101-theme" defer></script>
+  <script src="/assets/js/sccp-browser-parser.js?v=20270101-sccp-demo" defer></script>
+  <script src="/assets/js/sccp-demo.js?v=20270101-sccp-demo" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -49,7 +52,8 @@
         <h1 class="case-study-title">SCCP GT <em>Inspector.</em></h1>
         <p class="case-study-intro">A shared-core C++17 toolkit for inspecting and auditing SCCP Global Titles from sanitized hexadecimal records — with a Linux CLI, optional localhost web GUI and native Windows GUI. It is not a packet-capture analysis tool.</p>
         <div class="case-study-actions">
-          <a class="button button-primary" href="https://github.com/humo8dy/sccp-gt-inspector" target="_blank" rel="noopener noreferrer">Explore source <span>↗</span></a>
+          <a class="button button-primary" href="#live-demo">Try browser demo ↓</a>
+          <a class="button button-quiet" href="https://github.com/humo8dy/sccp-gt-inspector" target="_blank" rel="noopener noreferrer">Explore source <span>↗</span></a>
           <a class="button button-quiet" href="https://github.com/humo8dy/sccp-gt-inspector/releases/tag/v1.0.2" target="_blank" rel="noopener noreferrer">Published release v1.0.2 <span>↗</span></a>
           <a class="button button-quiet" href="/">Back to portfolio <span>↗</span></a>
         </div>
@@ -60,6 +64,33 @@
           <div class="case-study-fact"><b>JSON · CSV</b><span>PLUS MARKDOWN / MERMAID</span></div>
         </div>
       </header>
+      <section class="sccp-demo" id="live-demo" aria-labelledby="sccp-demo-title">
+        <div class="sccp-demo-head">
+          <div><p class="eyebrow">INTERACTIVE / BROWSER-LOCAL</p><h2 id="sccp-demo-title">SCCP GT Inspector — Live Demo</h2><p>Inspect a sanitized record with a deliberately bounded browser parser. The default sample loads automatically; decoding starts only when you press Inspect or choose another sample.</p></div>
+        </div>
+        <p class="sccp-demo-warning" id="sccp-demo-warning">Runs locally in your browser. Paste only sanitized test data; do not paste production traces or real subscriber identifiers.</p>
+        <div class="sccp-demo-grid">
+          <div>
+            <label for="sccp-sample">Built-in synthetic sample</label>
+            <select id="sccp-sample"><option value="">Choose a sample…</option></select>
+            <label for="sccp-hex" style="margin-top:14px">SCCP hexadecimal record</label>
+            <textarea id="sccp-hex" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="sccp-demo-warning" placeholder="Paste sanitized hexadecimal bytes…"></textarea>
+            <div class="sccp-demo-controls">
+              <button class="primary" id="sccp-inspect" type="button">Inspect record</button>
+              <button id="sccp-clear" type="button">Clear</button>
+              <button id="sccp-copy" type="button" disabled>Copy decoded summary</button>
+            </div>
+            <label class="sccp-demo-mask" for="sccp-mask"><input id="sccp-mask" type="checkbox" checked> Mask decoded GT identifiers (default on)</label>
+          </div>
+          <div class="sccp-demo-result" aria-live="polite" aria-atomic="false">
+            <div class="sccp-demo-status" id="sccp-status" data-state="idle">Ready · Load a synthetic sample or paste a sanitized record.</div>
+            <div class="sccp-demo-groups" id="sccp-groups"></div>
+            <div class="sccp-demo-findings" id="sccp-findings"></div>
+            <div class="sccp-demo-raw"><label for="sccp-raw">Normalized raw hex</label><pre id="sccp-raw"></pre></div>
+          </div>
+        </div>
+        <p class="sccp-demo-note"><b>What this demo does / does not do.</b> This is a browser-only subset for an ITU 4-byte MTP3 routing label followed by one SCCP called-party address, supporting GTI 1–4, BCD/TBCD digit decoding, parity checks, basic truncation/format validation and presentation masking. It does not implement the complete desktop parser, ANSI MTP3 framing, offsets, multi-record analysis, prefix matching, routing-table CSV audit, duplicate analysis, PCAP/PCAPNG import, M3UA/SCTP/SIGTRAN decapsulation or multi-hop loop detection. No input is stored or transmitted by this demo. Masking changes displayed/copied decoded GT digits only; the raw normalized hex remains visible and unmodified. It is presentation masking, not anonymization. See the <a href="https://github.com/humo8dy/sccp-gt-inspector" target="_blank" rel="noopener noreferrer">full GitHub tool</a> and <a href="https://github.com/humo8dy/sccp-gt-inspector/releases/tag/v1.0.2" target="_blank" rel="noopener noreferrer">v1.0.2 release</a> for the complete CLI/GUI and routing-table audit features.</p>
+      </section>
       <section class="case-study-section" id="problem">
         <p class="eyebrow">01 / PROBLEM &amp; SCOPE</p><h2>Make signaling records easier to <em>inspect and audit.</em></h2>
         <p>The tool processes sanitized textual hexadecimal records with leading headers, explicit framing choices and optional routing context. It combines SCCP GT decoding, validation, prefix lookup and a CSV expected-route comparison in one repeatable offline workflow. Malformed records remain visible with diagnostics instead of being silently discarded.</p>

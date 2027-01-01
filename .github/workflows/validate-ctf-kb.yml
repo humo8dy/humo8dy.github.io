@@ -90,11 +90,16 @@ jobs:
         run: |
           node --check assets/js/site.js
           node --check assets/js/theme.js
+          node --check assets/js/sccp-browser-parser.js
+          node --check assets/js/sccp-demo.js
           node --check assets/js/theme-init.js
           node --check assets/js/projects.js
           node --check assets/js/site-config.js
           node --check assets/js/ctf-kb.js
           node --check assets/js/ctf-writeup.js
+
+      - name: Test SCCP browser parser subset
+        run: node scripts/test_sccp_browser_parser.js
 
       - name: Compile Python sources
         run: |

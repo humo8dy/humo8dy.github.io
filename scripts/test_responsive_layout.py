@@ -173,6 +173,9 @@ def check_projects_dialog(page, width: int, height: int) -> None:
     }
     if edges["left"] < -1 or edges["top"] < -1 or edges["right"] > width + 1 or edges["bottom"] > height + 1:
         raise AssertionError(f"Projects: SCCP dialog is clipped at {width}px: {edges}.")
+    demo_link = dialog.locator('a[href="/case-studies/sccp-gt-inspector/#live-demo"]')
+    if demo_link.count() != 1 or not demo_link.is_visible():
+        raise AssertionError("Projects: SCCP dialog is missing the live-demo link.")
     close = page.locator(".dialog-close")
     close_box = close.bounding_box()
     min_close_size = 44 if width <= 400 else 24
@@ -181,6 +184,82 @@ def check_projects_dialog(page, width: int, height: int) -> None:
     close.click()
     dialog.wait_for(state="hidden")
 
+
+
+def check_sccp_demo(page, width: int) -> None:
+    root = page.locator("#live-demo")
+    if root.count() != 1:
+        raise AssertionError("SCCP case study: browser demo is missing.")
+    status = page.locator("#sccp-status")
+    if not status.inner_text().startswith("VALID"):
+        raise AssertionError("SCCP demo: built-in GTI 4 sample did not decode.")
+    if "999*******34" not in page.locator("#sccp-groups").inner_text():
+        raise AssertionError("SCCP demo: GT masking is not enabled by default.")
+    if page.locator("#sccp-sample option").count() < 6:
+        raise AssertionError("SCCP demo: expected four valid format samples and one malformed sample.")
+
+    page.evaluate("""() => {
+      window.__demoClipboard = "";
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: value => { window.__demoClipboard = value; return Promise.resolve(); } }
+      });
+    }""")
+    # Trigger the case-study's pre-existing lazy image before observing demo interactions.
+    preview_image = page.locator(".case-study-preview img")
+    if preview_image.count():
+        preview_image.scroll_into_view_if_needed()
+        page.wait_for_function("""() => {
+          const image = document.querySelector(".case-study-preview img");
+          return image && image.complete && image.naturalWidth > 0;
+        }""")
+    page.locator("#live-demo").scroll_into_view_if_needed()
+    page.wait_for_timeout(100)
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+
+    page.locator("#sccp-sample").select_option("broken")
+    if not status.inner_text().startswith("INVALID") or "Truncated" not in status.inner_text():
+        raise AssertionError("SCCP demo: malformed built-in sample did not report truncation.")
+    page.locator("#sccp-sample").select_option("gti4")
+    page.locator("#sccp-copy").click()
+    page.wait_for_function("window.__demoClipboard.length > 0")
+    copied = page.evaluate("window.__demoClipboard")
+    if "999*******34" not in copied or "999001122334" in copied:
+        raise AssertionError("SCCP demo: copy did not preserve default masking.")
+
+    page.locator("#sccp-mask").uncheck()
+    if "999001122334" not in page.locator("#sccp-groups").inner_text():
+        raise AssertionError("SCCP demo: unmasked display toggle did not update the decoded GT.")
+    page.locator("#sccp-copy").click()
+    page.wait_for_function("window.__demoClipboard.includes('999001122334')")
+    page.locator("#sccp-mask").check()
+    if "999*******34" not in page.locator("#sccp-groups").inner_text():
+        raise AssertionError("SCCP demo: re-enabled masking did not update the decoded GT.")
+
+    page.locator("#sccp-hex").fill("<img src=x onerror=alert(1)>")
+    page.locator("#sccp-inspect").click()
+    if not status.inner_text().startswith("INVALID") or "Non-hex" not in status.inner_text():
+        raise AssertionError("SCCP demo: XSS-looking input was not rejected as non-hex.")
+    if root.locator("img").count():
+        raise AssertionError("SCCP demo: untrusted input created an HTML image node.")
+    if requests:
+        raise AssertionError(f"SCCP demo: input interaction caused a network request: {requests}")
+    stored = page.evaluate("JSON.stringify(Object.values(localStorage))")
+    if "<img src=x" in stored or "999001122334" in stored:
+        raise AssertionError("SCCP demo: pasted input or decoded GT was persisted.")
+
+    page.reload(wait_until="domcontentloaded")
+    if not page.locator("#sccp-status").inner_text().startswith("VALID"):
+        raise AssertionError("SCCP demo: reload did not restore the safe built-in sample.")
+    if page.locator("#sccp-hex").input_value() != "02 48 00 51 12 06 00 12 08 99 09 10 21 32 43":
+        raise AssertionError("SCCP demo: pasted input was persisted across reload.")
+    theme_toggle = page.locator(".theme-toggle")
+    if theme_toggle.count():
+        theme_toggle.click()
+        if page.locator("html").get_attribute("data-theme") != "light":
+            raise AssertionError("SCCP demo: Light theme toggle did not apply.")
+        check_no_horizontal_overflow(page, "/case-studies/sccp-gt-inspector/ (Light)", width)
 
 def main() -> int:
     server = subprocess.Popen(
@@ -208,6 +287,9 @@ def main() -> int:
                         check_no_horizontal_overflow(page, route, width)
                         if width <= 400 and route in {"/", "/experience/", "/projects/", "/contact/", "/case-studies/sccp-gt-inspector/"}:
                             check_primary_mobile_navigation(page, route)
+                        if route == "/case-studies/sccp-gt-inspector/":
+                            check_sccp_demo(page, width)
+                            check_no_horizontal_overflow(page, route, width)
                         if route == "/projects/":
                             check_projects_dialog(page, width, height)
                             check_no_horizontal_overflow(page, route, width)
