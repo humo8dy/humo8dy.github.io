@@ -507,3 +507,6 @@ html[data-theme="light"] .kb-stat {
 }
 html[data-theme="light"] .kb-stat strong,
 html[data-theme="light"] .kb-hero-copy strong { color:#172b20; }
+
+html[data-theme="light"] .arch-badge,
+html[data-theme="light"] .avatar-index { color:#34d399; }
