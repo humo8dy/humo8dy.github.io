@@ -173,6 +173,9 @@ def check_projects_dialog(page, width: int, height: int) -> None:
     }
     if edges["left"] < -1 or edges["top"] < -1 or edges["right"] > width + 1 or edges["bottom"] > height + 1:
         raise AssertionError(f"Projects: SCCP dialog is clipped at {width}px: {edges}.")
+    demo_link = dialog.locator('a[href="/case-studies/sccp-gt-inspector/#live-demo"]')
+    if demo_link.count() != 1 or not demo_link.is_visible():
+        raise AssertionError("Projects: SCCP dialog is missing the live-demo link.")
     close = page.locator(".dialog-close")
     close_box = close.bounding_box()
     min_close_size = 44 if width <= 400 else 24
