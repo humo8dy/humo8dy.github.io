@@ -106,8 +106,10 @@ def run() -> int:
                         if page.evaluate("getComputedStyle(document.documentElement).colorScheme") != "dark":
                             raise AssertionError(f"{route}: dark color-scheme is not active.")
                         check_overflow(page, route, width, "dark")
-                        if width in (390, 1440) and route == "/":
-                            page.screenshot(path=str(screenshots / f"home-{width}-dark.png"), full_page=True)
+                        screenshot_routes = {"/", "/case-studies/sccp-gt-inspector/", "/ctfs/", "/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/", "/ctfs/root-me/network/wpa3-sae/"}
+                        if width in (390, 1440) and route in screenshot_routes:
+                            slug = route.strip("/").replace("/", "-") or "home"
+                            page.screenshot(path=str(screenshots / f"{slug}-{width}-dark.png"), full_page=True)
                         if width <= 400:
                             check_mobile_menu(page, route)
 
@@ -142,8 +144,30 @@ def run() -> int:
                         if route == "/ctfs/root-me/network/wpa3-sae/" and page.locator(".arithmatex").count() < 8:
                             raise AssertionError("WPA3-SAE math markup is missing in light mode.")
 
-                        if width in (390, 1440) and route == "/":
-                            page.screenshot(path=str(screenshots / f"home-{width}-light.png"), full_page=True)
+                        if route == "/projects/":
+                            opener = page.locator('button[data-project-id="sccp-gt-inspector"]').first
+                            opener.wait_for(state="visible")
+                            opener.click()
+                            dialog = page.locator("#project-dialog")
+                            dialog.wait_for(state="visible")
+                            if not dialog.is_visible():
+                                raise AssertionError("SCCP dialog did not open in light mode.")
+                            page.locator(".dialog-close").click()
+                            dialog.wait_for(state="hidden")
+                            check_overflow(page, route, width, "light")
+                        if route == "/ctfs/":
+                            search = page.locator("#kb-search")
+                            search.fill("powershell")
+                            page.wait_for_function("document.querySelectorAll('#kb-results .kb-result').length > 0")
+                            search.fill("")
+                            category = page.locator('.kb-filter[data-category]:not([data-category=""])').first
+                            if category.count():
+                                category.click()
+                                if category.get_attribute("aria-pressed") == "false":
+                                    raise AssertionError("CTF category filter did not activate in light mode.")
+                        if width in (390, 1440) and route in screenshot_routes:
+                            slug = route.strip("/").replace("/", "-") or "home"
+                            page.screenshot(path=str(screenshots / f"{slug}-{width}-light.png"), full_page=True)
 
                         page.reload(wait_until="domcontentloaded")
                         if page.locator("html").get_attribute("data-theme") != "light":
