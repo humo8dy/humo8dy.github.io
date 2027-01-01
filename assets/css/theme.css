@@ -484,3 +484,19 @@ html[data-theme="light"] .kb-markdown a:hover,
 html[data-theme="light"] .kb-raw-link:hover,
 html[data-theme="light"] .kb-source-link:hover,
 html[data-theme="light"] .kb-article-end a:hover { color:#075d42; }
+
+html[data-theme="light"] .project-feature-author,
+html[data-theme="light"] .project-feature-label,
+html[data-theme="light"] .project-feature-stat span,
+html[data-theme="light"] .timeline-date,
+html[data-theme="light"] .experience-snapshot span { color:#52665a; }
+html[data-theme="light"] .project-feature-note,
+html[data-theme="light"] .timeline-details ul { color:#40574a; }
+html[data-theme="light"] .project-feature-link { color:#086b50; }
+html[data-theme="light"] .home-contact-cta {
+  border-color:rgba(8,127,91,.2);
+  background:radial-gradient(ellipse at 0 0,rgba(8,127,91,.07),transparent 54%),linear-gradient(120deg,#e8f1eb,#f8fbf9);
+  box-shadow:0 16px 45px rgba(31,57,42,.07);
+}
+html[data-theme="light"] .home-contact-copy .eyebrow { color:#52665a; }
+html[data-theme="light"] .home-contact-copy h2 { color:#17251d; }
