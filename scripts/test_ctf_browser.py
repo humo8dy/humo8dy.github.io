@@ -208,6 +208,17 @@ def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int
         arg=spy_id,
     )
 
+    pagination_links = page.locator(".kb-prev-next a")
+    if pagination_links.count() == 0:
+        raise AssertionError(f"Write-up previous/next navigation is missing: {route}")
+    for link in pagination_links.all():
+        href = link.get_attribute("href") or ""
+        if not href.startswith("/ctfs/"):
+            raise AssertionError(f"Write-up previous/next link is not a local CTF route: {route}: {href}")
+        linked_page = page.request.get(base_url.rstrip("/") + href)
+        if linked_page.status != 200:
+            raise AssertionError(f"Write-up previous/next route does not resolve: {route}: {href} -> {linked_page.status}")
+
     if has_code_blocks and page.locator("#kb-markdown .kb-copy-code").count() == 0:
         raise AssertionError(f"Code-copy controls were not initialized: {route}")
     if route.endswith("/captcha-engineering/"):
@@ -319,6 +330,63 @@ def check_explorer(browser, base_url: str) -> None:
         raise AssertionError(f"Browser errors on the CTF explorer: {errors}")
     context.close()
 
+
+def check_mobile_explorer(browser, base_url: str) -> None:
+    """Exercise CTF search and filters at a phone viewport and check touch targets."""
+    context = browser.new_context(viewport={"width": 390, "height": 844})
+    page = context.new_page()
+    mock_optional_cdn(page)
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    response = page.goto(base_url.rstrip("/") + "/ctfs/", wait_until="domcontentloaded")
+    if response is None or response.status != 200:
+        raise AssertionError("Mobile CTF explorer did not return HTTP 200.")
+    page.wait_for_function(
+        "document.querySelectorAll('#kb-results a.kb-result').length === 31",
+        timeout=5000,
+    )
+
+    search = page.locator("#kb-search")
+    select = page.locator("#kb-platform")
+    for label, control in (("search", search), ("platform selector", select)):
+        box = control.bounding_box()
+        if not box or box["height"] < 44 or box["width"] > 390:
+            raise AssertionError(f"Mobile CTF {label} control has an unusable size: {box}")
+
+    visible_filters = page.locator("#kb-filters .kb-filter:visible")
+    if visible_filters.count() == 0:
+        raise AssertionError("Mobile CTF category/platform filters are missing.")
+    for control in visible_filters.all():
+        box = control.bounding_box()
+        if not box or box["height"] < 44:
+            raise AssertionError(f"Mobile CTF filter is below a 44px touch target: {box}")
+
+    search.fill("FTK Imager")
+    page.wait_for_function(
+        "document.querySelectorAll('#kb-results a.kb-result').length > 0",
+        timeout=5000,
+    )
+    filtered_count = page.locator("#kb-results a.kb-result").count()
+    if filtered_count == 0 or filtered_count >= 31:
+        raise AssertionError(f"Mobile CTF search did not narrow the result set: {filtered_count}")
+
+    category_filters = page.locator('#kb-filters .kb-filter[data-category]:visible')
+    if category_filters.count():
+        category_filters.first.click()
+        page.wait_for_timeout(100)
+        if page.locator("#kb-results a.kb-result").count() > filtered_count:
+            raise AssertionError("Mobile CTF category filter unexpectedly expanded the search result set.")
+
+    search.fill("")
+    page.wait_for_function(
+        "document.querySelectorAll('#kb-results a.kb-result').length === 31",
+        timeout=5000,
+    )
+    if page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"):
+        raise AssertionError("Mobile CTF explorer overflows horizontally at 390px.")
+    if errors:
+        raise AssertionError(f"Browser errors on mobile CTF explorer: {errors}")
+    context.close()
 
 
 def check_mobile_navigation(browser, base_url: str, route: str, ctf: bool = False) -> None:
@@ -521,6 +589,19 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
         raise AssertionError(f"Important text is clipped at {width}px on {route}: {metrics['clippedText']}")
     if metrics["headingSize"] < 28:
         raise AssertionError(f"Primary heading is not immediately readable at {width}px on {route}: {metrics}")
+    if width <= 400 and route.startswith("/ctfs/") and route != "/ctfs/":
+        for selector in (".kb-toc-list a", ".kb-prev-next a", ".kb-raw-link"):
+            controls = page.locator(selector)
+            for control in controls.all():
+                if not control.is_visible():
+                    continue
+                box = control.bounding_box()
+                if not box or box["height"] < 44:
+                    raise AssertionError(f"Mobile write-up control is below a 44px target at {width}px on {route}: {selector}: {box}")
+        for image in page.locator(".kb-markdown img").all():
+            box = image.bounding_box()
+            if box and (box["width"] > width or box["x"] < -1 or box["x"] + box["width"] > width + 1):
+                raise AssertionError(f"Write-up image exceeds the {width}px viewport on {route}: {box}")
     if route == "/":
         availability_badge = page.locator(".hero-availability-panel .availability-badge")
         if availability_badge.count() != 1 or availability_badge.inner_text().strip() != "Open to discussing opportunities":
