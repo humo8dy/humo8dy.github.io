@@ -150,6 +150,22 @@ def main() -> int:
         if 'data-site-config-href="cvPdfPath"' not in markup:
             raise SystemExit(f"CV link is not bound to the shared config: {relative}")
 
+    for relative in ("index.html", "experience/index.html", "contact/index.html"):
+        metadata_html = (ROOT / relative).read_text(encoding="utf-8")
+        metadata_head = re.search(r"<head>(.*?)</head>", metadata_html, flags=re.S | re.I)
+        if not metadata_head:
+            raise SystemExit(f"Missing metadata head: {relative}")
+        for meta_label, meta_pattern in (
+            ("description", r'<meta name="description" content="([^"]+)"'),
+            ("og:description", r'<meta property="og:description" content="([^"]+)"'),
+            ("twitter:description", r'<meta name="twitter:description" content="([^"]+)"'),
+        ):
+            meta_match = re.search(meta_pattern, metadata_head.group(1), flags=re.S | re.I)
+            if not meta_match:
+                raise SystemExit(f"Missing {meta_label} metadata: {relative}")
+            if re.search(r"Oct 2024|Mar 2025|career transition", meta_match.group(1), flags=re.I):
+                raise SystemExit(f"Career-transition details must not appear in {meta_label}: {relative}")
+
     # Scan every public HTML page for unfinished editorial placeholders, not only the hero.
     placeholder_patterns = (
         re.compile(
