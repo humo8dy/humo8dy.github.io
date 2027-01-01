@@ -215,7 +215,7 @@ def check_interactive_page(browser, base_url: str, route: str) -> tuple[int, int
         href = link.get_attribute("href") or ""
         if not href.startswith("/ctfs/"):
             raise AssertionError(f"Write-up previous/next link is not a local CTF route: {route}: {href}")
-        linked_page = page.request.get(base_url.rstrip("/") + href)
+        linked_page = page.context.request.get(base_url.rstrip("/") + href)
         if linked_page.status != 200:
             raise AssertionError(f"Write-up previous/next route does not resolve: {route}: {href} -> {linked_page.status}")
 
