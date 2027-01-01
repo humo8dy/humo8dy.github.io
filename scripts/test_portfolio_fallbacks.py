@@ -415,7 +415,7 @@ def main() -> int:
     msc_case = (ROOT / "case-studies/msc-dt-generator/index.html").read_text(encoding="utf-8")
     if f'<link rel="canonical" href="{canonical_case}">' not in msc_case or "MSC DT Generator" not in msc_case:
         raise SystemExit("The MSC DT Generator case study is missing its canonical metadata or title.")
-    if "validation and preview behavior" not in msc_case or "not independently verified" not in msc_case:
+    if "validation and preview behavior" not in msc_case or "not been independently verified" not in msc_case:
         raise SystemExit("The MSC case study must explicitly bound unverified validation and preview claims.")
 
     expected_linkedin = "https://www.linkedin.com/in/hussain-mohamed-eg/"
