@@ -500,3 +500,10 @@ html[data-theme="light"] .home-contact-cta {
 }
 html[data-theme="light"] .home-contact-copy .eyebrow { color:#52665a; }
 html[data-theme="light"] .home-contact-copy h2 { color:#17251d; }
+
+html[data-theme="light"] .kb-stat {
+  background:#fff;
+  border-color:var(--kb-border);
+}
+html[data-theme="light"] .kb-stat strong,
+html[data-theme="light"] .kb-hero-copy strong { color:#172b20; }
