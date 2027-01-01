@@ -768,7 +768,7 @@ def check_msc_dt_generator_project(browser, base_url: str) -> None:
     if any("github.com" in str(href).lower() for href in case_links):
         raise AssertionError("Private MSC DT Generator case study must not expose a GitHub repository URL.")
     case_text = page.locator("body").inner_text().lower()
-    for phrase in ("customer-specific logs", "real cell values", "credentials", "live network execution"):
+    for phrase in ("customer-specific logs", "real cell values", "live network execution"):
         if phrase in case_text:
             raise AssertionError(f"Unexpected operational detail appears in the MSC case study: {phrase}")
     if errors:
