@@ -2,6 +2,7 @@
 """Browser regression tests for the persistent dark/light theme."""
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import time
@@ -80,7 +81,26 @@ def check_mobile_menu(page, route: str) -> None:
         raise AssertionError(f"{route}: mobile navigation did not close.")
 
 
+def check_generated_writeup_coverage() -> int:
+    manifest = json.loads((ROOT / "assets" / "data" / "ctf-manifest.json").read_text(encoding="utf-8"))
+    routes = [str(item["route"]) for item in manifest.get("writeups", [])]
+    if len(routes) != 31:
+        raise AssertionError(f"Expected 31 generated write-up routes, found {len(routes)}.")
+    for route in routes:
+        page = ROOT / route.strip("/") / "index.html"
+        if not page.is_file():
+            raise AssertionError(f"Generated write-up page is missing: {route}")
+        source = page.read_text(encoding="utf-8")
+        required = ("/assets/js/theme-init.js", "/assets/css/theme.css", "/assets/js/theme.js")
+        if any(asset not in source for asset in required):
+            raise AssertionError(f"Generated write-up is missing theme assets: {route}")
+        if source.index("/assets/js/theme-init.js") > source.index("/assets/css/style.css"):
+            raise AssertionError(f"Theme bootstrap is not before stylesheets: {route}")
+    return len(routes)
+
+
 def run() -> int:
+    generated_routes = check_generated_writeup_coverage()
     server = subprocess.Popen([sys.executable, str(ROOT / "scripts" / "site_preview_server.py")], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         wait_for_server(server)
@@ -222,7 +242,7 @@ def run() -> int:
                 first_tab.locator(".theme-toggle").click()
                 second_tab.wait_for_function("document.documentElement.dataset.theme === 'light'")
                 sync_context.close()
-                print(f"Theme checks passed for {checked} route/viewport combinations; screenshots: {screenshots}")
+                print(f"Theme checks passed for {checked} route/viewport combinations; generated write-up coverage: {generated_routes}; screenshots: {screenshots}")
             finally:
                 browser.close()
     finally:
