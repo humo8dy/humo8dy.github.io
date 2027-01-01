@@ -766,6 +766,9 @@
     align-items:center;
     min-height:44px;
   }
+  .project-action-button {
+    min-height:46px !important;
+  }
   .contact-primary-actions .button {
     min-height:44px;
   }
