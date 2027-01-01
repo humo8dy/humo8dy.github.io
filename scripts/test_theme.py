@@ -163,7 +163,7 @@ def run() -> int:
                             category = page.locator('.kb-filter[data-category]:not([data-category=""])').first
                             if category.count():
                                 category.click()
-                                if category.get_attribute("aria-pressed") == "false":
+                                if "is-active" not in (category.get_attribute("class") or ""):
                                     raise AssertionError("CTF category filter did not activate in light mode.")
                         if width in (390, 1440) and route in screenshot_routes:
                             slug = route.strip("/").replace("/", "-") or "home"
