@@ -109,9 +109,19 @@
             <div class="tag-row"><span>MSOFTX / UMG 8900</span><span>IMS / CSCF / DRA</span><span>NFV / Cloud Core</span><span>5G PS Site Delivery</span><span>MML / HEDEX</span><span>SmartCare</span><span>RFC Governance</span><span>ETAC / TAC</span></div>
             <div class="experience-achievement reveal" role="note" aria-label="Major outage recovery achievement">
               <span>MAJOR OUTAGE RECOVERY / LEGACY C08</span>
-              <strong>90% of affected traffic restored within 4 days</strong>
-              <p>Independently diagnosed and resolved the critical legacy-node outage.</p>
+              <strong>90% of affected fixed traffic restored within 4 days</strong>
+              <p>A BAM server failure took more than 30 boards of different types out of service, affecting approximately 90% of fixed traffic.</p>
             </div>
+            <details class="timeline-details c08-caselet">
+              <summary>EXPLORE LEGACY OUTAGE IMPACT &amp; RECOVERY</summary>
+              <ul>
+                <li><strong>Initial isolation:</strong> Checked the BAM server and the failed board, then replaced the failed board with a new one.</li>
+                <li><strong>Backup constraint:</strong> No usable backup was available for the BAM server; the backup supplied by the customer was also faulty.</li>
+                <li><strong>Server diagnosis:</strong> Inspected the original server and identified faulty RAM and CPU cooling fans.</li>
+                <li><strong>Temporary recovery:</strong> Replaced the faulty RAM and CPU fans with working components from another server, brought the original server back online and created a backup.</li>
+                <li><strong>Backup restoration:</strong> Transferred that backup to the replacement server, restored it and returned the environment to its previous operating state.</li>
+              </ul>
+            </details>
             <details class="timeline-details"><summary>EXPLORE DELIVERY, OPERATIONS &amp; RECOVERY HIGHLIGHTS</summary><ul>
               <li>Translate delivery scope into solution and implementation activities, covering node readiness, parameter preparation, hardware / software execution and acceptance criteria.</li>
               <li>Work across Huawei MSOFTX, UMG 8900, IMS / CSCF and DRA environments, including NFV / Cloud Core dependencies.</li>
