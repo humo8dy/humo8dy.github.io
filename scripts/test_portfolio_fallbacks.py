@@ -147,8 +147,22 @@ def main() -> int:
             raise SystemExit(f"An individual customer name remains in public content: {customer_name}")
     if "I use Arch btw" not in home:
         raise SystemExit("The exact Arch Linux line must remain on Home.")
-    if "hero-console" in home or "console-tab" in home:
-        raise SystemExit("Home should keep the short intro, not the multi-tab technical profile console.")
+    if '<div class="hero-console reveal" aria-label="Interactive technical profile">' not in home:
+        raise SystemExit("The Home interactive technical profile console is missing.")
+    for focus_tab in (
+        'data-focus="core"',
+        'data-focus="security"',
+        'data-focus="systems"',
+    ):
+        if focus_tab not in home:
+            raise SystemExit(f"The Home profile console is missing its {focus_tab} tab.")
+    if 'id="focus-panel"' not in home or 'src="/assets/js/home.js' not in home:
+        raise SystemExit("The Home profile console is missing its content panel or interaction script.")
+    style_source = (ROOT / "assets/css/style.css").read_text(encoding="utf-8")
+    if "grid-template-columns:minmax(0,1fr) minmax(360px,.82fr)" not in style_source:
+        raise SystemExit("The desktop Home hero must restore its two-column profile-console layout.")
+    if ".hero-console{width:min(620px,100%)" not in style_source:
+        raise SystemExit("The responsive Home hero console layout is missing.")
     if experience.count("DUAL DEGREE") != 2:
         raise SystemExit("Both July 2021 B.Sc. cards must be labelled as a dual degree.")
 
