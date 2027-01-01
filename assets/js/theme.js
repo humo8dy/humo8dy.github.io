@@ -22,7 +22,8 @@
       meta.name = "theme-color";
       document.head.appendChild(meta);
     }
-    meta.content = value === "light" ? "#f5f8f6" : "#080b10";
+    if (!meta.dataset.themeDarkColor) meta.dataset.themeDarkColor = meta.content || "#080b10";
+    meta.content = value === "light" ? "#f5f8f6" : meta.dataset.themeDarkColor;
     document.querySelectorAll(".theme-toggle").forEach(function (button) {
       var next = value === "dark" ? "light" : "dark";
       button.setAttribute("aria-label", "Switch to " + next + " theme");
