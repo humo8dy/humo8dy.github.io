@@ -429,11 +429,11 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
 
     if route == "/projects/":
         page.wait_for_function(
-            "document.querySelectorAll('#featured-project-grid .project-accent, #projects-grid .project-accent').length === 10",
+            "document.querySelectorAll('#featured-project-grid .project-accent, #projects-grid .project-accent').length === 8",
             timeout=5000,
         )
         numbers = page.locator("#featured-project-grid .project-accent, #projects-grid .project-accent").all_inner_texts()
-        if numbers != [f"{index:02d}" for index in range(1, 11)]:
+        if numbers != [f"{index:02d}" for index in range(1, 9)]:
             raise AssertionError(f"Dynamic project numbers are not unique and sequential: {numbers}")
         page.wait_for_function(
             "document.querySelectorAll('#github-heatmap .contribution-cell:not(.is-outside-range)').length === 365",
@@ -450,7 +450,7 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
         """() => {
           const selectors = [
             "main", "main h1", ".topbar", ".kb-topbar-inner", ".hero",
-            ".page-intro", ".home-experience-grid", ".projects-grid",
+            ".page-intro", ".home-achievements-grid", ".projects-grid",
             ".project-featured-grid", ".timeline", ".tracks-grid",
             ".contact-layout-refined", ".kb-shell", ".kb-explorer",
             ".kb-sidebar", ".kb-main-panel", ".kb-results", ".kb-article-layout"
@@ -522,23 +522,17 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
     if metrics["headingSize"] < 28:
         raise AssertionError(f"Primary heading is not immediately readable at {width}px on {route}: {metrics}")
     if route == "/":
-        hero_notice = page.locator(".hero-availability-panel .availability-note")
-        expected_notice = (
-            "Egypt-based · Open to international relocation (including Canada) · "
-            "Notice period: 1 month"
-        )
-        if hero_notice.count() != 1 or hero_notice.inner_text().strip() != expected_notice:
-            raise AssertionError(f"Homepage hero notice period is not the approved text at {width}px.")
-        notice_occurrences = page.locator('[data-site-config="noticePeriod"]').evaluate_all(
-            "elements => elements.map(element => ({tag:element.tagName.toLowerCase(), className:element.className, text:element.textContent.trim(), visible:getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden'}))"
-        )
-        shared_notice = page.evaluate("window.SITE_CONFIG?.noticePeriod || null")
-        if shared_notice != "1 month" or len(notice_occurrences) != 2 or any(
-            item["text"] != shared_notice or not item["visible"] for item in notice_occurrences
-        ):
-            raise AssertionError(f"Homepage notice period instances do not share the configured value: config={shared_notice}, occurrences={notice_occurrences}")
-        if width == 390:
-            print(f"NOTICE / — Home: {notice_occurrences}")
+        availability_badge = page.locator(".hero-availability-panel .availability-badge")
+        if availability_badge.count() != 1 or availability_badge.inner_text().strip() != "Open to discussing opportunities":
+            raise AssertionError(f"Homepage availability badge is incorrect at {width}px.")
+        home_text = page.locator("body").inner_text()
+        if "OPEN TO WORK" in home_text or "Notice period:" in home_text or "Notice:" in home_text:
+            raise AssertionError("Homepage still displays the retired availability or notice-period wording.")
+        if page.locator('[data-site-config="noticePeriod"]').count() or page.evaluate("window.SITE_CONFIG?.noticePeriod !== undefined"):
+            raise AssertionError("Homepage still exposes a notice-period configuration or binding.")
+        footer_text = page.locator(".footer-availability").inner_text()
+        if "Open to discussing opportunities" not in footer_text or "Notice" in footer_text:
+            raise AssertionError("Homepage footer availability wording is incorrect.")
         kofi_link = page.locator('.social-icon-bar a[href="https://ko-fi.com/humo8dy"]')
         if kofi_link.count() != 1 or not kofi_link.is_visible():
             raise AssertionError(f"Homepage Ko-fi footer link is not rendered at {width}px.")
@@ -549,18 +543,19 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
             "element => { const r = element.getBoundingClientRect(); return {left:r.left, right:r.right, width:r.width, height:r.height}; }"
         )
         if link_rect["width"] <= 0 or link_rect["height"] <= 0 or link_rect["left"] < 0 or link_rect["right"] > width + 1:
-            raise AssertionError(f"Homepage Ko-fi footer link is clipped or outside the viewport at {width}px: {link_rect}")
+            raise AssertionError(f"Homepage Ko-fi link is clipped or outside the viewport at {width}px: {link_rect}")
     if route == "/contact/":
-        notice_occurrences = page.locator('[data-site-config="noticePeriod"]').evaluate_all(
-            "elements => elements.map(element => ({tag:element.tagName.toLowerCase(), className:element.className, text:element.textContent.trim(), visible:getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden'}))"
-        )
-        shared_notice = page.evaluate("window.SITE_CONFIG?.noticePeriod || null")
-        if shared_notice != "1 month" or len(notice_occurrences) != 2 or any(
-            item["text"] != shared_notice or not item["visible"] for item in notice_occurrences
-        ):
-            raise AssertionError(f"Contact notice period instances do not share the configured value: config={shared_notice}, occurrences={notice_occurrences}")
-        if width == 390:
-            print(f"NOTICE /contact/ — Contact: {notice_occurrences}")
+        availability_badge = page.locator(".availability-panel .availability-badge")
+        if availability_badge.count() != 1 or availability_badge.inner_text().strip() != "Open to discussing opportunities":
+            raise AssertionError(f"Contact availability badge is incorrect at {width}px.")
+        contact_text = page.locator("body").inner_text()
+        if "OPEN TO WORK" in contact_text or "Notice period:" in contact_text or "Notice:" in contact_text:
+            raise AssertionError("Contact still displays the retired availability or notice-period wording.")
+        if page.locator('[data-site-config="noticePeriod"]').count() or page.evaluate("window.SITE_CONFIG?.noticePeriod !== undefined"):
+            raise AssertionError("Contact still exposes a notice-period configuration or binding.")
+        footer_text = page.locator(".footer-availability").inner_text()
+        if "Open to discussing opportunities" not in footer_text or "Notice" in footer_text:
+            raise AssertionError("Contact footer availability wording is incorrect.")
         contact_heading = page.locator("#contact-title")
         style = contact_heading.evaluate(
             "element => ({opacity: getComputedStyle(element).opacity, filter: getComputedStyle(element).filter})"
@@ -641,9 +636,10 @@ def check_private_provisioning_project(browser, base_url: str) -> None:
     stage_count = page.locator(".case-study-flow > li").count()
     if stage_count != 5:
         raise AssertionError(f"Expected five architecture stages on the case-study page; found {stage_count}.")
-    privacy_note = page.locator(".private-case-note").inner_text()
-    if "source code" not in privacy_note.lower() or "real network parameters" not in privacy_note.lower():
-        raise AssertionError("Private case-study confidentiality note is incomplete.")
+    case_text = page.locator("body").inner_text().lower()
+    for phrase in ("nda-safe", "without disclosing", "without revealing", "client-specific network details", "operator-specific templates", "real network parameters"):
+        if phrase in case_text:
+            raise AssertionError(f"Retired defensive wording remains in the 3G case study: {phrase}")
     if errors:
         raise AssertionError(f"Browser errors on the private provisioning project: {errors}")
     print("PASS private provisioning project: filter, source-free dialog, five-stage flow and NDA-safe case-study route.")
