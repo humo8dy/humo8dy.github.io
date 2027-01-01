@@ -34,7 +34,9 @@ A zero-build static website designed for GitHub Pages. It uses HTML, CSS and van
 │   └── data/
 │       └── github-activity.json
 ├── case-studies/
-│   └── sccp-gt-inspector/
+│   ├── sccp-gt-inspector/
+│   │   └── index.html
+│   └── msc-dt-generator/
 │       └── index.html
 ├── scripts/
 │   └── build_github_activity.py
@@ -115,10 +117,11 @@ The workflow requires repository Actions permissions that allow **Read and write
 
 ## Engineering case study
 
-A standalone engineering case study for **SCCP GT Inspector** is available at
-[`/case-studies/sccp-gt-inspector/`](https://humo8dy.github.io/case-studies/sccp-gt-inspector/).
-It documents the shared C++17 architecture, parsing and audit pipeline, platform front ends,
-validation scope, published release and synthetic-data handling notes.
+Engineering case studies are available for **SCCP GT Inspector** at
+[`/case-studies/sccp-gt-inspector/`](https://humo8dy.github.io/case-studies/sccp-gt-inspector/) and **MSC DT Generator** at
+[`/case-studies/msc-dt-generator/`](https://humo8dy.github.io/case-studies/msc-dt-generator/).
+The MSC DT Generator case study documents its owner-confirmed MSC operations scope and keeps
+unverified implementation details and confidential operational data out of the public description.
 
 ## GitHub activity dashboard
 
