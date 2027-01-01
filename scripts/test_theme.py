@@ -17,7 +17,7 @@ BASE_URL = "http://127.0.0.1:8765"
 ROUTES = [
     "/", "/experience/", "/projects/",
     "/case-studies/sccp-gt-inspector/",
-    "/case-studies/3g-cell-provisioning/",
+    "/case-studies/msc-dt-generator/",
     "/ctfs/",
     "/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/",
     "/ctfs/root-me/network/wpa3-sae/",
@@ -126,7 +126,7 @@ def run() -> int:
                         if page.evaluate("getComputedStyle(document.documentElement).colorScheme") != "dark":
                             raise AssertionError(f"{route}: dark color-scheme is not active.")
                         check_overflow(page, route, width, "dark")
-                        screenshot_routes = {"/", "/case-studies/sccp-gt-inspector/", "/ctfs/", "/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/", "/ctfs/root-me/network/wpa3-sae/"}
+                        screenshot_routes = {"/", "/projects/", "/case-studies/sccp-gt-inspector/", "/case-studies/msc-dt-generator/", "/ctfs/", "/ctfs/cybertalents/threat-hunting/powershell-event-log-hunter/", "/ctfs/root-me/network/wpa3-sae/"}
                         if width in (390, 1440) and route in screenshot_routes:
                             slug = route.strip("/").replace("/", "-") or "home"
                             page.screenshot(path=str(screenshots / f"{slug}-{width}-dark.png"), full_page=True)
@@ -177,6 +177,15 @@ def run() -> int:
                             bounds = dialog.bounding_box()
                             if not bounds or bounds["x"] < -1 or bounds["y"] < -1 or bounds["x"] + bounds["width"] > width + 1 or bounds["y"] + bounds["height"] > height + 1:
                                 raise AssertionError(f"SCCP dialog is clipped in light mode at {width}px: {bounds}")
+                            page.locator(".dialog-close").click()
+                            dialog.wait_for(state="hidden")
+                            msc_opener = page.locator('button[data-project-id="msc-dt-generator"]').first
+                            msc_opener.click()
+                            dialog.wait_for(state="visible")
+                            if dialog.locator("#dialog-title").inner_text().strip() != "MSC DT Generator":
+                                raise AssertionError("MSC DT Generator dialog title is incorrect in light mode.")
+                            if not dialog.locator('a[href="/case-studies/msc-dt-generator/"]').is_visible():
+                                raise AssertionError("MSC DT Generator case-study link is missing in light mode.")
                             page.locator(".dialog-close").click()
                             dialog.wait_for(state="hidden")
                             check_overflow(page, route, width, "light")

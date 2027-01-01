@@ -54,6 +54,20 @@ def main() -> int:
         raise SystemExit("Project filters no longer initialize the interactive project cards.")
     if "visibleProjects.indexOf(project)" not in controller:
         raise SystemExit("Featured and regular project cards must share one sequential numbering source.")
+    msc_data = re.search(r'\bid:\s*"msc-dt-generator",[\s\S]*?(?=\n  \]\};)', data)
+    msc_card = re.search(r'<article id="project-msc-dt-generator"[\s\S]*?</article>', fallback_html)
+    if not msc_data or not msc_card:
+        raise SystemExit("MSC DT Generator is missing from the data source or static project-card fallback.")
+    for capability in ("Cell Definition", "Define Outer LACs", "Monthly Accounting", "Access Migration"):
+        if capability not in msc_data.group(0) or capability not in msc_card.group(0):
+            raise SystemExit(f"MSC DT Generator is missing the owner-confirmed capability: {capability}")
+    card_title = re.search(r'<h3>(.*?)</h3>', msc_card.group(0), flags=re.S)
+    if "3g-cell-provisioning-generator" in data or not card_title or html.unescape(card_title.group(1)).strip() != "MSC DT Generator":
+        raise SystemExit("The current project card title or data identity is stale.")
+    if 'caseStudyLink: "/case-studies/msc-dt-generator/"' not in msc_data.group(0):
+        raise SystemExit("MSC DT Generator data does not link to its canonical case study.")
+    if "v1." in msc_data.group(0) or "VERSION" in msc_card.group(0):
+        raise SystemExit("MSC DT Generator must not show an unverified version.")
     project_numbers = re.findall(r'<span class="project-accent">(\d+)</span>', fallback_html)
     if project_numbers != [f"{index:02d}" for index in range(1, len(source_ids) + 1)]:
         raise SystemExit(f"Project card numbering is not sequential and unique: {project_numbers}")
@@ -390,8 +404,19 @@ def main() -> int:
     if "IF THIS WRITE-UP HELPED YOU, YOU CAN" not in ctf_template or "SUPPORT MORE OF THEM ON KO-FI" not in ctf_template:
         raise SystemExit("CTF write-up footer is missing the helpful-reader support sentence.")
     sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-    if "<lastmod>2026-12-31</lastmod>" not in sitemap or "https://humo8dy.github.io/case-studies/3g-cell-provisioning/" not in sitemap:
-        raise SystemExit("Sitemap is missing the new provisioning case study or has a stale lastmod date.")
+    canonical_case = "https://humo8dy.github.io/case-studies/msc-dt-generator/"
+    if "<lastmod>2027-01-01</lastmod>" not in sitemap or canonical_case not in sitemap or "https://humo8dy.github.io/case-studies/3g-cell-provisioning/" in sitemap:
+        raise SystemExit("Sitemap is missing the MSC DT Generator canonical route or still lists the old route.")
+    old_case = (ROOT / "case-studies/3g-cell-provisioning/index.html").read_text(encoding="utf-8")
+    if 'http-equiv="refresh" content="0; url=/case-studies/msc-dt-generator/"' not in old_case or f'<link rel="canonical" href="{canonical_case}">' not in old_case:
+        raise SystemExit("The former 3G case-study URL is not a clean redirect to the MSC DT Generator canonical route.")
+    if 'window.location.replace("/case-studies/msc-dt-generator/")' not in old_case or "case-study-main" in old_case:
+        raise SystemExit("The old case-study URL must redirect without retaining a second full case-study copy.")
+    msc_case = (ROOT / "case-studies/msc-dt-generator/index.html").read_text(encoding="utf-8")
+    if f'<link rel="canonical" href="{canonical_case}">' not in msc_case or "MSC DT Generator" not in msc_case:
+        raise SystemExit("The MSC DT Generator case study is missing its canonical metadata or title.")
+    if "validation and preview behavior" not in msc_case or "not been independently verified" not in msc_case:
+        raise SystemExit("The MSC case study must explicitly bound unverified validation and preview claims.")
 
     expected_linkedin = "https://www.linkedin.com/in/hussain-mohamed-eg/"
     incorrect_linkedin = sorted({href for href in linkedin_hrefs if href != expected_linkedin})

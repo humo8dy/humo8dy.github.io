@@ -187,7 +187,7 @@
       ${architectureFlow}
       ${Array.isArray(project.takeaways) && project.takeaways.length ? `<div class="dialog-detail dialog-takeaways"><b>KEY CAPABILITIES / IMPLEMENTATION</b><ul>${project.takeaways.map((item) => `<li>${escapeHTML(item)}</li>`).join("")}</ul></div>` : ""}
       <div class="tag-row">${project.tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>
-      ${project.notice ? `<div class="dialog-notice"><b>DATA HANDLING /</b>${escapeHTML(project.notice)}</div>` : ""}
+      ${project.notice ? `<div class="dialog-notice"><b>${escapeHTML(project.noticeLabel || "DATA HANDLING /")}</b>${escapeHTML(project.notice)}</div>` : ""}
       <div class="dialog-links">
         ${project.link ? `<a class="dialog-link" href="${escapeHTML(project.link)}" ${linkAttrs}>${escapeHTML(project.linkLabel || "Open project")} <span>↗</span></a>` : ""}
         ${project.releaseLink ? `<a class="dialog-link dialog-link-secondary" href="${escapeHTML(project.releaseLink)}" ${releaseLinkAttrs}>${escapeHTML(project.releaseLinkLabel || "Browse releases")} <span>↗</span></a>` : ""}
