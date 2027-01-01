@@ -209,6 +209,7 @@ window.PORTFOLIO_DATA = {
         "Generate the Access Migration DT.",
         "Keep generated outputs subject to engineer review and the normal operational change process."
       ],
+      noticeLabel: "SCOPE / VERIFICATION /",
       notice: "Private/internal tool. This portfolio entry is limited to owner-confirmed capabilities. Current input formats, validation and preview behavior, export formats, interfaces, release status and version have not been independently verified. No live-network connection or command-execution capability is claimed.",
       author: "Engineering case study / Hussain Mohamed (humo8dy)",
       caseStudyLink: "/case-studies/msc-dt-generator/",
