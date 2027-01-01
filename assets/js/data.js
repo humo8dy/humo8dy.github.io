@@ -4,8 +4,8 @@ window.PORTFOLIO_DATA = {
     core: {
       label: "[01] PRIMARY DOMAIN",
       title: "CS / IMS Voice Core",
-      body: "Engineering toward Solution Architecture through end-to-end CS Core, IMS and PS design, multi-vendor integration, change governance and service assurance across Ericsson and Huawei.",
-      tags: ["CS Core / IMS / PS", "VoLTE / VoNR", "5G NSA / SA", "Ericsson × Huawei"]
+      body: "Hands-on scope across CS Core, IMS, PS and VoLTE, with familiarity in VoNR and 5G SA; multi-vendor integration and service assurance across Ericsson and Huawei.",
+      tags: ["CS Core / IMS / PS", "VoLTE / 5G NSA", "Familiarity: VoNR / 5G SA", "Ericsson × Huawei"]
     },
     security: {
       label: "[02] SECURITY RESEARCH",
@@ -84,67 +84,25 @@ window.PORTFOLIO_DATA = {
       symbol: "ER"
     },
     {
-      id: "orange-egypt-cs-ims",
-      title: "Orange Egypt — CS / IMS Integration",
-      eyebrow: "HUAWEI / CORE INTEGRATION",
-      type: "OPERATOR DELIVERY / EGYPT",
+      id: "telecom-operator-cs-ims",
+      title: "Regional CS / IMS Delivery & Support",
+      eyebrow: "HUAWEI / REGIONAL DELIVERY & SUPPORT",
+      type: "TELECOM OPERATORS / EGYPT & TUNISIA",
       category: "telecom-delivery",
       categories: ["telecom-delivery"],
-      summary: "Multi-node CS / IMS integration, parameter design, software upgrades and Acceptance Test Procedures across the operator core environment.",
-      tags: ["CS / IMS", "ATP", "MSOFTX3000", "UMG8900", "ATS / CSCF", "SIP / Diameter"],
-      detail: "Huawei delivery engagement supporting Orange Egypt core-network integration. The recorded scope includes multi-node CS / IMS integration, parameter design, software upgrades and Acceptance Test Procedures.",
-      architecture: "Delivery planning → node and parameter preparation → integration and software activities → ATP → service validation and handover.",
+      summary: "CS / IMS integration, parameter design, core hardware and capacity delivery, software upgrades, acceptance testing, service support and interworking across telecom operators in Egypt and Tunisia.",
+      tags: ["CS / IMS", "Integration & Delivery", "Hardware & Capacity", "Software Upgrades", "ATP", "Call Flows", "Roaming / Interworking", "MSOFTX3000", "UMG8900", "ATS / CSCF", "SIP / Diameter"],
+      detail: "Huawei delivery and operator-support scope across telecom operators in Egypt and Tunisia. Work includes multi-node CS / IMS integration, parameter design, core hardware and capacity delivery, license activities, software upgrades, Acceptance Test Procedures, voice-service issue follow-up, live call-flow verification and roaming / handover interworking troubleshooting.",
+      architecture: "Delivery planning → node and parameter preparation → hardware / capacity readiness → integration and software activities → ATP and call-flow validation → service support and handover.",
       takeaways: [
         "Multi-node CS / IMS integration and parameter design.",
-        "Software upgrades and Acceptance Test Procedures.",
-        "Work across MSOFTX3000, UMG8900, ATS / CSCF and SIP / Diameter contexts."
+        "Core hardware, license and capacity activities plus software upgrades.",
+        "Acceptance testing, voice-service support, call-flow verification, roaming and handover interworking."
       ],
-      author: "Delivery engagement / Huawei",
+      author: "Regional delivery and support / Huawei",
       link: "/experience/",
-      linkLabel: "View Huawei experience",
-      symbol: "OE"
-    },
-    {
-      id: "telecom-egypt-cs-ims",
-      title: "Telecom Egypt — Core Delivery",
-      eyebrow: "HUAWEI / CORE DELIVERY",
-      type: "OPERATOR DELIVERY / EGYPT",
-      category: "telecom-delivery",
-      categories: ["telecom-delivery"],
-      summary: "Core CS / IMS hardware delivery, license and capacity expansions, acceptance testing and service validation.",
-      tags: ["CS / IMS", "Capacity Expansion", "Hardware", "Licensing", "ATP"],
-      detail: "Huawei core-delivery engagement for Telecom Egypt. The recorded scope includes hardware delivery, license and capacity expansion, acceptance testing and service validation.",
-      architecture: "Hardware and license readiness → capacity expansion → acceptance testing → service validation and delivery closure.",
-      takeaways: [
-        "Core CS / IMS hardware delivery.",
-        "License and capacity expansion activities.",
-        "Acceptance testing and service validation."
-      ],
-      author: "Delivery engagement / Huawei",
-      link: "/experience/",
-      linkLabel: "View Huawei experience",
-      symbol: "TE"
-    },
-    {
-      id: "tunisie-telecom-cs-ims",
-      title: "Tunisie Telecom — CS / IMS Integration & Support",
-      eyebrow: "TUNISIE TELECOM / SUPPORT & REGIONAL INTEGRATION",
-      type: "CS / IMS / OPERATOR SUPPORT & DELIVERY",
-      category: "telecom-delivery",
-      categories: ["telecom-delivery"],
-      summary: "Combined CS / IMS operator-side support and Huawei regional integration, including voice-service issue follow-up, node integration, live call-flow verification, roaming and handover interworking troubleshooting.",
-      tags: ["CS / IMS", "Customer Support", "Regional Integration", "Voice Services", "Call Flows", "Roaming", "Interworking", "Issue Follow-up"],
-      detail: "The recorded scope combines operator-side Customer Support Engineer work for Tunisie Telecom—voice-service issue triage and technical follow-up—with Huawei regional integration covering CS / IMS nodes, live call-flow verification, roaming and handover interworking troubleshooting.",
-      architecture: "Voice-service issue → service triage → CS / IMS node integration → live call-flow verification → roaming / handover interworking checks → technical follow-up.",
-      takeaways: [
-        "Operator-side CS / IMS voice-service support, issue triage and technical follow-up.",
-        "Huawei CS / IMS node integration and live call-flow verification.",
-        "Roaming and handover interworking troubleshooting."
-      ],
-      author: "Operator support / Huawei regional integration · Tunisie Telecom",
-      link: "/experience/",
-      linkLabel: "View Huawei / operator experience",
-      symbol: "TT"
+      linkLabel: "View full Huawei timeline",
+      symbol: "CS"
     },
     {
       id: "huawei-etac-tac-support",
@@ -234,8 +192,8 @@ window.PORTFOLIO_DATA = {
       categories: ["software-engineering", "tooling", "core-network"],
       summary: "A C++17 batch provisioning utility that converts structured CSV / XLSX input sheets into validated DT-style batch definitions for 3G cells in circuit-switched core switching environments—reducing manual data-entry risk and accelerating rollout preparation.",
       tags: ["Core Network", "Telecom Tooling", "C++17", "Automation", "3G Provisioning", "CSV / XLSX"],
-      detail: "An internally developed C++17 utility for preparing 3G cell provisioning batches from structured tabular input. It validates the input before generating deterministic DT-style definition scripts and provides a dry-run review with a summary report before execution. This public case study describes only the generalized engineering workflow.",
-      architecture: "CSV / XLSX tabular input → schema, mandatory-field, format and duplicate validation → C++17 template engine → deterministic dry-run audit report → reviewed DT-style provisioning script batch.",
+      detail: "An internal C++17 utility for preparing 3G cell-provisioning batches from structured CSV / XLSX input. It validates required fields and duplicates, generates repeatable DT-style definitions, and supports dry-run review and summary reporting.",
+      architecture: "CSV / XLSX tabular input → schema, required-field and duplicate validation → C++17 generation → deterministic DT-style definitions → dry-run review and summary report.",
       architectureFlow: [
         { title: "Tabular Input", detail: "Structured CSV / XLSX sheets" },
         { title: "Schema & Duplicate Validation", detail: "Required fields, format sanity and duplicate checks" },
@@ -248,10 +206,9 @@ window.PORTFOLIO_DATA = {
         "Check mandatory fields, format sanity rules and duplicate cell entries up front to catch data-entry issues during preparation rather than during manual command assembly.",
         "Generate consistent DT-style batch definitions through a C++17 template engine, keeping output deterministic for equivalent validated input.",
         "Provide a dry-run review workflow and summary reporting before the generated batch is handed over for controlled execution.",
-        "Keep the project source, operator-specific templates and real network parameters private; the public case study uses generalized architecture and synthetic concepts only."
+        "Keep generated batches reviewable through deterministic output and a dry-run report."
       ],
       author: "Engineering case study / Hussain Mohamed (humo8dy)",
-      notice: "Private / internal tool. Source code, operator-specific templates and real network parameters are intentionally not published. This showcase describes a generalized engineering workflow using synthetic concepts only and contains no customer identifiers or live network data.",
       caseStudyLink: "/case-studies/3g-cell-provisioning/",
       caseStudyLabel: "Architecture / Case Study",
       symbol: "3G"

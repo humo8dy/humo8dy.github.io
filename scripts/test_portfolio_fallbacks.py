@@ -39,11 +39,13 @@ def main() -> int:
         raise SystemExit(f"Expected {len(source_ids)} expandable static project details; found {details_count}.")
     if '<noscript>' not in page or "Interactive filters and project dialogs require JavaScript." not in page:
         raise SystemExit("The Projects page should explain its no-JavaScript fallback.")
-    if "Tunisie Telecom — CS / IMS Integration &amp; Support" not in fallback_html or "Tunisie Telecom — CS / IMS Integration & Support" not in data:
-        raise SystemExit("The merged Tunisie Telecom CS / IMS integration and support card is missing.")
-    tunisie_cards = re.findall(r'<article id="project-tunisie-telecom-[^"]+"', fallback_html)
-    if len(tunisie_cards) != 1 or "Regional Integration" not in fallback_html or "Customer Support" not in fallback_html:
-        raise SystemExit("Tunisie Telecom support and regional integration must appear together in one project card.")
+    if "Regional CS / IMS Delivery &amp; Support" not in fallback_html or "telecom operators in Egypt and Tunisia" not in fallback_html or "telecom operators in Egypt and Tunisia" not in data:
+        raise SystemExit("The aggregated, anonymized regional CS / IMS engagement card is missing.")
+    if 'project-telecom-operator-cs-ims' not in fallback_html:
+        raise SystemExit("The aggregated regional telecom project card is missing.")
+    for customer_name in ("Orange Egypt", "Telecom Egypt", "Tunisie Telecom"):
+        if customer_name in fallback_html or customer_name in data:
+            raise SystemExit(f"An individual customer name remains in public project content: {customer_name}")
     if "project-static-details" not in styles:
         raise SystemExit("Static project details do not have the dedicated fallback styles.")
     if 'src="/assets/js/data.js?' not in page or 'src="/assets/js/projects.js?' not in page:
@@ -64,6 +66,8 @@ def main() -> int:
     transition = "Career Transition &amp; Professional Development"
     if transition not in experience or "Oct 2024 – Mar 2025" not in experience:
         raise SystemExit("The approved career-transition entry is missing from the Experience timeline.")
+    if "Short-term role outside core networks, followed by a focused job search and CTF practice." not in experience:
+        raise SystemExit("The concise approved career-transition description is missing.")
     internship_note = "Ran Mar–Jun 2022, alongside the start of the Huawei core role."
     if internship_note not in experience:
         raise SystemExit("The Huawei internship/core-role date overlap is not explained factually.")
@@ -106,10 +110,21 @@ def main() -> int:
         raise SystemExit("The Projects SCCP card must show TELECOM TOOLING once.")
     if "CORE NETWORK / SS7 / SIGTRAN / C++17" not in sccp_project_card.group(1):
         raise SystemExit("The Projects SCCP card must retain its SS7 / SIGTRAN context.")
-    if transition not in home or "Oct 2024 – Mar 2025" not in home:
-        raise SystemExit("The approved career-transition entry is missing from the homepage snapshot.")
-    if "ARCHITECTURE EVIDENCE" not in home:
-        raise SystemExit("The homepage architecture evidence section is missing.")
+    if transition in home or "Oct 2024 – Mar 2025" in home or "home-experience-section" in home:
+        raise SystemExit("The homepage should not repeat the full professional timeline.")
+    if "architecture-evidence-section" in home or "ARCHITECTURE EVIDENCE" in home:
+        raise SystemExit("The former homepage architecture evidence block should remain off Home.")
+    if home.count('class="home-achievement-card reveal"') != 3:
+        raise SystemExit("The homepage must show exactly three key achievement cards.")
+    if home.count("C08") != 1 or home.count("~12") != 1:
+        raise SystemExit("Home must mention the node count and C08 recovery once each.")
+    if experience.count("C08") != 1 or experience.count("~12") != 1:
+        raise SystemExit("Experience must mention the node count and C08 recovery once each.")
+    for customer_name in ("Orange Egypt", "Telecom Egypt", "Tunisie Telecom"):
+        if customer_name in home or customer_name in experience:
+            raise SystemExit(f"An individual customer name remains in public content: {customer_name}")
+    if "I use Arch btw" not in home:
+        raise SystemExit("The exact Arch Linux line must remain on Home.")
     if experience.count("DUAL DEGREE") != 2:
         raise SystemExit("Both July 2021 B.Sc. cards must be labelled as a dual degree.")
 
@@ -120,29 +135,20 @@ def main() -> int:
     if "Download CV (PDF)" not in home or "Download CV (PDF)" not in not_found:
         raise SystemExit("Direct CV PDF links are missing from the homepage hero/footer or 404 page.")
     site_config = (ROOT / "assets/js/site-config.js").read_text(encoding="utf-8")
-    if 'noticePeriod: "1 month"' not in site_config:
-        raise SystemExit("Shared site config must define the notice period once as 1 month.")
+    if "noticePeriod" in site_config:
+        raise SystemExit("The shared config must no longer publish a notice period.")
     if 'cvPdfPath: "/assets/Hussain_Mohamed_CV.pdf"' not in site_config:
         raise SystemExit("Shared site config must retain the stable public CV asset path.")
     for relative in ("index.html", "contact/index.html"):
         markup = (ROOT / relative).read_text(encoding="utf-8")
-        if 'data-site-config="noticePeriod"' not in markup:
-            raise SystemExit(f"Notice period is not bound to the shared config: {relative}")
+        if 'data-site-config="noticePeriod"' in markup or "noticePeriod" in markup:
+            raise SystemExit(f"An old notice-period binding remains: {relative}")
+        if "Open to discussing opportunities" not in markup:
+            raise SystemExit(f"The updated availability wording is missing: {relative}")
+        if "OPEN TO WORK" in markup or "Notice period:" in markup or "Notice:" in markup:
+            raise SystemExit(f"Old availability or notice-period wording remains: {relative}")
         if 'data-site-config-href="cvPdfPath"' not in markup:
             raise SystemExit(f"CV link is not bound to the shared config: {relative}")
-    not_found = (ROOT / "404.html").read_text(encoding="utf-8")
-    if 'href="/contact/"' not in not_found:
-        raise SystemExit("The custom 404 navigation must include Contact.")
-
-    approved_hero_notice = (
-        "Egypt-based · Open to international relocation (including Canada) · "
-        'Notice period: <strong data-site-config="noticePeriod">1 month</strong>'
-    )
-    hero_start = home.find('<div class="hero-availability-panel">')
-    hero_end = home.find('<p class="hero-intro', hero_start)
-    hero_panel = home[hero_start:hero_end] if hero_start >= 0 and hero_end > hero_start else ""
-    if approved_hero_notice not in hero_panel or "[TODO" in hero_panel:
-        raise SystemExit("Homepage hero must display the approved one-month notice period without a TODO marker.")
 
     # Scan every public HTML page for unfinished editorial placeholders, not only the hero.
     placeholder_patterns = (

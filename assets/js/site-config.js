@@ -3,7 +3,6 @@
 
   // Single source of truth for recurring public profile values and linked assets.
   const config = Object.freeze({
-    noticePeriod: "1 month",
     cvPdfPath: "/assets/Hussain_Mohamed_CV.pdf"
   });
 
