@@ -348,10 +348,36 @@ def check_mobile_explorer(browser, base_url: str) -> None:
 
     search = page.locator("#kb-search")
     select = page.locator("#kb-platform")
-    for label, control in (("search", search), ("platform selector", select)):
+    category_select = page.locator("#kb-category")
+    for label, control in (("search", search), ("platform selector", select), ("category selector", category_select)):
         box = control.bounding_box()
         if not box or box["height"] < 44 or box["width"] > 390:
             raise AssertionError(f"Mobile CTF {label} control has an unusable size: {box}")
+
+    page.wait_for_function(
+        "Array.from(document.querySelectorAll('#kb-platform option')).some(option => option.textContent.trim() === 'Root-Me')",
+        timeout=5000,
+    )
+    select.select_option(label="Root-Me")
+    page.wait_for_function(
+        "document.querySelectorAll('#kb-results a.kb-result').length === 3",
+        timeout=5000,
+    )
+    page.wait_for_function(
+        "Array.from(document.querySelectorAll('#kb-category option')).some(option => option.textContent.trim() === 'Network')",
+        timeout=5000,
+    )
+    category_select.select_option(label="Network")
+    page.wait_for_function(
+        "document.querySelectorAll('#kb-results a.kb-result').length === 2",
+        timeout=5000,
+    )
+    select.select_option(label="All platforms")
+    category_select.select_option(label="All categories")
+    page.wait_for_function(
+        "document.querySelectorAll('#kb-results a.kb-result').length === 31",
+        timeout=5000,
+    )
 
     visible_filters = page.locator("#kb-filters .kb-filter:visible")
     if visible_filters.count() == 0:
@@ -589,6 +615,23 @@ def check_responsive_layout(browser, base_url: str, route: str, width: int) -> N
         raise AssertionError(f"Important text is clipped at {width}px on {route}: {metrics['clippedText']}")
     if metrics["headingSize"] < 28:
         raise AssertionError(f"Primary heading is not immediately readable at {width}px on {route}: {metrics}")
+    if width <= 400:
+        touch_selectors = []
+        if route in {"/", "/experience/"}:
+            touch_selectors.append(".console-tab")
+        if route == "/projects/":
+            touch_selectors.extend([".filter-btn:visible", ".command-trigger", ".project-inspect:visible", ".project-open:visible"])
+        if route == "/contact/":
+            touch_selectors.append(".contact-primary-actions .button:visible")
+        if route in {"/", "/experience/", "/projects/", "/contact/"}:
+            touch_selectors.append(".menu-toggle")
+        for selector in touch_selectors:
+            for control in page.locator(selector).all():
+                if not control.is_visible():
+                    continue
+                box = control.bounding_box()
+                if not box or box["height"] < 44 or box["width"] < 24:
+                    raise AssertionError(f"Mobile control is below the required tap target at {width}px on {route}: {selector}: {box}")
     if width <= 400 and route.startswith("/ctfs/") and route != "/ctfs/":
         for selector in (".kb-toc-list a", ".kb-prev-next a", ".kb-raw-link"):
             controls = page.locator(selector)
