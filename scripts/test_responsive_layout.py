@@ -18,7 +18,7 @@ ROUTES = [
     ("/", 200, "website"),
     ("/experience/", 200, "website"),
     ("/projects/", 200, "website"),
-    ("/case-studies/sccp-gt-inspector/", 200, "website"),
+    ("/case-studies/sccp-gt-inspector/", 200, "article"),
     ("/ctfs/", 200, "website"),
     ("/ctfs/cybertalents/threat-hunting/captcha-engineering/", 200, "article"),
     ("/ctfs/cybertalents/threat-hunting/safe-stage-2-retrieval-script/", 200, "article"),
