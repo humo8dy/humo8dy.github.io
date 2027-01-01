@@ -213,7 +213,7 @@ def check_msc_case_study(page, width: int) -> None:
         raise AssertionError("MSC case study: expected four owner-confirmed capability cards.")
     if "3G Cell Provisioning Batch Generator" not in page.locator("#evolution").inner_text():
         raise AssertionError("MSC case study: the original project evolution is not documented.")
-    if "not independently verified" not in page.locator("#limitations").inner_text():
+    if "not been independently verified" not in page.locator("#limitations").inner_text():
         raise AssertionError("MSC case study: unverified implementation details are not disclosed.")
 
 
