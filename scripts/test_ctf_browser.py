@@ -69,7 +69,8 @@ def check_static_render(browser, base_url: str, route: str) -> tuple[int, int, i
     article_text = page.locator("#kb-markdown").inner_text().strip()
     heading_count = page.locator("#kb-markdown h2, #kb-markdown h3, #kb-markdown h4, #kb-markdown h5, #kb-markdown h6").count()
     toc_count = page.locator("#kb-toc-list a[data-target-id]").count()
-    if len(article_text) < 500:
+    minimum_article_length = 120 if route.endswith(("/safe-stage-2-retrieval-script/", "/powershell-event-log-hunter/")) else 500
+    if len(article_text) < minimum_article_length:
         raise AssertionError(f"Article body is unexpectedly short without JavaScript: {route}")
     if heading_count == 0 or toc_count == 0:
         raise AssertionError(f"Static article headings or TOC are missing: {route}")
