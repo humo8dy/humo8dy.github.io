@@ -39,7 +39,7 @@ def main() -> int:
         raise SystemExit(f"Expected {len(source_ids)} expandable static project details; found {details_count}.")
     if '<noscript>' not in page or "Interactive filters and project dialogs require JavaScript." not in page:
         raise SystemExit("The Projects page should explain its no-JavaScript fallback.")
-    if "Regional CS / IMS Delivery &amp; Support" not in fallback_html or "telecom operators in Egypt and Tunisia" not in data:
+    if "Regional CS / IMS Delivery &amp; Support" not in fallback_html or "telecom operators in Egypt and Tunisia" not in fallback_html or "telecom operators in Egypt and Tunisia" not in data:
         raise SystemExit("The aggregated, anonymized regional CS / IMS engagement card is missing.")
     if 'project-telecom-operator-cs-ims' not in fallback_html:
         raise SystemExit("The aggregated regional telecom project card is missing.")
