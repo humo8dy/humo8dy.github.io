@@ -9,6 +9,10 @@ on:
       - "assets/js/ctf-kb.js"
       - "assets/js/ctf-writeup.js"
       - "assets/css/ctf-kb.css"
+      - "assets/css/theme.css"
+      - "assets/js/theme.js"
+      - "assets/js/theme-init.js"
+      - "scripts/templates/ctf-writeup-page.html"
       - "ctfs/content/**"
       - "ctfs/index.html"
       - "scripts/**"
@@ -81,6 +85,8 @@ jobs:
       - name: Validate JavaScript syntax
         run: |
           node --check assets/js/site.js
+          node --check assets/js/theme.js
+          node --check assets/js/theme-init.js
           node --check assets/js/projects.js
           node --check assets/js/site-config.js
           node --check assets/js/ctf-kb.js
@@ -88,7 +94,7 @@ jobs:
 
       - name: Compile Python sources
         run: |
-          python -m py_compile scripts/build_ctf_kb.py scripts/sync_ctf_sources.py scripts/test_ctf_kb.py scripts/test_ctf_browser.py scripts/test_portfolio_fallbacks.py scripts/test_site_links.py scripts/check_public_cv_privacy.py scripts/site_preview_server.py scripts/test_responsive_layout.py
+          python -m py_compile scripts/build_ctf_kb.py scripts/sync_ctf_sources.py scripts/test_ctf_kb.py scripts/test_ctf_browser.py scripts/test_portfolio_fallbacks.py scripts/test_site_links.py scripts/check_public_cv_privacy.py scripts/site_preview_server.py scripts/test_responsive_layout.py scripts/test_theme.py
           python scripts/test_portfolio_fallbacks.py
           python scripts/test_site_links.py
 
@@ -100,6 +106,9 @@ jobs:
 
       - name: Test responsive layout and project dialog
         run: python scripts/test_responsive_layout.py
+
+      - name: Test dark and light themes across routes and viewports
+        run: python scripts/test_theme.py
 
       - name: Check public CV privacy and approved content
         run: python scripts/check_public_cv_privacy.py
@@ -124,3 +133,12 @@ jobs:
             assets/data/ctf-manifest.json
             sitemap.xml
           retention-days: 1
+
+      - name: Upload theme visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: theme-visual-evidence
+          path: artifacts/theme-evidence/*.png
+          if-no-files-found: ignore
+          retention-days: 7
