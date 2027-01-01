@@ -205,6 +205,16 @@ def check_sccp_demo(page, width: int) -> None:
         value: { writeText: value => { window.__demoClipboard = value; return Promise.resolve(); } }
       });
     }""")
+    # Trigger the case-study's pre-existing lazy image before observing demo interactions.
+    preview_image = page.locator(".case-study-preview img")
+    if preview_image.count():
+        preview_image.scroll_into_view_if_needed()
+        page.wait_for_function("""() => {
+          const image = document.querySelector(".case-study-preview img");
+          return image && image.complete && image.naturalWidth > 0;
+        }""")
+    page.locator("#live-demo").scroll_into_view_if_needed()
+    page.wait_for_timeout(100)
     requests = []
     page.on("request", lambda request: requests.append(request.url))
 
