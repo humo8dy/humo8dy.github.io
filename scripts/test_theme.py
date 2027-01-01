@@ -135,6 +135,8 @@ def run() -> int:
                         if meta_color != "#f5f8f6":
                             raise AssertionError(f"{route}: light theme-color metadata is incorrect.")
                         check_overflow(page, route, width, "light")
+                        if width <= 400:
+                            check_mobile_menu(page, route)
 
                         if route.endswith("/powershell-event-log-hunter/") or route.endswith("/wpa3-sae/"):
                             if page.locator(".kb-code-block").count():
@@ -152,6 +154,9 @@ def run() -> int:
                             dialog.wait_for(state="visible")
                             if not dialog.is_visible():
                                 raise AssertionError("SCCP dialog did not open in light mode.")
+                            bounds = dialog.bounding_box()
+                            if not bounds or bounds["x"] < -1 or bounds["y"] < -1 or bounds["x"] + bounds["width"] > width + 1 or bounds["y"] + bounds["height"] > height + 1:
+                                raise AssertionError(f"SCCP dialog is clipped in light mode at {width}px: {bounds}")
                             page.locator(".dialog-close").click()
                             dialog.wait_for(state="hidden")
                             check_overflow(page, route, width, "light")
