@@ -196,6 +196,12 @@ window.PORTFOLIO_DATA = {
       tags: ["MSC Operations", "DT Generation", "Cell Definition", "Define Outer LACs", "Access Migration", "Monthly Accounting"],
       detail: "MSC DT Generator is an internal MSC operations automation tool. It brings together three DT-generation workflows—Cell Definition, Define Outer LACs and Access Migration—with a monthly accounting-report workflow that turns MSC accounting logs into a customer report.",
       architecture: "Operational task data or MSC accounting logs → select the relevant workflow → generate the requested DT or monthly accounting report → engineer review → normal change or reporting process.",
+      architectureFlow: [
+        { title: "Operational Input", detail: "Task data or MSC accounting logs" },
+        { title: "Workflow Selection", detail: "Choose one of the four confirmed operations" },
+        { title: "Generated Output", detail: "Requested DT or Monthly Accounting report" },
+        { title: "Engineer Review", detail: "Review before operational use" }
+      ],
       takeaways: [
         "Generate the DTs for Cell Definition.",
         "Generate the Define Outer LACs DT.",
