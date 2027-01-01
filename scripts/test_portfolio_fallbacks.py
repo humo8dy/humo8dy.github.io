@@ -116,9 +116,9 @@ def main() -> int:
         raise SystemExit("The former homepage architecture evidence block should remain off Home.")
     if home.count('class="home-achievement-card reveal"') != 3:
         raise SystemExit("The homepage must show exactly three key achievement cards.")
-    if home.count("C08") != 1 or home.count("~12") != 1:
+    if home.count("C08") != 1 or len(re.findall(r"~\s*12|approximately\s+12", home, flags=re.I)) != 1:
         raise SystemExit("Home must mention the node count and C08 recovery once each.")
-    if experience.count("C08") != 1 or experience.count("~12") != 1:
+    if experience.count("C08") != 1 or len(re.findall(r"~\s*12|approximately\s+12", experience, flags=re.I)) != 1:
         raise SystemExit("Experience must mention the node count and C08 recovery once each.")
     for customer_name in ("Orange Egypt", "Telecom Egypt", "Tunisie Telecom"):
         if customer_name in home or customer_name in experience:
