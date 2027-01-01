@@ -54,7 +54,7 @@ def main() -> int:
         raise SystemExit("Project filters no longer initialize the interactive project cards.")
     if "visibleProjects.indexOf(project)" not in controller:
         raise SystemExit("Featured and regular project cards must share one sequential numbering source.")
-    msc_data = re.search(r'\bid:\s*"msc-dt-generator",[\s\S]*?(?=\n    \},)', data)
+    msc_data = re.search(r'\bid:\s*"msc-dt-generator",[\s\S]*?(?=\n  \]\};)', data)
     msc_card = re.search(r'<article id="project-msc-dt-generator"[\s\S]*?</article>', fallback_html)
     if not msc_data or not msc_card:
         raise SystemExit("MSC DT Generator is missing from the data source or static project-card fallback.")
