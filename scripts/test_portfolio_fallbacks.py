@@ -81,9 +81,13 @@ def main() -> int:
     )
     if not c08_caselet:
         raise SystemExit("The structured legacy outage recovery caselet is missing.")
-    for required_caselet_detail in (
+    for required_service_impact in (
         "more than 30 boards of different types",
         "approximately 90% of fixed traffic",
+    ):
+        if required_service_impact not in experience:
+            raise SystemExit(f"The legacy outage impact is missing a confirmed detail: {required_service_impact}")
+    for required_caselet_detail in (
         "replaced the failed board with a new one",
         "the backup supplied by the customer was also faulty",
         "faulty RAM and CPU cooling fans",
