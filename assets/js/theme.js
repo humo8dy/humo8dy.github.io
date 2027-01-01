@@ -64,7 +64,7 @@
 
   mountToggle();
   window.addEventListener("storage", function (event) {
-    if (event.key !== storageKey) return;
+    if (event.key !== storageKey && event.key !== null) return;
     applyTheme(event.newValue === "light" ? "light" : "dark");
   });
 })();
