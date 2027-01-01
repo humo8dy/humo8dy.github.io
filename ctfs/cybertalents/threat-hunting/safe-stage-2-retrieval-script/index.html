@@ -31,17 +31,6 @@
   <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261231-mobile-touch-targets">
   <script src="/assets/js/ctf-writeup.js?v=20261229-mobile-nav" defer></script>
   
-  <script>
-    window.MathJax = {
-      tex: {
-        inlineMath: [['\\(', '\\)'], ['$', '$']],
-        displayMath: [['\\[', '\\]'], ['$$', '$$']],
-        processEscapes: true
-      },
-      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
-    };
-  </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body class="kb-body" data-writeup-id="cybertalents-safe-stage-2-retrieval-script">
   <a class="skip-link" href="#kb-main">Skip to content</a>
@@ -73,15 +62,18 @@
     <section class="kb-article-layout" aria-label="Write-up contents">
       <aside class="kb-toc">
         <h2>On this page / Contents</h2>
-        <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#safely-decodes-the-base64-url-and-prints-the-second-stage-script-content-without-executing-it" data-target-id="safely-decodes-the-base64-url-and-prints-the-second-stage-script-content-without-executing-it" data-level="2">Safely decodes the Base64 URL and prints the second-stage script content without executing it</a><a href="#fetch-and-display-as-plain-text-only-do-not-pipe-to-iex" data-target-id="fetch-and-display-as-plain-text-only-do-not-pipe-to-iex" data-level="2">Fetch and display as plain text only (DO NOT pipe to IEX)</a></nav>
+        <nav class="kb-toc-list" id="kb-toc-list" aria-label="Table of contents"><a href="#safely-decodes-the-base64-url-and-prints-the-second-stage-script-content-without-executing-it" data-target-id="safely-decodes-the-base64-url-and-prints-the-second-stage-script-content-without-executing-it" data-level="2">Safely decodes the Base64 URL and prints the second-stage script content without executing it</a></nav>
       </aside>
       <article class="kb-article" aria-labelledby="kb-writeup-title">
         <div class="kb-markdown" id="kb-markdown"><h2 id="safely-decodes-the-base64-url-and-prints-the-second-stage-script-content-without-executing-it">Safely decodes the Base64 URL and prints the second-stage script content without executing it</h2>
-<p>$base64Url = ""
-<span class="arithmatex">\(decodedUrl = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String(\)</span>base64Url))</p>
-<p>Write-Host "Decoded Stage 2 URL: $decodedUrl`n" -ForegroundColor Cyan</p>
-<h2 id="fetch-and-display-as-plain-text-only-do-not-pipe-to-iex">Fetch and display as plain text only (DO NOT pipe to IEX)</h2>
-<p>(Invoke-WebRequest -Uri $decodedUrl -UseBasicParsing).Content</p></div>
+<div class="language-powershell highlight"><pre><span></span><code><span class="nv">$base64Url</span> <span class="p">=</span> <span class="s2">"&lt;INSERT_EXTRACTED_BASE64_STRING_HERE&gt;"</span>
+<span class="nv">$decodedUrl</span> <span class="p">=</span> <span class="no">[System.Text.Encoding]</span><span class="p">::</span><span class="n">UTF8</span><span class="p">.</span><span class="n">GetString</span><span class="p">(</span><span class="no">[System.Convert]</span><span class="p">::</span><span class="n">FromBase64String</span><span class="p">(</span><span class="nv">$base64Url</span><span class="p">))</span>
+
+<span class="nb">Write-Host</span> <span class="s2">"Decoded Stage 2 URL: $decodedUrl</span><span class="se">`n</span><span class="s2">"</span> <span class="n">-ForegroundColor</span> <span class="n">Cyan</span>
+
+<span class="c"># Fetch and display as plain text only (DO NOT pipe to IEX)</span>
+<span class="p">(</span><span class="nb">Invoke-WebRequest</span> <span class="n">-Uri</span> <span class="nv">$decodedUrl</span> <span class="n">-UseBasicParsing</span><span class="p">).</span><span class="n">Content</span>
+</code></pre></div></div>
         <div class="kb-article-end"><a href="/ctfs/">← BACK TO CTF EXPLORER</a><a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a></div>
       </article>
     </section>

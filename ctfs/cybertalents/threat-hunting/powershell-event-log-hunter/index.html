@@ -31,17 +31,6 @@
   <link rel="stylesheet" href="/assets/css/ctf-kb.css?v=20261231-mobile-touch-targets">
   <script src="/assets/js/ctf-writeup.js?v=20261229-mobile-nav" defer></script>
   
-  <script>
-    window.MathJax = {
-      tex: {
-        inlineMath: [['\\(', '\\)'], ['$', '$']],
-        displayMath: [['\\[', '\\]'], ['$$', '$$']],
-        processEscapes: true
-      },
-      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
-    };
-  </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body class="kb-body" data-writeup-id="cybertalents-powershell-event-log-hunter">
   <a class="skip-link" href="#kb-main">Skip to content</a>
@@ -77,17 +66,19 @@
       </aside>
       <article class="kb-article" aria-labelledby="kb-writeup-title">
         <div class="kb-markdown" id="kb-markdown"><h2 id="hunts-windows-powershellevtx-for-suspicious-event-id-400-and-800-entries">Hunts Windows PowerShell.evtx for suspicious Event ID 400 and 800 entries</h2>
-<p><span class="arithmatex">\(logPath = "\)</span>env:USERPROFILE\Desktop\Logs\Windows PowerShell.evtx"</p>
-<p>Get-WinEvent -Path $logPath -ErrorAction SilentlyContinue |
-Where-Object {
-    $<em>.Id -in @(400, 800) -and
-    <span class="arithmatex">\(_.Message -match "http|iex|irm|enc|bypass|hidden|download|temp|appdata|FromBase64String"
-} |
-ForEach-Object {
-    "[\)</span>(<span class="arithmatex">\(_.TimeCreated)] [ID:\)</span>($</em>.Id)]"
-    $_.Message
-    "========================================"
-}</p></div>
+<div class="language-powershell highlight"><pre><span></span><code><span class="nv">$logPath</span> <span class="p">=</span> <span class="s2">"$env:USERPROFILE\Desktop\Logs\Windows PowerShell.evtx"</span>
+
+<span class="nb">Get-WinEvent</span> <span class="n">-Path</span> <span class="nv">$logPath</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span>
+<span class="nb">Where-Object</span> <span class="p">{</span>
+    <span class="nv">$_</span><span class="p">.</span><span class="n">Id</span> <span class="n">-in</span> <span class="p">@(</span><span class="n">400</span><span class="p">,</span> <span class="n">800</span><span class="p">)</span> <span class="o">-and</span>
+    <span class="nv">$_</span><span class="p">.</span><span class="n">Message</span> <span class="o">-match</span> <span class="s2">"http|iex|irm|enc|bypass|hidden|download|temp|appdata|FromBase64String"</span>
+<span class="p">}</span> <span class="p">|</span>
+<span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+    <span class="s2">"[</span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">)</span><span class="s2">] [ID:</span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Id</span><span class="p">)</span><span class="s2">]"</span>
+    <span class="nv">$_</span><span class="p">.</span><span class="n">Message</span>
+    <span class="s2">"========================================"</span>
+<span class="p">}</span>
+</code></pre></div></div>
         <div class="kb-article-end"><a href="/ctfs/">← BACK TO CTF EXPLORER</a><a href="https://github.com/humo8dy/CTF" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a></div>
       </article>
     </section>
