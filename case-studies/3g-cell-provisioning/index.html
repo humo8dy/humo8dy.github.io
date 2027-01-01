@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b10">
-  <meta name="description" content="NDA-safe engineering case study: a private C++17 3G cell provisioning batch generator, described through generalized input validation, deterministic generation and dry-run review workflows.">
+  <meta name="description" content="A C++17 utility for validating structured 3G cell-provisioning input, producing repeatable batch definitions and reviewing output before handover.">
   <meta property="og:title" content="3G Cell Provisioning Batch Generator — Case Study | Hussain Mohamed">
-  <meta property="og:description" content="A generalized, NDA-safe view of a private C++17 telecom provisioning workflow.">
+  <meta property="og:description" content="A C++17 3G provisioning workflow for structured input validation, deterministic batch generation and review.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://humo8dy.github.io/case-studies/3g-cell-provisioning/">
   <meta property="og:image" content="https://humo8dy.github.io/assets/images/og-card.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="Hussain Mohamed — Core Network Engineer, Voice Core and IMS, Software Engineering and Security Research">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="3G Cell Provisioning Batch Generator — Case Study | Hussain Mohamed">
-  <meta name="twitter:description" content="A generalized, NDA-safe view of a private C++17 telecom provisioning workflow.">
+  <meta name="twitter:description" content="A C++17 3G provisioning workflow for structured input validation, deterministic batch generation and review.">
   <meta name="twitter:image" content="https://humo8dy.github.io/assets/images/og-card.png">
   <link rel="canonical" href="https://humo8dy.github.io/case-studies/3g-cell-provisioning/">
   <title>3G Cell Provisioning Batch Generator — Case Study | Hussain Mohamed</title>
@@ -45,7 +45,7 @@
       <header class="case-study-hero">
         <div class="case-study-kicker"><i></i> ENGINEERING CASE STUDY / PRIVATE TELECOM TOOLING / 02</div>
         <h1 class="case-study-title">3G Cell Provisioning<br><em>Batch Generator.</em></h1>
-        <p class="case-study-intro">A C++17 batch provisioning utility that turns structured tabular input into validated, repeatable DT-style definition batches for 3G cells in circuit-switched core switching environments. This page documents the generalized engineering workflow—not the private implementation or any operator configuration.</p>
+        <p class="case-study-intro">A C++17 batch provisioning utility that converts structured tabular input into validated DT-style definitions for 3G cells in circuit-switched core environments.</p>
         <div class="case-study-actions">
           <a class="button button-primary" href="/projects/">Back to projects <span>↗</span></a>
           <a class="button button-quiet" href="/experience/">Core network experience <span>↗</span></a>
@@ -54,7 +54,7 @@
           <div class="case-study-fact"><b>C++17</b><span>IMPLEMENTATION STANDARD</span></div>
           <div class="case-study-fact"><b>CSV / XLSX</b><span>STRUCTURED INPUT</span></div>
           <div class="case-study-fact"><b>5 STAGES</b><span>VALIDATE → GENERATE → REVIEW</span></div>
-          <div class="case-study-fact"><b>PRIVATE</b><span>SOURCE / TEMPLATES NOT PUBLISHED</span></div>
+          <div class="case-study-fact"><b>PRIVATE</b><span>INTERNAL TOOL</span></div>
         </div>
       </header>
 
@@ -63,7 +63,7 @@
         <h2>Move provisioning preparation from manual entry to a <em>validated workflow.</em></h2>
         <p>Preparing cell provisioning batches from structured input can involve repetitive field transfer, format checking and command assembly. The utility centralizes those preparation steps so input quality is checked before a batch is produced, reducing avoidable manual transcription and formatting errors.</p>
         <div class="case-study-grid">
-          <article class="case-study-card"><p class="eyebrow">INPUT</p><h3>Structured cell data</h3><p>CSV / XLSX worksheets provide the tabular input. The public description intentionally omits workbook layouts, proprietary field names and operator-specific templates.</p></article>
+          <article class="case-study-card"><p class="eyebrow">INPUT</p><h3>Structured cell data</h3><p>CSV / XLSX worksheets provide the tabular input for validation and batch preparation.</p></article>
           <article class="case-study-card"><p class="eyebrow">OUTPUT</p><h3>DT-style batch definitions</h3><p>Validated rows are rendered into consistent batch definition scripts. Generated output is reviewed through a dry-run workflow and summary report before any controlled execution step.</p></article>
         </div>
       </section>
@@ -71,7 +71,7 @@
       <section class="case-study-section" id="architecture">
         <p class="eyebrow">02 / ARCHITECTURE</p>
         <h2>A deterministic five-stage <em>pipeline.</em></h2>
-        <p>The diagram shows the public, generalized flow only. Each stage is deliberately described without revealing internal templates, command syntax or network parameters.</p>
+        <p>The five stages connect structured input to a validated, reviewable output.</p>
         <ol class="project-flow-diagram case-study-flow" aria-label="Generalized provisioning workflow">
           <li><span class="project-flow-index">01 / INPUT</span><strong>Tabular Input</strong><small>Structured CSV / XLSX sheets</small></li>
           <li><span class="project-flow-index">02 / VALIDATION</span><strong>Schema &amp; Duplicate Validation</strong><small>Required fields, format sanity and duplicate checks</small></li>
@@ -95,19 +95,13 @@
       <section class="case-study-section" id="review">
         <p class="eyebrow">04 / DETERMINISTIC OUTPUT &amp; REVIEW</p>
         <h2>Generate once, <em>inspect before handover.</em></h2>
-        <p>For equivalent validated input, the template-driven generation stage produces consistent batch definitions. A dry-run review presents the proposed output and a summary of validation results before the batch is handed over for controlled execution. The case study does not publish a command transcript or an executable network procedure.</p>
+        <p>For equivalent validated input, the template-driven stage produces consistent batch definitions. A dry-run review presents the proposed output and validation summary before handover.</p>
         <div class="case-study-grid">
           <article class="case-study-card"><p class="eyebrow">REPEATABILITY</p><h3>Deterministic rendering</h3><p>Consistent generation makes the output easier to compare and review across repeated preparation runs.</p></article>
           <article class="case-study-card"><p class="eyebrow">CONTROL POINT</p><h3>Dry-run audit</h3><p>Review the generated batch and validation summary before it is used in a controlled provisioning process.</p></article>
         </div>
       </section>
 
-      <section class="case-study-section" id="privacy">
-        <p class="eyebrow">05 / DATA BOUNDARY</p>
-        <h2>Private by design, <em>generalized in public.</em></h2>
-        <p>The tool is a private / internal engineering utility. Its source code, operator-specific templates and real network parameters are intentionally kept private. This page describes the high-level architecture and engineering workflow using synthetic concepts only.</p>
-        <div class="private-case-note"><strong>CONFIDENTIALITY /</strong> No customer identifiers, operator workbook layouts, live cell data, real network parameters, proprietary command templates or source code are included in this case study. All public descriptions are generalized and intended to communicate the engineering approach without disclosing operational information.</div>
-      </section>
 
       <footer class="case-study-footer"><span>CASE STUDY / 3G CELL PROVISIONING BATCH GENERATOR</span><a href="/projects/">HUMO8DY PROJECT INDEX ↗</a></footer>
     </div>
