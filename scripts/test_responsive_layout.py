@@ -19,6 +19,7 @@ ROUTES = [
     ("/experience/", 200, "website"),
     ("/projects/", 200, "website"),
     ("/case-studies/sccp-gt-inspector/", 200, "article"),
+    ("/case-studies/msc-dt-generator/", 200, "article"),
     ("/ctfs/", 200, "website"),
     ("/ctfs/cybertalents/threat-hunting/captcha-engineering/", 200, "article"),
     ("/ctfs/cybertalents/threat-hunting/safe-stage-2-retrieval-script/", 200, "article"),
@@ -184,6 +185,49 @@ def check_projects_dialog(page, width: int, height: int) -> None:
     close.click()
     dialog.wait_for(state="hidden")
 
+    msc_button = page.locator('button[data-project-id="msc-dt-generator"]').first
+    if msc_button.count() != 1:
+        raise AssertionError("Projects: MSC DT Generator detail button is missing.")
+    msc_button.click()
+    dialog.wait_for(state="visible")
+    if dialog.locator("#dialog-title").inner_text().strip() != "MSC DT Generator":
+        raise AssertionError("Projects: MSC DT Generator dialog title is incorrect.")
+    for capability in ("Cell Definition", "Define Outer LACs", "Monthly Accounting", "Access Migration"):
+        if capability not in dialog.inner_text():
+            raise AssertionError(f"Projects: MSC dialog is missing {capability}.")
+    case_link = dialog.locator('a[href="/case-studies/msc-dt-generator/"]')
+    if case_link.count() != 1 or not case_link.is_visible():
+        raise AssertionError("Projects: MSC dialog is missing its canonical case-study link.")
+    close.click()
+    dialog.wait_for(state="hidden")
+
+
+def check_msc_case_study(page, width: int) -> None:
+    heading = page.locator("h1.case-study-title").inner_text().replace("\\n", " ").replace("\n", " ").strip()
+    if heading != "MSC DT Generator.":
+        raise AssertionError("MSC case study: the current project title is missing.")
+    for section_id in ("problem", "evolution", "capabilities", "workflow", "engineering", "limitations", "engineering-value"):
+        if page.locator(f"#{section_id}").count() != 1:
+            raise AssertionError(f"MSC case study: missing {section_id} section.")
+    if page.locator("#capabilities .case-study-card").count() != 4:
+        raise AssertionError("MSC case study: expected four owner-confirmed capability cards.")
+    if "3G Cell Provisioning Batch Generator" not in page.locator("#evolution").inner_text():
+        raise AssertionError("MSC case study: the original project evolution is not documented.")
+    if "not independently verified" not in page.locator("#limitations").inner_text():
+        raise AssertionError("MSC case study: unverified implementation details are not disclosed.")
+
+
+def check_old_case_study_redirect(page) -> None:
+    response = page.request.get(BASE_URL + "/case-studies/3g-cell-provisioning/")
+    if response.status != 200:
+        raise AssertionError(f"Old case-study route: expected static redirect page, got HTTP {response.status}.")
+    body = response.text()
+    if 'http-equiv="refresh" content="0; url=/case-studies/msc-dt-generator/"' not in body:
+        raise AssertionError("Old case-study route: meta refresh redirect is missing.")
+    if '<link rel="canonical" href="https://humo8dy.github.io/case-studies/msc-dt-generator/">' not in body:
+        raise AssertionError("Old case-study route: canonical URL does not point to MSC DT Generator.")
+    if "case-study-main" in body:
+        raise AssertionError("Old case-study route: stale full case-study copy remains.")
 
 
 def check_sccp_demo(page, width: int) -> None:
@@ -274,6 +318,9 @@ def main() -> int:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             try:
+                redirect_page = browser.new_page()
+                check_old_case_study_redirect(redirect_page)
+                redirect_page.close()
                 for width, height in VIEWPORTS:
                     for route, expected_status, expected_og_type in ROUTES:
                         page = browser.new_page(viewport={"width": width, "height": height})
@@ -289,6 +336,9 @@ def main() -> int:
                             check_primary_mobile_navigation(page, route)
                         if route == "/case-studies/sccp-gt-inspector/":
                             check_sccp_demo(page, width)
+                            check_no_horizontal_overflow(page, route, width)
+                        if route == "/case-studies/msc-dt-generator/":
+                            check_msc_case_study(page, width)
                             check_no_horizontal_overflow(page, route, width)
                         if route == "/projects/":
                             check_projects_dialog(page, width, height)
