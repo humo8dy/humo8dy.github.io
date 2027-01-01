@@ -869,6 +869,8 @@ def main() -> int:
                     f"interactive headings={interactive_headings}, TOC={interactive_toc}"
                 )
             check_explorer(browser, args.base_url)
+            check_mobile_explorer(browser, args.base_url)
+            print("PASS mobile CTF explorer: search, filters and 44px touch targets at 390px.")
             check_custom_404(browser, args.base_url)
             print("PASS /ctfs/: 31 static cards, CyberTalents=28 filter deep link and dynamic headings.")
             responsive_routes = [
