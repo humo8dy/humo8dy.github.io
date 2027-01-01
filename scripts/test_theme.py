@@ -191,7 +191,7 @@ def run() -> int:
                 page = reduced.new_page()
                 page.goto(BASE_URL + "/", wait_until="domcontentloaded")
                 duration = page.locator(".theme-toggle").evaluate("(e)=>getComputedStyle(e).transitionDuration")
-                if duration not in {"0s", "0.01ms"}:
+                if duration not in {"0s", "0.01ms", "1e-05s"}:
                     raise AssertionError(f"Reduced-motion theme toggle still transitions: {duration}")
                 page.locator(".theme-toggle").click()
                 if page.locator("html").get_attribute("data-theme") != "light":
