@@ -451,3 +451,36 @@ html[data-theme="light"] .redacted-flag {
   background:#fff4d6;
   border-color:rgba(146,89,0,.3);
 }
+
+/* Portfolio card copy, inline actions and secondary prose. */
+html[data-theme="light"] .page-intro>p,
+html[data-theme="light"] .about-body .about-lead,
+html[data-theme="light"] .signal-flow b,
+html[data-theme="light"] .project-card p,
+html[data-theme="light"] .home-contact-copy>p:last-child { color:#40574a; }
+html[data-theme="light"] .home-section-footer a,
+html[data-theme="light"] .project-inspect,
+html[data-theme="light"] .project-open { color:#086b50; }
+html[data-theme="light"] .project-meta { color:#52665a; }
+html[data-theme="light"] .project-meta .project-accent { color:#784900; }
+html[data-theme="light"] .project-action-button {
+  color:#294235;
+  background:rgba(255,255,255,.72);
+  border-color:rgba(30,55,43,.2);
+}
+html[data-theme="light"] .project-action-button span,
+html[data-theme="light"] .project-action-button b { color:#784900; }
+html[data-theme="light"] .project-action-button:hover {
+  color:#075d42;
+  background:rgba(8,127,91,.08);
+  border-color:rgba(8,127,91,.4);
+}
+html[data-theme="light"] .project-inspect:hover,
+html[data-theme="light"] .project-open:hover,
+html[data-theme="light"] .home-section-footer a:hover { color:#075d42; }
+html[data-theme="light"] .about-signature { color:#52665a; }
+html[data-theme="light"] .kb-breadcrumbs a:hover,
+html[data-theme="light"] .kb-markdown a:hover,
+html[data-theme="light"] .kb-raw-link:hover,
+html[data-theme="light"] .kb-source-link:hover,
+html[data-theme="light"] .kb-article-end a:hover { color:#075d42; }
