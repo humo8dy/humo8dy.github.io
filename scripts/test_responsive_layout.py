@@ -165,8 +165,14 @@ def check_projects_dialog(page, width: int, height: int) -> None:
     bounds = dialog.bounding_box()
     if not bounds:
         raise AssertionError("Projects: SCCP dialog has no layout box.")
-    if bounds["left"] < -1 or bounds["top"] < -1 or bounds["right"] > width + 1 or bounds["bottom"] > height + 1:
-        raise AssertionError(f"Projects: SCCP dialog is clipped at {width}px: {bounds}.")
+    edges = {
+        "left": bounds["x"],
+        "top": bounds["y"],
+        "right": bounds["x"] + bounds["width"],
+        "bottom": bounds["y"] + bounds["height"],
+    }
+    if edges["left"] < -1 or edges["top"] < -1 or edges["right"] > width + 1 or edges["bottom"] > height + 1:
+        raise AssertionError(f"Projects: SCCP dialog is clipped at {width}px: {edges}.")
     close = page.locator(".dialog-close")
     close_box = close.bounding_box()
     if not close_box or min(close_box["width"], close_box["height"]) < 24:
