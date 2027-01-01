@@ -59,6 +59,8 @@ window.PORTFOLIO_DATA = {
       releaseLinkLabel: "Open v1.0.2 release",
       caseStudyLink: "/case-studies/sccp-gt-inspector/",
       caseStudyLabel: "Read engineering case study",
+      demoLink: "/case-studies/sccp-gt-inspector/#live-demo",
+      demoLinkLabel: "Try browser demo",
       symbol: "GT"
     },
     {
