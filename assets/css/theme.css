@@ -437,3 +437,17 @@ html[data-theme="light"] .contact-section {
   background:radial-gradient(ellipse at 18% 55%,rgba(8,127,91,.06),transparent 38%),linear-gradient(110deg,#f0f5f1,#e8f0eb);
 }
 html[data-theme="light"] .contact-copy>p:last-child { color:#40574a; }
+
+/* Secondary knowledge-base labels and warning states must retain readable contrast. */
+html[data-theme="light"] .kb-source-link,
+html[data-theme="light"] .kb-result-platform,
+html[data-theme="light"] .kb-toc h2,
+html[data-theme="light"] .kb-footer-support,
+html[data-theme="light"] .kb-tree-writeups a[aria-current="page"] { color:#086b50; }
+html[data-theme="light"] .kb-footer-support:hover,
+html[data-theme="light"] .kb-tree-writeups a[aria-current="page"]:hover { color:#075d42; }
+html[data-theme="light"] .redacted-flag {
+  color:#784900;
+  background:#fff4d6;
+  border-color:rgba(146,89,0,.3);
+}
