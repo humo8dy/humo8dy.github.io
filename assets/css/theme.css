@@ -362,3 +362,7 @@ html[data-theme="light"] .interactive-terminal code { color: #b9f3d3; background
 html[data-theme="light"] .topbar:not(:has(.command-trigger)) .theme-toggle { margin-left: auto; }
 html[data-theme="light"] .kb-topbar-inner .theme-toggle { margin-left: auto; }
 html[data-theme="light"] .kb-code-head button { color: #d2e2d8; }
+
+/* Keep the compact case-study and knowledge-base headers balanced in both themes. */
+.topbar:not(:has(.command-trigger)) .theme-toggle,
+.kb-topbar-inner .theme-toggle { margin-left:auto; }
