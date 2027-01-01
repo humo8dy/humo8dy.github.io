@@ -366,3 +366,43 @@ html[data-theme="light"] .kb-code-head button { color: #d2e2d8; }
 /* Keep the compact case-study and knowledge-base headers balanced in both themes. */
 .topbar:not(:has(.command-trigger)) .theme-toggle,
 .kb-topbar-inner .theme-toggle { margin-left:auto; }
+
+/* Case-study facts, diagrams and architecture cards. */
+html[data-theme="light"] .case-study-fact,
+html[data-theme="light"] .case-study-card,
+html[data-theme="light"] .case-study-step,
+html[data-theme="light"] .architecture-caselet,
+html[data-theme="light"] .architecture-matrix-wrap {
+  color: #294235;
+  background: linear-gradient(145deg,#fff,#edf4ef);
+  border-color: rgba(30,55,43,.17);
+  box-shadow: 0 12px 34px rgba(31,57,42,.055);
+}
+html[data-theme="light"] .case-study-fact b,
+html[data-theme="light"] .case-study-card h3,
+html[data-theme="light"] .case-study-step b,
+html[data-theme="light"] .case-study-section h2,
+html[data-theme="light"] .case-study-subheading { color: #1b3023; }
+html[data-theme="light"] .case-study-fact span,
+html[data-theme="light"] .case-study-card p,
+html[data-theme="light"] .case-study-step p,
+html[data-theme="light"] .case-study-section>p,
+html[data-theme="light"] .case-study-preview figcaption { color: #4a6152; }
+html[data-theme="light"] .case-study-note {
+  color: #4a4a35;
+  background: #fff8e8;
+  border-color: rgba(146,89,0,.24);
+}
+html[data-theme="light"] .case-study-note b { color: #784900; }
+html[data-theme="light"] .case-study-code {
+  color: #d7e9dd;
+  background: #101820;
+  border-color: rgba(148,163,184,.24);
+}
+html[data-theme="light"] .case-study-footer { color: #52665a; }
+html[data-theme="light"] .case-study-footer a { color: #086b50; }
+html[data-theme="light"] .case-study-preview img { background: #101820; }
+html[data-theme="light"] .architecture-caselet h3,
+html[data-theme="light"] .architecture-matrix-wrap h3 { color: #1b3023; }
+html[data-theme="light"] .architecture-caselet p,
+html[data-theme="light"] .architecture-matrix-wrap p { color: #40574a; }
