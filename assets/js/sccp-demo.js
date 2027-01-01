@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var parser = window.SccpBrowserParser;
-  var root = document.getElementById("sccp-live-demo");
+  var root = document.getElementById("live-demo");
   if (!parser || !root) return;
   var samples = {
     gti4: { label: "Valid — GTI 4 / even BCD (synthetic fixture R1)", hex: "02 48 00 51 12 06 00 12 08 99 09 10 21 32 43" },
